@@ -5,7 +5,9 @@ public struct Symbol: RawRepresentable, Hashable, Sendable {
     public let rawValue: String
 
     public init?(rawValue: String) {
-        return nil
+        let letters = UInt8(ascii: "A")...UInt8(ascii: "Z")
+        guard (2...6).contains(rawValue.utf8.count), rawValue.utf8.allSatisfy(letters.contains) else { return nil }
+        self.rawValue = rawValue
     }
 }
 
@@ -15,7 +17,13 @@ public struct OrderID: Hashable, Sendable {
     public let uuid: UUID
 
     public init?(_ text: String) {
-        return nil
+        guard text.utf8.count == 36, let uuid = UUID(uuidString: text) else { return nil }
+        self.uuid = uuid
+    }
+
+    init?(_ json: JSON) {
+        guard case .text(let text) = json else { return nil }
+        self.init(text)
     }
 }
 
@@ -25,4 +33,12 @@ public enum Side: String, CaseIterable, Sendable {
 
 public enum OrderType: String, CaseIterable, Sendable {
     case market, limit
+}
+
+/// For `Symbol`, `Side` and `OrderType`, which are all plain words in a message.
+extension RawRepresentable where RawValue == String {
+    init?(_ json: JSON) {
+        guard case .text(let text) = json else { return nil }
+        self.init(rawValue: text)
+    }
 }

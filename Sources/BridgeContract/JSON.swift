@@ -13,6 +13,9 @@ public enum JSON: Equatable, Sendable {
 }
 
 extension JSON {
+    /// Stands as `v` in every message.
+    static let version = JSON.number(1)
+
     /// The contract needs three levels. More than eight are cut off, so that no page can use up the stack.
     private static let deepest = 8
 
