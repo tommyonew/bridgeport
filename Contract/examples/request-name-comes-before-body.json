@@ -1,0 +1,14 @@
+{
+  "about": "Name and body are wrong. The name is checked first.",
+  "kind": "request",
+  "of": "wallet.read",
+  "message": {
+    "v": 1,
+    "name": "wallet.read",
+    "body": {
+      "symbol": 5
+    },
+    "time": 12
+  },
+  "error": "unknown_message"
+}

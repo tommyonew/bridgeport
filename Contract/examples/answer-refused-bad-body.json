@@ -1,0 +1,10 @@
+{
+  "about": "A field does not fit.",
+  "kind": "answer",
+  "of": "order.review",
+  "message": {
+    "v": 1,
+    "ok": false,
+    "error": "bad_body"
+  }
+}

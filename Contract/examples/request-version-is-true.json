@@ -1,0 +1,13 @@
+{
+  "about": "True is not the number 1.",
+  "kind": "request",
+  "of": "price.read",
+  "message": {
+    "v": true,
+    "name": "price.read",
+    "body": {
+      "symbol": "KOI"
+    }
+  },
+  "error": "bad_version"
+}

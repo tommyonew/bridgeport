@@ -1,0 +1,10 @@
+{
+  "about": "This local version does not offer it.",
+  "kind": "answer",
+  "of": "order.review",
+  "message": {
+    "v": 1,
+    "ok": false,
+    "error": "not_available"
+  }
+}

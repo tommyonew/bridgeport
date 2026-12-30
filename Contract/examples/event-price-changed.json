@@ -1,0 +1,13 @@
+{
+  "about": "The price in the app has changed.",
+  "kind": "event",
+  "of": "price.changed",
+  "message": {
+    "v": 1,
+    "name": "price.changed",
+    "body": {
+      "symbol": "KOI",
+      "price": "10475"
+    }
+  }
+}

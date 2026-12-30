@@ -1,0 +1,12 @@
+{
+  "about": "No group sign before the fourth digit.",
+  "kind": "amount",
+  "amount": "999",
+  "format": {
+    "sign": "Rp",
+    "group": ".",
+    "decimal": ",",
+    "decimals": 0
+  },
+  "text": "Rp999"
+}

@@ -1,0 +1,6 @@
+{
+  "about": "No zero in front.",
+  "kind": "amount",
+  "amount": "01",
+  "error": "bad_body"
+}

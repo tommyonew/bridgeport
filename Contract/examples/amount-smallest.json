@@ -1,0 +1,12 @@
+{
+  "about": "8 digits behind the point.",
+  "kind": "amount",
+  "amount": "0.00000001",
+  "format": {
+    "sign": "",
+    "group": ".",
+    "decimal": ",",
+    "decimals": 0
+  },
+  "text": "0,00000001"
+}

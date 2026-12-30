@@ -1,0 +1,13 @@
+{
+  "about": "The version is a number.",
+  "kind": "request",
+  "of": "price.read",
+  "message": {
+    "v": "1",
+    "name": "price.read",
+    "body": {
+      "symbol": "KOI"
+    }
+  },
+  "error": "bad_version"
+}

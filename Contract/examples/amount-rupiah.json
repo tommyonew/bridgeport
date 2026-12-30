@@ -1,0 +1,12 @@
+{
+  "about": "Groups of three digits, no decimals.",
+  "kind": "amount",
+  "amount": "1250000",
+  "format": {
+    "sign": "Rp",
+    "group": ".",
+    "decimal": ",",
+    "decimals": 0
+  },
+  "text": "Rp1.250.000"
+}

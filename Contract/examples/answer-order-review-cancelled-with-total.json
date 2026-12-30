@@ -1,0 +1,14 @@
+{
+  "about": "A cancelled order has no total.",
+  "kind": "answer",
+  "of": "order.review",
+  "message": {
+    "v": 1,
+    "ok": true,
+    "body": {
+      "result": "cancelled",
+      "total": "15675"
+    }
+  },
+  "error": "bad_body"
+}

@@ -1,0 +1,12 @@
+{
+  "about": "A refused message has no body.",
+  "kind": "answer",
+  "of": "order.review",
+  "message": {
+    "v": 1,
+    "ok": false,
+    "error": "busy",
+    "body": {}
+  },
+  "error": "bad_body"
+}

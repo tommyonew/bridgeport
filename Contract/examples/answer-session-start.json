@@ -1,0 +1,23 @@
+{
+  "about": "Everything that the form needs.",
+  "kind": "answer",
+  "of": "session.start",
+  "message": {
+    "v": 1,
+    "ok": true,
+    "body": {
+      "language": "id",
+      "format": {
+        "sign": "Rp",
+        "group": ".",
+        "decimal": ",",
+        "decimals": 0
+      },
+      "orderTypes": [
+        "market",
+        "limit"
+      ],
+      "price": "10450"
+    }
+  }
+}

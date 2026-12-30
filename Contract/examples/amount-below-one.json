@@ -1,0 +1,12 @@
+{
+  "about": "The zero before the decimal sign stays.",
+  "kind": "amount",
+  "amount": "0.05",
+  "format": {
+    "sign": "₺",
+    "group": ".",
+    "decimal": ",",
+    "decimals": 2
+  },
+  "text": "₺0,05"
+}

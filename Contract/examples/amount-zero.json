@@ -1,0 +1,12 @@
+{
+  "about": "Zero is an amount.",
+  "kind": "amount",
+  "amount": "0",
+  "format": {
+    "sign": "₺",
+    "group": ".",
+    "decimal": ",",
+    "decimals": 2
+  },
+  "text": "₺0,00"
+}

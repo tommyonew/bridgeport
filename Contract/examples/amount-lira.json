@@ -1,0 +1,12 @@
+{
+  "about": "Two decimals, also when the last one is zero.",
+  "kind": "amount",
+  "amount": "1250.5",
+  "format": {
+    "sign": "₺",
+    "group": ".",
+    "decimal": ",",
+    "decimals": 2
+  },
+  "text": "₺1.250,50"
+}

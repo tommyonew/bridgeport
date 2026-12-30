@@ -1,0 +1,13 @@
+{
+  "about": "This answer has an empty body.",
+  "kind": "answer",
+  "of": "page.close",
+  "message": {
+    "v": 1,
+    "ok": true,
+    "body": {
+      "result": "closed"
+    }
+  },
+  "error": "bad_body"
+}

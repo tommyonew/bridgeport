@@ -1,0 +1,13 @@
+{
+  "about": "A name that is not in the table.",
+  "kind": "request",
+  "of": "wallet.read",
+  "message": {
+    "v": 1,
+    "name": "wallet.read",
+    "body": {
+      "symbol": "KOI"
+    }
+  },
+  "error": "unknown_message"
+}

@@ -1,0 +1,12 @@
+{
+  "about": "The name is missing.",
+  "kind": "request",
+  "of": "price.read",
+  "message": {
+    "v": 1,
+    "body": {
+      "symbol": "KOI"
+    }
+  },
+  "error": "unknown_message"
+}

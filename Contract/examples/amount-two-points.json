@@ -1,0 +1,6 @@
+{
+  "about": "One point at most.",
+  "kind": "amount",
+  "amount": "1.2.3",
+  "error": "bad_body"
+}

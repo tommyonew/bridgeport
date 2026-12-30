@@ -1,0 +1,11 @@
+{
+  "about": "An error that is not in the table.",
+  "kind": "answer",
+  "of": "order.review",
+  "message": {
+    "v": 1,
+    "ok": false,
+    "error": "try_later"
+  },
+  "error": "bad_body"
+}

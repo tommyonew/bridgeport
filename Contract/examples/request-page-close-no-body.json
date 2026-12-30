@@ -1,0 +1,10 @@
+{
+  "about": "The body is always there, also when it is empty.",
+  "kind": "request",
+  "of": "page.close",
+  "message": {
+    "v": 1,
+    "name": "page.close"
+  },
+  "error": "bad_body"
+}

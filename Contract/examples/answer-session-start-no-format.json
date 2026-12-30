@@ -1,0 +1,18 @@
+{
+  "about": "A field is missing.",
+  "kind": "answer",
+  "of": "session.start",
+  "message": {
+    "v": 1,
+    "ok": true,
+    "body": {
+      "language": "id",
+      "orderTypes": [
+        "market",
+        "limit"
+      ],
+      "price": "10450"
+    }
+  },
+  "error": "bad_body"
+}

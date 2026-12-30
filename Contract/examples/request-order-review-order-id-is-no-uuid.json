@@ -1,0 +1,17 @@
+{
+  "about": "36 characters, but no UUID.",
+  "kind": "request",
+  "of": "order.review",
+  "message": {
+    "v": 1,
+    "name": "order.review",
+    "body": {
+      "orderId": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "symbol": "KOI",
+      "side": "buy",
+      "type": "market",
+      "quantity": "1.5"
+    }
+  },
+  "error": "bad_body"
+}
