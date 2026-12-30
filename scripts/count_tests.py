@@ -11,7 +11,7 @@ from pathlib import Path
 log, folder = map(Path, sys.argv[1:])
 report = log.read_text(errors="replace")
 ran = sum(map(int, re.findall(r"Test run with (\d+) tests? in .* passed after", report)))
-skipped = re.findall(r"^\W+ Test (?!run ).* skipped\b.*", report, re.M)
+skipped = re.findall(r'^\W+ Test (?:"[^"]*"|[^"\s]\S*) skipped\b.*', report, re.M)
 written = sum(len(re.findall(r"^[^/\n]*@Test\b", file.read_text(), re.M)) for file in folder.rglob("*.swift"))
 print(*skipped, f"{ran} of {written} tests reported, {len(skipped)} switched off", sep="\n")
 sys.exit(ran != written or bool(skipped))

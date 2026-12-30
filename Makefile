@@ -20,6 +20,7 @@ next:
 # A test process can end early and still report success. So the tests that ran are counted.
 test: web-test
 	@python3 scripts/test_next.py
+	@python3 scripts/test_count_tests.py
 	@mkdir -p build
 	@$(LOCK) bash -c 'set -o pipefail; swift test 2>&1 | tee build/test.log'
 	@python3 scripts/count_tests.py build/test.log Tests
