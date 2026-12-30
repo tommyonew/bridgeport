@@ -25,7 +25,16 @@ extension JSON {
     }
 
     /// The value as WebKit takes it.
-    public var object: Any { "" }
+    public var object: Any {
+        switch self {
+        case .null, .other: NSNull()
+        case .bool(let value): value
+        case .number(let value): NSDecimalNumber(decimal: value)
+        case .text(let value): value
+        case .list(let values): values.map(\.object)
+        case .object(let fields): fields.mapValues(\.object)
+        }
+    }
 
     private init(_ value: Any, levelsLeft: Int) {
         switch value {
