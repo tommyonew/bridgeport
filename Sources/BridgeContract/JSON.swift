@@ -17,12 +17,14 @@ extension JSON {
     /// Stands as `v` in every message.
     static let version = JSON.number(1)
 
-    /// The contract needs three levels. More than eight are cut off, so that no page can use up the stack.
-    private static let deepest = 8
+    /// The contract needs four lists and objects in one message. After eight the rest is cut off. Otherwise a page
+    /// could use up the stack with deep ones, or hours of time with one list that it holds many times.
+    private static let mostContainers = 8
 
     /// Reads a value as WebKit and `JSONSerialization` hand it over.
     public init(_ value: Any) {
-        self.init(value, levelsLeft: JSON.deepest)
+        var containersLeft = JSON.mostContainers
+        self.init(value, &containersLeft)
     }
 
     /// The value as WebKit takes it.
@@ -37,7 +39,7 @@ extension JSON {
         }
     }
 
-    private init(_ value: Any, levelsLeft: Int) {
+    private init(_ value: Any, _ containersLeft: inout Int) {
         switch value {
         case is NSNull:
             self = .null
@@ -45,10 +47,12 @@ extension JSON {
             self.init(number)
         case let text as String:
             self = .text(text)
-        case let list as [Any] where levelsLeft > 0:
-            self = .list(list.map { JSON($0, levelsLeft: levelsLeft - 1) })
-        case let object as [String: Any] where levelsLeft > 0:
-            self = .object(object.mapValues { JSON($0, levelsLeft: levelsLeft - 1) })
+        case let list as [Any] where containersLeft > 0:
+            containersLeft -= 1
+            self = .list(list.map { JSON($0, &containersLeft) })
+        case let object as [String: Any] where containersLeft > 0:
+            containersLeft -= 1
+            self = .object(object.mapValues { JSON($0, &containersLeft) })
         default:
             self = .other
         }
@@ -56,10 +60,10 @@ extension JSON {
 
     /// `true` and `1` are both an `NSNumber`. Only the type behind it tells them apart.
     private init(_ number: NSNumber) {
-        guard CFGetTypeID(number) != CFBooleanGetTypeID() else {
+        if CFGetTypeID(number) == CFBooleanGetTypeID() {
             self = .bool(number.boolValue)
-            return
+        } else {
+            self = Int(exactly: number).map(JSON.number) ?? .other
         }
-        self = .number(number.intValue)
     }
 }

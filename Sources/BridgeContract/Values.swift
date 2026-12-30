@@ -17,6 +17,7 @@ public struct OrderID: Hashable, Sendable {
     public let uuid: UUID
 
     public init?(_ text: String) {
+        // Foundation stops at a zero byte, so the length has to be checked too.
         guard text.utf8.count == 36, let uuid = UUID(uuidString: text) else { return nil }
         self.uuid = uuid
     }

@@ -47,5 +47,6 @@ func everyWayToImportWebKitIsFound(line: String) {
 }
 
 private func importsWebKit(_ text: String) -> Bool {
-    text.contains(/\bimport\b.*\bWebKit\b/)
+    // By default, a regex takes `WebKit.WKWebView` for one word.
+    text.contains(/\bimport\b.*\bWebKit\b/.wordBoundaryKind(.simple))
 }

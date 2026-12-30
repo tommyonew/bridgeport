@@ -26,12 +26,12 @@ public struct Amount: Hashable, Sendable {
 extension Amount {
     /// Looks at bytes, because `Character.isNumber` is also true for digits of other scripts.
     private static func isWellFormed(_ text: String) -> Bool {
-        let parts = text.utf8.split(separator: UInt8(ascii: "."), omittingEmptySubsequences: false)
+        let parts = text.utf8.split(separator: UInt8(ascii: "."), maxSplits: 1, omittingEmptySubsequences: false)
         let digits = UInt8(ascii: "0")...UInt8(ascii: "9")
         guard parts.allSatisfy({ !$0.isEmpty && $0.allSatisfy(digits.contains) }) else { return false }
         let whole = parts[0]
         let hasLeadingZero = whole.count > 1 && whole.first == UInt8(ascii: "0")
         guard whole.count <= 12, !hasLeadingZero else { return false }
-        return parts.count == 1 || (parts.count == 2 && parts[1].count <= 8)
+        return parts.count == 1 || parts[1].count <= 8
     }
 }
