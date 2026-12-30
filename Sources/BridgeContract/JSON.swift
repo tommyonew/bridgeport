@@ -24,6 +24,9 @@ extension JSON {
         self.init(value, levelsLeft: JSON.deepest)
     }
 
+    /// The value as WebKit takes it.
+    public var object: Any { "" }
+
     private init(_ value: Any, levelsLeft: Int) {
         switch value {
         case is NSNull:

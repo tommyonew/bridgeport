@@ -35,6 +35,11 @@ public enum OrderType: String, CaseIterable, Sendable {
     case market, limit
 }
 
+/// The languages of the texts, by the codes that iOS and the browser use as well.
+public enum Language: String, CaseIterable, Sendable {
+    case en, id, tr
+}
+
 /// For `Symbol`, `Side` and `OrderType`, which are all plain words in a message.
 extension RawRepresentable where RawValue == String {
     init?(_ json: JSON) {
