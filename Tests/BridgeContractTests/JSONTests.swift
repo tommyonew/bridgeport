@@ -11,8 +11,8 @@ import Testing
     ]))
 }
 
-@Test(arguments: [Date(timeIntervalSince1970: 0), Double.infinity, Double.nan] as [any Sendable])
-func aValueThatJSONDoesNotHaveIsKeptApart(value: any Sendable) {
+@Test(arguments: [Date(timeIntervalSince1970: 0), Double.infinity, Double.nan, 1e300, 1.5, 1.0.nextUp] as [any Sendable])
+func aValueThatTheContractNeverHoldsIsKeptApart(value: any Sendable) {
     #expect(JSON(["value": value]) == .object(["value": .other]))
 }
 
@@ -28,4 +28,30 @@ func aValueThatJSONDoesNotHaveIsKeptApart(value: any Sendable) {
     }
     #expect(levels == 8)
     #expect(rest == .other)
+}
+
+@Test func anObjectNestedTooDeeplyIsCutOff() {
+    var nested: Any = "end"
+    for _ in 0..<100 { nested = ["next": nested] }
+    var rest = JSON(nested)
+    var levels = 0
+    while case .object(let fields) = rest, let next = fields["next"] {
+        rest = next
+        levels += 1
+    }
+    #expect(levels == 8)
+    #expect(rest == .other)
+}
+
+/// A page can put the same list into a list many times. WebKit hands over one list, but here each one is a copy.
+/// So a short message could keep the app busy for hours.
+@Test func aListThatIsHeldManyTimesIsNotCopiedEachTime() {
+    var shared: Any = "end"
+    for _ in 0..<8 { shared = [shared, shared, shared, shared] }
+    #expect(numberOfLists(in: JSON(shared)) == 8)
+}
+
+private func numberOfLists(in json: JSON) -> Int {
+    guard case .list(let values) = json else { return 0 }
+    return values.reduce(1) { $0 + numberOfLists(in: $1) }
 }

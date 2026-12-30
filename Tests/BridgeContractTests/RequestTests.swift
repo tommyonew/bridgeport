@@ -42,7 +42,7 @@ private func result(of message: JSON) -> Result<Request, BridgeError> {
 @Test func errorsAreCheckedInTheOrderOfTheSpec() throws {
     let wrong: JSON = .object(["symbol": .number(5)])
     let right: JSON = .object(["symbol": .text("KOI")])
-    func answer(_ version: Decimal, _ name: String, _ body: JSON) -> Result<Request, BridgeError> {
+    func answer(_ version: Int, _ name: String, _ body: JSON) -> Result<Request, BridgeError> {
         result(of: .object(["v": .number(version), "name": .text(name), "body": body]))
     }
     #expect(answer(2, "wallet.read", wrong) == .failure(.badVersion))
@@ -84,4 +84,17 @@ func aMessageThatIsNoObjectWithAVersionIsRefused(message: JSON) {
     let small = try #require(OrderID("3f2b8c1e-5d47-4a90-9b6e-0c7d1a2e4f58"))
     #expect(OrderID("3F2B8C1E-5D47-4A90-9B6E-0C7D1A2E4F58") == small)
     #expect(OrderID("3f2b8c1e-5d47-4a90-9b6e-0c7d1a2e4f59") != small)
+}
+
+/// Foundation reads a UUID up to the first zero byte and ignores the rest.
+@Test func aNumberWithSomethingBehindItIsNoOrderNumber() {
+    #expect(OrderID("3f2b8c1e-5d47-4a90-9b6e-0c7d1a2e4f58\0junk") == nil)
+}
+
+@Test func onlyAnOrderWithALimitPriceIsALimitOrder() throws {
+    let id = try #require(OrderID("3f2b8c1e-5d47-4a90-9b6e-0c7d1a2e4f58"))
+    let koi = try #require(Symbol(rawValue: "KOI"))
+    let one = try #require(Amount("1"))
+    #expect(Order(id: id, symbol: koi, side: .buy, quantity: one, limitPrice: nil).type == .market)
+    #expect(Order(id: id, symbol: koi, side: .buy, quantity: one, limitPrice: one).type == .limit)
 }

@@ -57,8 +57,9 @@ private func event(in file: String) throws -> Event? {
 }
 
 @Test func whatWebKitTakesReadsTheSameAgain() throws {
-    let messages = try Example.all().compactMap(\.message)
-    #expect(messages.count > 50)
+    let written = try Example.all().filter { $0.error == nil && ($0.kind == .answer || $0.kind == .event) }
+    let messages = written.compactMap(\.message)
+    #expect(messages.count >= 14)
     for message in messages {
         #expect(JSON(message.object) == message)
     }

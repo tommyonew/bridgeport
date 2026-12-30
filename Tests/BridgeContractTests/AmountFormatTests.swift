@@ -1,4 +1,3 @@
-import Foundation
 import Testing
 
 @testable import BridgeContract
@@ -18,6 +17,6 @@ extension AmountFormat {
         guard case .text(let sign)? = fields["sign"], case .text(let group)? = fields["group"],
             case .text(let decimal)? = fields["decimal"], case .number(let decimals)? = fields["decimals"]
         else { return nil }
-        self.init(sign: sign, group: group, decimal: decimal, decimals: NSDecimalNumber(decimal: decimals).intValue)
+        self.init(sign: sign, group: group, decimal: decimal, decimals: decimals)
     }
 }

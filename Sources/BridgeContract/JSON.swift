@@ -4,11 +4,12 @@ import Foundation
 public enum JSON: Equatable, Sendable {
     case null
     case bool(Bool)
-    case number(Decimal)
+    /// The contract has only whole numbers. Amounts are text.
+    case number(Int)
     case text(String)
     case list([JSON])
     case object([String: JSON])
-    /// What the contract never holds: a date, an endless number, or an object nested too deeply.
+    /// What the contract never holds: a date, a number with a fraction, or too many lists and objects.
     case other
 }
 
@@ -29,7 +30,7 @@ extension JSON {
         switch self {
         case .null, .other: NSNull()
         case .bool(let value): value
-        case .number(let value): NSDecimalNumber(decimal: value)
+        case .number(let value): value
         case .text(let value): value
         case .list(let values): values.map(\.object)
         case .object(let fields): fields.mapValues(\.object)
@@ -59,7 +60,6 @@ extension JSON {
             self = .bool(number.boolValue)
             return
         }
-        let value = number.decimalValue
-        self = number.doubleValue.isFinite && !value.isNaN ? .number(value) : .other
+        self = .number(number.intValue)
     }
 }

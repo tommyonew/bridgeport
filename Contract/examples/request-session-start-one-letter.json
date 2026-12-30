@@ -1,0 +1,13 @@
+{
+  "about": "A symbol has at least two letters.",
+  "kind": "request",
+  "of": "session.start",
+  "message": {
+    "v": 1,
+    "name": "session.start",
+    "body": {
+      "symbol": "K"
+    }
+  },
+  "error": "bad_body"
+}

@@ -1,0 +1,7 @@
+{
+  "about": "A message is an object. Anything else has no version.",
+  "kind": "request",
+  "of": "price.read",
+  "message": "price.read",
+  "error": "bad_version"
+}

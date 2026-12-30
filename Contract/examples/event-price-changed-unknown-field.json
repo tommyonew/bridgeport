@@ -1,0 +1,15 @@
+{
+  "about": "A field that the contract doesn't know.",
+  "kind": "event",
+  "of": "price.changed",
+  "message": {
+    "v": 1,
+    "name": "price.changed",
+    "body": {
+      "symbol": "KOI",
+      "price": "10475",
+      "change": "25"
+    }
+  },
+  "error": "bad_body"
+}
