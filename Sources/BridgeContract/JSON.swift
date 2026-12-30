@@ -47,10 +47,13 @@ extension JSON {
             self.init(number)
         case let text as String:
             self = .text(text)
-        case let list as [Any] where containersLeft > 0:
+        case _ where containersLeft == 0:
+            // Before the next two cases, because `as` already copies the whole list or object.
+            self = .other
+        case let list as [Any]:
             containersLeft -= 1
             self = .list(list.map { JSON($0, &containersLeft) })
-        case let object as [String: Any] where containersLeft > 0:
+        case let object as [String: Any]:
             containersLeft -= 1
             self = .object(object.mapValues { JSON($0, &containersLeft) })
         default:
