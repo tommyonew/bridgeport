@@ -1,0 +1,58 @@
+import XCTest
+
+/// The two apps, each on a phone in the language of its version.
+enum Version: String, CaseIterable {
+    case indonesia = "id", turkey = "tr"
+}
+
+extension XCUIApplication {
+    /// Starts an app whose prices stand still.
+    @MainActor static func launch(_ version: Version, _ arguments: String...) -> XCUIApplication {
+        // Both apps and these tests have the same prefix, which is different on each Mac.
+        let own = Bundle.main.bundleIdentifier ?? ""
+        let app = XCUIApplication(bundleIdentifier: own.replacing("uitests.xctrunner", with: version.rawValue))
+        app.launchArguments = ["-AppleLanguages", "(\(version.rawValue))", "-pricesStandStill", "YES"] + arguments
+        app.launch()
+        app.cells["Koi, KOI"].expectToExist(within: 20)
+        return app
+    }
+
+    /// Replaces what stands in a field of the page.
+    @MainActor func type(_ text: String, into label: String, line: UInt = #line) {
+        let field = webViews.textFields[label]
+        field.expectToExist(line: line)
+        field.tap()
+        let old = field.value as? String ?? ""
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + text)
+    }
+
+    /// Above the keyboard stand the buttons for the field before, the next one, and the end.
+    @MainActor func closeKeyboard(line: UInt = #line) {
+        toolbars.buttons.element(boundBy: 2).tap()
+        keyboards.firstMatch.expectToGo(line: line)
+    }
+
+    /// Each line of the native sheet is one thing. The page below has the same words, but not with these values.
+    @MainActor func expectSheet(_ lines: [(label: String, value: String)], line: UInt = #line) {
+        for (label, value) in lines {
+            let both = NSPredicate(format: "label == %@ AND value == %@", label, value)
+            staticTexts.matching(both).firstMatch.expectToExist(line: line)
+        }
+    }
+
+    /// A text on the page, or a part of one.
+    @MainActor func onPage(_ text: String) -> XCUIElement {
+        webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+}
+
+extension XCUIElement {
+    /// Asks first, because waiting takes a second also when the element is already there.
+    func expectToExist(within seconds: TimeInterval = 5, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(exists || waitForExistence(timeout: seconds), "\(self) is missing", file: file, line: line)
+    }
+
+    func expectToGo(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(!exists || waitForNonExistence(timeout: 5), "\(self) is still there", file: file, line: line)
+    }
+}
