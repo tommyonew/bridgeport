@@ -41,7 +41,10 @@ test("an empty field is not called wrong", () => {
 });
 
 test("what is no amount is refused and not repaired", () => {
-  for (const text of [" ", " 1", "1 ", "1 250", "1\n", "1\u00a0250", "-1", "+1", "1e3", "Rp1250", "abc", "0x10"]) {
+  for (const text of [" ", " 1", "1 ", "1 250", "1\n", "1\u00a0250"]) {
+    assertProblem(text, "not_an_amount");
+  }
+  for (const text of ["-1", "+1", "1e3", "Rp1250", "abc", "1.abc", "1.2.x"]) {
     assertProblem(text, "not_an_amount");
   }
   for (const text of [".", ".5", "5.", ",5", "5,", "01", "00.5"]) {

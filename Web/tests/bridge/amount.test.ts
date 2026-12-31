@@ -28,3 +28,8 @@ test("shows an amount as in the examples", async (context) => {
     });
   }
 });
+
+test("shows the signs of a format as they are", () => {
+  const format = { sign: "$1", group: "$&", decimal: "$", decimals: 1 };
+  assert.equal(showAmount(readAmount("1000000"), format), "$11$&000$&000$0");
+});

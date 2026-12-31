@@ -4,6 +4,7 @@ import { readAmount } from "../../bridge/amount.ts";
 import { readAnswer, type AnswerBodies } from "../../bridge/answer.ts";
 import type { ErrorName } from "../../bridge/error.ts";
 import { readEvent } from "../../bridge/event.ts";
+import { readFields } from "../../bridge/fields.ts";
 import { examples, type Example } from "./examples.ts";
 
 const rupiah = { sign: "Rp", group: ".", decimal: ",", decimals: 0 };
@@ -52,7 +53,7 @@ function read({ kind, of, message, amount }: Example): unknown {
   }
 }
 
-function assertRefused(run: () => unknown, reason: ErrorName | string, about: string): void {
+function assertRefused(run: () => unknown, reason: string, about: string): void {
   assert.throws(run, { name: "BridgeError", reason }, about);
 }
 
@@ -71,39 +72,61 @@ test("every example gives the result it names", async (context) => {
   }
 });
 
+const price = { symbol: "KOI", price: "10450" };
+const answersThatDoNotFit: [unknown, ErrorName][] = [
+  [undefined, "bad_version"],
+  [null, "bad_version"],
+  ["ok", "bad_version"],
+  [[1, true, price], "bad_version"],
+  [{ ok: true, body: price }, "bad_version"],
+  [{ v: "1", ok: true, body: price }, "bad_version"],
+  [{ v: true, ok: true, body: price }, "bad_version"],
+  [{ v: 1.0000000000000002, ok: true, body: price }, "bad_version"],
+  [{ v: 2, ok: "yes", body: 5 }, "bad_version"],
+  [{ v: 1, ok: "true", body: price }, "bad_body"],
+  [{ v: 1, ok: 1, body: price }, "bad_body"],
+  [{ v: 1, ok: true }, "bad_body"],
+  [{ v: 1, ok: true, body: null }, "bad_body"],
+  [{ v: 1, ok: true, body: ["KOI", "10450"] }, "bad_body"],
+  [{ v: 1, ok: true, body: price, time: 12 }, "bad_body"],
+  [{ v: 1, ok: true, body: { ...price, change: "25" } }, "bad_body"],
+  [{ v: 1, ok: true, body: { ...price, symbol: "koi" } }, "bad_body"],
+  [{ v: 1, ok: true, body: { ...price, symbol: ["KOI"] } }, "bad_body"],
+  [{ v: 1, ok: true, body: { ...price, price: ["10450"] } }, "bad_body"],
+  [{ v: 1, ok: true, body: { result: "cancelled" } }, "bad_body"],
+  [{ v: 1, ok: false, error: "toString" }, "bad_body"],
+  [{ v: 1, ok: false, error: ["busy"] }, "bad_body"],
+];
+
 test("an answer that does not fit is an error, not a guess", () => {
-  const price = { symbol: "KOI", price: "10450" };
-  const notFitting: [unknown, ErrorName][] = [
-    [undefined, "bad_version"],
-    [null, "bad_version"],
-    ["ok", "bad_version"],
-    [[1, true, price], "bad_version"],
-    [{ ok: true, body: price }, "bad_version"],
-    [{ v: "1", ok: true, body: price }, "bad_version"],
-    [{ v: true, ok: true, body: price }, "bad_version"],
-    [{ v: 1.0000000000000002, ok: true, body: price }, "bad_version"],
-    [{ v: 2, ok: "yes", body: 5 }, "bad_version"],
-    [{ v: 1, ok: "true", body: price }, "bad_body"],
-    [{ v: 1, ok: 1, body: price }, "bad_body"],
-    [{ v: 1, ok: true }, "bad_body"],
-    [{ v: 1, ok: true, body: null }, "bad_body"],
-    [{ v: 1, ok: true, body: ["KOI", "10450"] }, "bad_body"],
-    [{ v: 1, ok: true, body: price, time: 12 }, "bad_body"],
-    [{ v: 1, ok: true, body: { ...price, change: "25" } }, "bad_body"],
-    [{ v: 1, ok: true, body: { ...price, symbol: "koi" } }, "bad_body"],
-    [{ v: 1, ok: true, body: { ...price, symbol: ["KOI"] } }, "bad_body"],
-    [{ v: 1, ok: true, body: { ...price, price: ["10450"] } }, "bad_body"],
-    [{ v: 1, ok: true, body: { result: "cancelled" } }, "bad_body"],
-    [{ v: 1, ok: false, error: "toString" }, "bad_body"],
-    [{ v: 1, ok: false, error: ["busy"] }, "bad_body"],
-  ];
-  for (const [message, reason] of notFitting) {
+  for (const [message, reason] of answersThatDoNotFit) {
     assertRefused(() => readAnswer("price.read", message), reason, JSON.stringify(message));
+  }
+  assertRefused(() => readAnswer("page.close", { v: 1, ok: true, body: [] }), "bad_body", "a list is no empty body");
+});
+
+test("a symbol has 2 to 6 capital letters", () => {
+  const answer = (symbol: string) => ({ v: 1, ok: true, body: { symbol, price: "10450" } });
+  for (const symbol of ["KO", "KOIKOI"]) {
+    const read = readAnswer("price.read", answer(symbol));
+    assert.deepEqual(read, { ok: true, body: { symbol, price: 10_450_00000000n } });
+  }
+  for (const symbol of ["", "K", "KOIKOIK", "Koi", "KO1", " KOI", "KOI ", "KOI\n", "ＫＯＩ"]) {
+    assertRefused(() => readAnswer("price.read", answer(symbol)), "bad_body", JSON.stringify(symbol));
   }
 });
 
 test("a result of a review that the contract does not know is an error", () => {
-  for (const body of [{ result: "maybe" }, { result: "maybe", total: "1" }, { total: "1" }, {}, "confirmed"]) {
+  const notFitting = [
+    null,
+    "confirmed",
+    {},
+    { total: "1" },
+    { result: "maybe" },
+    { result: "maybe", total: "1" },
+    { result: "confirmed", total: "1", price: "1" },
+  ];
+  for (const body of notFitting) {
     const message = { v: 1, ok: true, body };
     assertRefused(() => readAnswer("order.review", message), "bad_body", JSON.stringify(body));
   }
@@ -129,6 +152,18 @@ test("a session that does not fit is an error", () => {
     const message = { v: 1, ok: true, body };
     assertRefused(() => readAnswer("session.start", message), "bad_body", JSON.stringify(body));
   }
+});
+
+test("a format may ask for 8 decimals, as many as an amount can have", () => {
+  const body = { language: "en", format: { ...lira, decimals: 8 }, orderTypes: ["limit"], price: "1" };
+  const answer = readAnswer("session.start", { v: 1, ok: true, body });
+  assert.deepEqual(answer, { ok: true, body: { ...body, price: 1_00000000n } });
+});
+
+test("an object holds exactly the fields that are asked for", () => {
+  assert.deepEqual(readFields({ symbol: "KOI" }, "symbol"), { symbol: "KOI" });
+  assertRefused(() => readFields({ coin: "KOI" }, "symbol"), "bad_body", "another field");
+  assertRefused(() => readFields({ coin: "KOI" }, "toString"), "bad_body", "a field that every object inherits");
 });
 
 test("an event is checked in the order version, name, body", () => {
