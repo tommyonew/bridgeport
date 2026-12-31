@@ -27,12 +27,15 @@ public struct BridgeHost: Sendable {
         }
     }
 
+    /// The person tapped “Confirm” on this sheet.
     public mutating func confirm(_ review: Review) -> [Action] {
-        []
+        orders[review.order.id] = review
+        return [.answer(.confirmed(total: review.total))]
     }
 
+    /// The person tapped “Cancel” or swiped the sheet down.
     public mutating func cancel(_ review: Review) -> [Action] {
-        []
+        [.answer(.cancelled)]
     }
 
     private mutating func answer(_ request: Request, _ market: MarketSnapshot) throws(BridgeError) -> [Action] {
@@ -41,8 +44,16 @@ public struct BridgeHost: Sendable {
             [.answer(.session(try market.session(for: symbol)))]
         case .priceRead(let symbol):
             [.answer(.price(symbol, try market.price(of: symbol)))]
-        case .orderReview, .pageClose:
+        case .orderReview(let order):
+            [.openSheet(try review(order, market))]
+        case .pageClose:
             []
         }
+    }
+
+    private mutating func review(_ order: Order, _ market: MarketSnapshot) throws(BridgeError) -> Review {
+        let (price, total) = try market.priceAndTotal(of: order)
+        guard market.orderTypes.contains(order.type) else { throw .notAvailable }
+        return Review(number: 1, order: order, price: price, total: total)
     }
 }
