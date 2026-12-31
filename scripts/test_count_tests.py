@@ -25,7 +25,8 @@ class CountTest(unittest.TestCase):
         self.assertEqual(count(report, "@Test func one() {}\n@Test func two() {}\n").returncode, 1)
 
     def test_fails_when_a_test_is_switched_off(self) -> None:
-        for line in ['➜ Test one() skipped: "later"', "➜ Test one() skipped.", '➜ Test "one of them" skipped.']:
+        for line in ['➜ Test one() skipped: "later"', "➜ Test one() skipped.", '➜ Test "one of them" skipped.',
+                     '➜ Test "the "first" one" skipped.', '➜ Suite "old ones" skipped.']:
             report = f"{line}\n✔ Test run with 1 test in 0 suites passed after 0.001 seconds.\n"
             result = count(report, "@Test(.disabled()) func one() {}\n")
             self.assertEqual(result.returncode, 1, line)

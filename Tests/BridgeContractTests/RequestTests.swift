@@ -51,6 +51,23 @@ private func result(of message: JSON) -> Result<Request, BridgeError> {
     #expect(answer(1, "price.read", right) == .success(.priceRead(try #require(Symbol(rawValue: "KOI")))))
 }
 
+@Test func aMessageOfAnySizeGetsTheErrorOfTheSpec() {
+    let long = String(repeating: "KOI", count: 1000)
+    let many = Dictionary(uniqueKeysWithValues: (0..<1000).map { ("f\($0)", long) })
+    func answer(_ version: Any, _ name: String, _ body: Any, _ rest: [String: String] = [:]) -> Result<Request, BridgeError> {
+        result(of: JSON((["v": version, "name": name, "body": body] as [String: Any]).merging(rest) { $1 }))
+    }
+    let koi = ["symbol": "KOI"]
+    #expect(answer(long, "price.read", koi) == .failure(.badVersion))
+    #expect(answer(2, "price.read", koi, many) == .failure(.badVersion))
+    #expect(answer(1, long, koi) == .failure(.unknownMessage))
+    #expect(answer(1, "wallet.read", koi, many) == .failure(.unknownMessage))
+    #expect(answer(1, "price.read", koi, many) == .failure(.badBody))
+    #expect(answer(1, "price.read", many) == .failure(.badBody))
+    #expect(answer(1, "price.read", ["symbol": long]) == .failure(.badBody))
+    #expect(answer(1, "price.read", Array(repeating: long, count: 1000)) == .failure(.badBody))
+}
+
 @Test func anUnknownFieldIsRefused() throws {
     let valid = try Example.all(.request).filter { $0.error == nil }
     #expect(Set(valid.map(\.of)) == Set(Request.Name.allCases.map(\.rawValue)))
