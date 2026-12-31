@@ -1,7 +1,6 @@
+import BridgeWeb
 import Synchronization
 import Testing
-
-@testable import TradeFeature
 
 /// Stands still until the test moves it.
 final class TestClock: Clock {

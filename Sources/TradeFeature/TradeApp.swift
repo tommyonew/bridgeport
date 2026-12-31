@@ -47,8 +47,8 @@ public final class TradeApp {
         self.clock = clock
         list = PriceList(feed.prices.quotes, wording)
         bridge = WebBridge(
-            folder: page ?? OrderPage.folder, market: { MarketSnapshot(feed.prices.quotes, wording) }, openOutside: openOutside,
-            clock: clock)
+            folder: page ?? OrderPage.folder, market: { MarketSnapshot(feed.prices.quotes, wording) },
+            openOutside: openOutside, clock: clock)
         feed.onMove = { [weak self] in self?.pricesMoved() }
     }
 

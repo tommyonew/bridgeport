@@ -1,3 +1,4 @@
+import BridgeWeb
 import Markets
 
 /// Moves the prices once a second, and never faster than the clock says.
@@ -28,19 +29,5 @@ final class PriceFeed {
         prices.move()
         start()
         onMove()
-    }
-}
-
-extension Clock where Duration == Swift.Duration {
-    /// The end is fixed at once, not when the task gets its turn. Whoever cancels the task stops the ringing, also when
-    /// the time was just over.
-    @MainActor
-    func ring(after wait: Duration, _ action: @escaping @MainActor () -> Void) -> Task<Void, any Error> {
-        let end = now.advanced(by: wait)
-        return Task { @MainActor in
-            try await sleep(until: end, tolerance: nil)
-            try Task.checkCancellation()
-            action()
-        }
     }
 }
