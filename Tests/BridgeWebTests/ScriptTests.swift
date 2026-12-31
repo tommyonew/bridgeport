@@ -24,6 +24,11 @@ struct ScriptTests {
         #"view.evaluateJavaScript("receive()")"#,
         #"WKUserScript(source: "let a = \(text)", injectionTime: .atDocumentEnd)"#,
         "WKUserScript(source: script, injectionTime: .atDocumentEnd)",
+        #"handlers.addUserScript(.init(source: "let a = \(text)", injectionTime: .atDocumentEnd))"#,
+        #"view.loadHTMLString("<script>\(text)</script>", baseURL: nil)"#,
+        #"URL(string: "javascript:receive(\(text))")"#,
+        #"view.callAsyncJavaScript("eval(text)", arguments: ["text": text])"#,
+        #"view.callAsyncJavaScript("new Function(text)()", arguments: ["text": text])"#,
     ])
     func aScriptThatIsPutTogetherIsFound(code: String) {
         #expect(!hasOnlyFixedScripts(code))
@@ -32,10 +37,12 @@ struct ScriptTests {
 
 private func scripts(in code: String) -> Int { code.matches(of: /callAsyncJavaScript|WKUserScript/).count }
 
-/// The script has to stand in the call itself, as one text without a value in it.
+/// The script has to stand in the call itself, as one text without a value in it. This finds the usual ways to put one
+/// together. It is a net for mistakes and no proof.
 private func hasOnlyFixedScripts(_ code: String) -> Bool {
     let text = /"""(?:[^\\]|\\[^(])*?"""|"(?:[^"\\\n]|\\[^(])*"/
     let call = /callAsyncJavaScript\(\s*|WKUserScript\(\s*source:\s*/
     let fixed = code.matches(of: Regex { call; text; /\s*,/ })
-    return fixed.count == scripts(in: code) && !code.contains("evaluateJavaScript")
+    let others = /evaluateJavaScript|addUserScript\(\s*\.init|loadHTMLString|javascript:|\beval\(|new Function/
+    return fixed.count == scripts(in: code) && !code.contains(others)
 }

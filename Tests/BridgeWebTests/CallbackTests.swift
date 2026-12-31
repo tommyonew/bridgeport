@@ -6,14 +6,32 @@ import WebKit
 
 extension WebViewTests {
     /// Afterwards one page works, shown by an order, or there is none, and no screen still shows one.
-    @Test(arguments: Cause.allCases, Call.allCases)
+    @Test(arguments: Cause.allCases.flatMap { cause in
+        Call.allCases.filter { !cause.callbacks(for: $0).isEmpty }.map { (cause, $0) }
+    })
     func aScreenMayCallFromInsideEveryCallback(cause: Cause, call: Call) async throws {
-        for callback in cause.callbacks {
+        for callback in cause.callbacks(for: call) {
             let trial = try Trial(cause, callback, call)
             try await trial.prepare()
             try await trial.run()
             try await trial.expectOneOrNone()
         }
+    }
+
+    /// Both calls come before the first one is carried out. A person who has confirmed and leaves at once has an order.
+    @Test(arguments: [true, false])
+    func callsThatWaitKeepTheirOrder(confirmsFirst: Bool) async throws {
+        let app = try TestApp()
+        let webView = try await app.open()
+        app.screen.inside[.openSheet] = { [app] in
+            guard let page = app.page, let review = app.screen.sheets.last else { return }
+            if confirmsFirst { page.confirm(review) }
+            page.close()
+            if !confirmsFirst { page.confirm(review) }
+        }
+        try await webView.run("review(order)", ["order": order])
+        try await wait(for: "the page to go") { app.screen.shownViews == 0 }
+        #expect(app.bridge.orders.count == (confirmsFirst ? 1 : 0))
     }
 }
 
@@ -21,7 +39,17 @@ extension WebViewTests {
 enum Cause: CaseIterable {
     case theFirstVisit, aReload, aCrash, aSecondCrash, thePageClosesItself, theTimeLimit, aSecondScreen
 
-    var callbacks: [RecordingScreen.Callback] {
+    /// “Confirm” and “Cancel” need a sheet.
+    func callbacks(for call: Call) -> [RecordingScreen.Callback] {
+        guard call == .confirm || call == .cancel else { return callbacks }
+        return switch self {
+        case .theFirstVisit: [.openSheet]
+        case .theTimeLimit: []
+        default: callbacks
+        }
+    }
+
+    private var callbacks: [RecordingScreen.Callback] {
         switch self {
         case .theFirstVisit: [.show, .pageIsReady, .openSheet]
         case .aReload, .aCrash: [.closeSheet, .show, .pageIsReady]
@@ -103,9 +131,11 @@ private final class Trial {
 
     private func makeTheCall() {
         let page = app.bridge.openPage
+        let sheet = first.sheets.last
+        #expect(sheet != nil || call != .confirm && call != .cancel, "\(call) without a sheet in \(callback)")
         switch call {
-        case .confirm: first.sheets.last.map { page?.confirm($0) }
-        case .cancel: first.sheets.last.map { page?.cancel($0) }
+        case .confirm: sheet.map { page?.confirm($0) }
+        case .cancel: sheet.map { page?.cancel($0) }
         case .tryAgain: page?.tryAgain()
         case .close: page?.close()
         case .openAgain: open(on: first)
