@@ -1,6 +1,7 @@
-import type { Answer, AnswerBodies } from "./answer.ts";
-import type { AppEvent } from "./event.ts";
-import type { RequestBodies, RequestMessage } from "./request.ts";
+import { readAnswer, type Answer, type AnswerBodies } from "./answer.ts";
+import { BridgeError } from "./error.ts";
+import { readEvent, type AppEvent } from "./event.ts";
+import { writeRequest, type RequestBodies, type RequestMessage } from "./request.ts";
 
 /** What the bridge needs from the page around it. */
 export type Connection = {
@@ -15,13 +16,54 @@ export type Connection = {
 /** The answer of the app, or `no_answer` when none came. */
 export type Reply<Name extends keyof AnswerBodies> = Answer<Name> | { ok: false; error: "no_answer" };
 
+const noAnswer = { ok: false, error: "no_answer" } as const;
+const longestWait = 3_000;
+
 /** The page's end of the bridge. */
 export class Bridge {
-  constructor(_connection: Connection) {}
+  readonly #connection: Connection;
 
-  async ask<Name extends keyof RequestBodies>(_name: Name, _body: RequestBodies[Name]): Promise<Reply<Name>> {
-    return undefined as never;
+  constructor(connection: Connection) {
+    this.#connection = connection;
   }
 
-  receive(_message: unknown): void {}
+  /** Never fails: whatever goes wrong is a reply that says why. */
+  async ask<Name extends keyof RequestBodies>(name: Name, body: RequestBodies[Name]): Promise<Reply<Name>> {
+    const reply = this.#send(name, writeRequest(name, body));
+    // Here a person decides on the native sheet, and a person may take as long as they like.
+    if (name === "order.review") return reply;
+    return Promise.race([reply, this.#connection.wait(longestWait).then(() => noAnswer)]);
+  }
+
+  /** Takes a message that the app sent without being asked. If it doesn't fit, the error goes back to the app. */
+  receive(message: unknown): void {
+    let event: AppEvent;
+    try {
+      event = readEvent(message);
+    } catch (error) {
+      // The app may learn a new event before the page does.
+      if (error instanceof BridgeError && error.reason === "unknown_message") return;
+      throw error;
+    }
+    this.#connection.onEvent(event);
+  }
+
+  async #send<Name extends keyof RequestBodies>(name: Name, message: RequestMessage): Promise<Reply<Name>> {
+    let answer: unknown;
+    try {
+      answer = await this.#connection.send(message);
+    } catch {
+      return noAnswer;
+    }
+    return readReply(name, answer);
+  }
+}
+
+function readReply<Name extends keyof AnswerBodies>(name: Name, answer: unknown): Answer<Name> {
+  try {
+    return readAnswer(name, answer);
+  } catch (error) {
+    if (error instanceof BridgeError) return { ok: false, error: error.reason };
+    throw error;
+  }
 }
