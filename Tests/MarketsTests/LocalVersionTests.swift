@@ -42,6 +42,17 @@ func eachVersionHasSixCoinsWithKoiAmongThem(word: String) throws {
 }
 
 @Test(arguments: [
+    ("indonesia", ["10450", "1250000", "387500", "2100", "64200", "4975"]),
+    ("turkey", ["26.8", "3205", "993.5", "5.4", "164.6", "12.75"]),
+])
+func eachCoinHasItsOwnNameAndStartPrice(word: String, startPrices: [String]) throws {
+    let coins = try #require(LocalVersion.named(word)).coins
+    #expect(coins.map(\.symbol.rawValue) == ["KOI", "TEAPOT", "MITTEN", "GRAVEL", "DRZL", "SPOON"])
+    #expect(coins.map(\.name) == ["Koi", "Teapot", "Mitten", "Gravel", "Drizzle", "Spoon"])
+    #expect(coins.map(\.startPrice.text) == startPrices)
+}
+
+@Test(arguments: [
     ("indonesia", ["id-ID"], Language.id), ("indonesia", ["id"], .id), ("indonesia", ["en-GB", "id-ID"], .en),
     ("turkey", ["tr-TR"], .tr), ("turkey", ["de-DE", "tr-TR", "en-US"], .tr),
 ])

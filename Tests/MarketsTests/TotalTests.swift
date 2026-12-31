@@ -24,6 +24,17 @@ func aTotalIsRoundedAwayFromZero(word: String, price: String, quantity: String, 
     #expect(total == .amount(try #require(Amount(expected))))
 }
 
+/// As binary fractions, these products lie a little below the half, and the total would be one step too low.
+@Test(arguments: [
+    ("indonesia", "10450", "0.35", "3658"), ("indonesia", "4975", "0.82", "4080"),
+    ("indonesia", "1450", "0.29", "421"), ("turkey", "0.07", "1.5", "0.11"), ("turkey", "4.05", "1.5", "6.08"),
+    ("turkey", "28.15", "1.5", "42.23"), ("turkey", "3205", "0.071", "227.56"),
+])
+func aTotalIsNeverABinaryFraction(word: String, price: String, quantity: String, expected: String) throws {
+    let total = try total(word, price, quantity)
+    #expect(total == .amount(try #require(Amount(expected))))
+}
+
 @Test(arguments: [
     ("indonesia", "8", "124999999999.9", "999999999999"),
     ("turkey", "999999999999.99", "1", "999999999999.99"),

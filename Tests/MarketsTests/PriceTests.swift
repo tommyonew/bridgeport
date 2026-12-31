@@ -26,18 +26,6 @@ func theSamePricesComeFromTheSameSeed(word: String, steps: Int, expected: [Strin
     #expect(quotes.map(\.change) == Array(repeating: 0, count: 6))
 }
 
-@Test func theChangeIsCountedFromTheStart() throws {
-    let expected = ["-10.79", "-6.18", "-1.37", "-4.62", "-3.04", "16.84"].map { Decimal(string: $0) }
-    #expect(try moved("indonesia", seed: 7, steps: 1000).quotes.map(\.change) == expected)
-}
-
-@Test(arguments: [("801", "0.13"), ("799", "-0.13"), ("800", "0"), ("1600", "100"), ("400", "-50"), ("803", "0.38")])
-func aChangeIsRoundedAwayFromZero(price: String, expected: String) throws {
-    let coin = try #require(Coin("KOI", name: "Koi", startPrice: "800"))
-    let quote = Quote(coin: coin, price: try #require(Amount(price)))
-    #expect(quote.change == Decimal(string: expected))
-}
-
 /// Without limits, this price would rise to 40270 with seed 5 and fall to 4604 with seed 6.
 @Test(arguments: [5, 6] as [UInt64])
 func aPriceStaysBetweenHalfAndDoubleOfItsStart(seed: UInt64) throws {

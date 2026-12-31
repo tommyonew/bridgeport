@@ -32,3 +32,36 @@ func everyTextExistsInEveryLanguage(language: Language) {
 func theWordsOfTheSpecAreUsed(text: AppText, english: String) {
     #expect(text.written(in: .en) == english)
 }
+
+/// In English, Indonesian and Turkish. Two swapped words on the sheet could cost a person money, so each one is typed
+/// in here.
+private let rightWords: [AppText: [String]] = [
+    .prices: ["Prices", "Daftar harga", "Fiyatlar"],
+    .coin: ["Coin", "Koin", "Coin"],
+    .price: ["Price", "Harga", "Fiyat"],
+    .change: ["Change", "Perubahan", "Değişim"],
+    .formTitle: ["New order", "Pesanan baru", "Yeni emir"],
+    .formLoading: ["Opening the order form…", "Membuka formulir pesanan…", "Emir formu açılıyor…"],
+    .formFailed: ["The order form didn’t open.", "Formulir pesanan gagal dibuka.", "Emir formu açılamadı."],
+    .tryAgain: ["Try again", "Coba lagi", "Tekrar dene"],
+    .sheetTitle: ["Check your order", "Periksa pesanan Anda", "Emrinizi kontrol edin"],
+    .side: ["Side", "Transaksi", "İşlem"],
+    .buy: ["Buy", "Beli", "Alış"],
+    .sell: ["Sell", "Jual", "Satış"],
+    .quantity: ["Quantity", "Jumlah", "Miktar"],
+    .total: ["Total", "Total", "Toplam"],
+    .confirm: ["Confirm", "Konfirmasi", "Onayla"],
+    .cancel: ["Cancel", "Batal", "Vazgeç"],
+    .priceRisk: [
+        "Prices can fall as well as rise.", "Harga dapat turun maupun naik.",
+        "Fiyatlar yükselebileceği gibi düşebilir de.",
+    ],
+    .noAdvice: [
+        "This is not investment advice.", "Ini bukan saran investasi.", "Bu bir yatırım tavsiyesi değildir.",
+    ],
+]
+
+@Test(arguments: AppText.allCases)
+func everyTextSaysWhatItsNameMeans(text: AppText) {
+    #expect([Language.en, .id, .tr].map(text.written(in:)) == rightWords[text])
+}
