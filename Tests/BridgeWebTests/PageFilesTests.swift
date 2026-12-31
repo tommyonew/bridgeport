@@ -4,7 +4,7 @@ import Testing
 @testable import BridgeWeb
 
 /// Without a web view, because the browser already tidies up most of these addresses.
-@MainActor
+@MainActor @Suite(.timeLimit(.minutes(1)))
 struct PageFilesTests {
     @Test(arguments: [
         ["index.html", "text/html"], ["page.css", "text/css"], ["page/main.js", "text/javascript"],

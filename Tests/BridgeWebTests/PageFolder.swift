@@ -38,17 +38,15 @@ final class PageFolder {
 
     private static let message = "export const message = (name, body) => ({ v: 1, name, body });"
 
-    /// Says what became of a question, also when nobody answers it. The end of a review is noted, because it comes much
-    /// later.
+    /// Says what became of a question, also when the app lets go of it. The end of a review is noted, because it comes
+    /// much later.
     private static let script = """
         import { message } from "../bridge/index.js";
         window.ask = (name, body) => webkit.messageHandlers.bridge.postMessage(message(name, body));
-        const end = (name, body) => ask(name, body).catch(() => "let go");
-        const limit = () => new Promise((ring) => setTimeout(ring, 5_000, "no answer in 5 seconds"));
-        window.endOf = (name, body) => Promise.race([end(name, body), limit()]);
+        window.endOf = (name, body) => ask(name, body).catch(() => "let go");
         window.review = (order) => {
           window.outcome = "waiting";
-          end("order.review", order).then((answer) => { outcome = answer });
+          endOf("order.review", order).then((answer) => { outcome = answer });
         };
         window.events = [];
         window.bridge = { receive: (message) => events.push(message) };

@@ -6,7 +6,7 @@ import Testing
 import WebKit
 
 /// All tests with a real web view, one after the other, because each has a web process of its own.
-@MainActor @Suite(.serialized)
+@MainActor @Suite(.serialized, .timeLimit(.minutes(1)))
 struct WebViewTests {}
 
 /// An app with one bridge, a page out of a folder of the test, and one screen for it.
@@ -68,10 +68,21 @@ let order = [
 ]
 
 extension WKWebView {
-    /// Values go to the page as arguments and never into the text of the script.
+    /// Values go to the page as arguments and never into the text of the script. WebKit may wait for the page without
+    /// end, and nothing stops it then. So a test looks for the result instead of awaiting it.
     @discardableResult
-    func run(_ script: String, _ arguments: [String: Any] = [:]) async throws -> Any? {
-        try await callAsyncJavaScript(script, arguments: arguments, in: nil, contentWorld: .page)
+    func run(
+        _ script: String, _ arguments: [String: Any] = [:], at place: SourceLocation = #_sourceLocation
+    ) async throws -> Any? {
+        let result = Later<Result<Any?, any Error>>()
+        Task {
+            do {
+                result.value = .success(
+                    try await callAsyncJavaScript(script, arguments: arguments, in: nil, contentWorld: .page))
+            } catch { result.value = .failure(error) }
+        }
+        try await wait(for: "the result of “\(script)”", at: place) { result.value != nil }
+        return try result.value?.get() ?? nil
     }
 
     /// The answer, or `letGo`.
@@ -88,6 +99,12 @@ extension WKWebView {
     }
 }
 
+/// What WebKit brings, if it ever does.
+@MainActor
+final class Later<Value> {
+    var value: Value?
+}
+
 /// Looks again every few milliseconds, for at most 5 seconds.
 @MainActor
 func wait(
@@ -96,7 +113,7 @@ func wait(
     let end = ContinuousClock.now + .seconds(5)
     while try await !isThere() {
         try #require(ContinuousClock.now < end, "“\(what)” didn't come in 5 seconds", sourceLocation: place)
-        try await Task.sleep(for: .milliseconds(5))
+        try await Task.sleep(for: .milliseconds(2))
     }
 }
 

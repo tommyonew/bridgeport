@@ -88,12 +88,12 @@ extension WebViewTests {
         try await wait(for: "the frame") { probe.frame != nil }
         let frame = try #require(probe.frame)
         for type in [WKMediaCaptureType.camera, .microphone, .cameraAndMicrophone] {
-            let decision = await withCheckedContinuation { answer in
-                delegate.webView?(
-                    webView, requestMediaCapturePermissionFor: frame.securityOrigin, initiatedByFrame: frame, type: type
-                ) { answer.resume(returning: $0) }
-            }
-            #expect(decision == .deny)
+            let decision = Later<WKPermissionDecision>()
+            delegate.webView?(
+                webView, requestMediaCapturePermissionFor: frame.securityOrigin, initiatedByFrame: frame, type: type
+            ) { decision.value = $0 }
+            try await wait(for: "the decision") { decision.value != nil }
+            #expect(decision.value == .deny)
         }
     }
 
