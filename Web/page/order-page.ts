@@ -37,6 +37,12 @@ export class OrderPage {
     show(formScreen(this.#form), focus);
   }
 
+  /** Takes a message that the app sent without being asked. */
+  receive(_message: unknown): void {}
+
+  /** Asks for the price of now. A person who has tapped “Try again” is then led to the price. */
+  async readPrice(_focus?: "price"): Promise<void> {}
+
   choose(choice: { side: Side } | { type: OrderType }): void {
     this.#change((form) => edit(form, choice));
   }
