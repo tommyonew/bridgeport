@@ -65,7 +65,7 @@ test("the order that is open may be this one, so it is not called another one", 
 
 test("the price that did not come says the same in each language", () => {
   assert.deepEqual([texts.en.priceFailed, texts.id.priceFailed, texts.tr.priceFailed], [
-    "The price couldn’t be updated.", "Harga gagal diperbarui.", "Fiyat güncellenemedi.",
+    "The price couldn’t be updated.", "Harga gagal diperbarui.", "Fiyat alınamadı.",
   ]);
 });
 
