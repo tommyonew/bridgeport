@@ -89,7 +89,7 @@ extension OrderController: UIAdaptivePresentationControllerDelegate {
     private func carryOut(_ step: SheetTurns<OrderSheet>.Step?) {
         switch step {
         case .open(let order): open(order)
-        case .close(let order): sheet?.dismiss(animated: true) { [self] in carryOut(turns.isGone(order)) }
+        case .close(let order): sheet?.dismiss(animated: true) { [self] in isGone(order) }
         case nil: break
         }
     }
@@ -105,6 +105,12 @@ extension OrderController: UIAdaptivePresentationControllerDelegate {
     /// Only after a swipe, and not when the app has closed the sheet.
     func presentationControllerDidDismiss(_ controller: UIPresentationController) {
         guard let order = (controller.presentedViewController as? SheetController)?.order else { return }
+        isGone(order)
+    }
+
+    /// The turns have to know it first. Otherwise the screen, which wants no sheet from now on, would have this one
+    /// closed that isn’t there any more.
+    private func isGone(_ order: OrderSheet) {
         let next = turns.isGone(order)
         screen.sheetIsGone(order)
         carryOut(next)

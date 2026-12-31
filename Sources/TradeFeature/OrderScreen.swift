@@ -86,6 +86,7 @@ final class OrderScreen {
     }
 
     func cancel(_ sheet: OrderSheet) {
+        if sheet == takenAway { takenAway = nil }
         guard state.sheet == sheet else { return }
         state.sheet = nil
         sheet.page.cancel(sheet.review)
