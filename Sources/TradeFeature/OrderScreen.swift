@@ -67,13 +67,20 @@ final class OrderScreen {
 
     /// A second tap finds no sheet any more, and neither does a tap on one that the app has just closed.
     func confirm(_ sheet: OrderSheet) {
+        guard state.sheet == sheet else { return }
+        state.sheet = nil
+        sheet.page.confirm(sheet.review)
     }
 
     func cancel(_ sheet: OrderSheet) {
+        guard state.sheet == sheet else { return }
+        state.sheet = nil
+        sheet.page.cancel(sheet.review)
     }
 
     /// It has left the screen. If nobody has decided yet, the person swiped it down, and that means “Cancel”.
     func sheetIsGone(_ sheet: OrderSheet) {
+        cancel(sheet)
     }
 }
 
@@ -95,7 +102,9 @@ extension OrderScreen: PageScreen {
         state.sheet = OrderSheet(review: review, content: SheetContent(review, wording), page: page)
     }
 
-    func closeSheet() {}
+    func closeSheet() {
+        state.sheet = nil
+    }
 
     func pageEnded(_ ending: Ending) {
         endOfCover?.cancel()

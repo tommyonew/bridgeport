@@ -19,4 +19,17 @@ struct Wording: Hashable, Sendable {
     func money(_ amount: Amount) -> String {
         version.format.text(for: amount)
     }
+
+    /// Written like the money, but without its sign, and with no more decimals than it has. The page does the same.
+    func quantity(_ amount: Amount, of symbol: Symbol) -> String {
+        let format = AmountFormat(sign: "", group: version.format.group, decimal: version.format.decimal, decimals: 0)
+        return "\(format.text(for: amount)) \(symbol.rawValue)"
+    }
+
+    func side(_ side: Side) -> String {
+        switch side {
+        case .buy: self(.buy)
+        case .sell: self(.sell)
+        }
+    }
 }

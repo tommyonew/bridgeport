@@ -29,6 +29,17 @@ struct SheetContent: Hashable {
 
 extension SheetContent {
     init(_ review: Review, _ wording: Wording) {
-        self.init(title: "", lines: [], notices: [], confirm: "", cancel: "")
+        let order = review.order
+        title = wording(.sheetTitle)
+        lines = [
+            Line(label: wording(.side), value: wording.side(order.side)),
+            Line(label: wording(.coin), value: order.symbol.rawValue),
+            Line(label: wording(.quantity), value: wording.quantity(order.quantity, of: order.symbol)),
+            Line(label: wording(.price), value: wording.money(review.price)),
+            Line(label: wording(.total), value: wording.money(review.total)),
+        ]
+        notices = wording.version.notices.map { wording($0) }
+        confirm = wording(.confirm)
+        cancel = wording(.cancel)
     }
 }
