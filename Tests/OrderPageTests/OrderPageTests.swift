@@ -108,7 +108,7 @@ struct OrderPageTests {
         try await page.waitUntilItShows("Rp10.600")
         #expect(page.app.requests.last == .priceRead(koi))
 
-        page.app.nextAnswer = .refused(.busy)
+        page.app.refuseNext(.busy)
         try await page.send(.appActive(true))
         try await page.waitUntilItShows("Harga gagal diperbarui.")
         try await page.tap("price-again")

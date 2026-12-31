@@ -12,8 +12,8 @@ final class PretendApp: NSObject {
 
     private(set) var requests: [Request] = []
     private(set) var unreadable: [BridgeError] = []
-    /// Is given once, instead of the usual answer.
-    var nextAnswer: Answer?
+    /// Answers the next message instead of the usual way.
+    private var nextReply: ((Reply) -> Void)?
     var price: Amount
 
     init(session: Session) {
@@ -25,6 +25,15 @@ final class PretendApp: NSObject {
         requests.compactMap { if case .orderReview(let order) = $0 { order } else { nil } }
     }
 
+    func refuseNext(_ error: BridgeError) {
+        nextReply = { $0(Answer.refused(error).json.object, nil) }
+    }
+
+    /// The page gets no answer to its next message and can't know what became of it.
+    func loseNext() {
+        nextReply = { $0(nil, "The app is gone.") }
+    }
+
     /// The person has decided on the sheet.
     func endReview(_ answer: Answer) {
         openReview?(answer.json.object, nil)
@@ -33,10 +42,11 @@ final class PretendApp: NSObject {
 
     private func answer(_ request: Request, _ reply: @escaping Reply) {
         requests.append(request)
-        let given = nextAnswer
-        nextAnswer = nil
+        if let nextReply {
+            self.nextReply = nil
+            return nextReply(reply)
+        }
         switch request {
-        case _ where given != nil: reply(given?.json.object, nil)
         case .sessionStart: reply(Answer.session(session).json.object, nil)
         case .priceRead(let symbol): reply(Answer.price(symbol, price).json.object, nil)
         case .orderReview: openReview = reply

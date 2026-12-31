@@ -66,12 +66,15 @@ test("waits without a limit for order.review", async () => {
   assert.deepEqual(reply.values, [{ ok: true, body: { result: "confirmed", total: 15_675_00000000n } }]);
 });
 
-test("a refusal and an answer that does not fit both say why", async () => {
+test("a refusal says why, and an answer that does not fit is no answer", async () => {
   const answers: [unknown, string][] = [
     [{ v: 1, ok: false, error: "busy" }, "busy"],
-    [{ v: 2, ok: true, body: { result: "cancelled" } }, "bad_version"],
-    [{ v: 1, ok: true, body: { result: "confirmed" } }, "bad_body"],
-    [undefined, "bad_version"],
+    [{ v: 1, ok: false, error: "bad_body" }, "bad_body"],
+    [{ v: 1, ok: false, error: "bad_version" }, "bad_version"],
+    [{ v: 1, ok: false, error: "too_late" }, "no_answer"],
+    [{ v: 2, ok: true, body: { result: "cancelled" } }, "no_answer"],
+    [{ v: 1, ok: true, body: { result: "confirmed" } }, "no_answer"],
+    [undefined, "no_answer"],
   ];
   for (const [message, error] of answers) {
     const world = new World();

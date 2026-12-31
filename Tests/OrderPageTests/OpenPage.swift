@@ -58,15 +58,22 @@ struct OpenPage {
         try await run("return document.getElementById(id).matches(':disabled')", ["id": id]) as? Bool == true
     }
 
+    /// Leaves it open whether an order is placed, and then the app refuses the next one.
+    func reviewWithDoubt() async throws {
+        app.loseNext()
+        try await review()
+        app.refuseNext(.badBody)
+        try await review()
+    }
+
     /// The part of the page where the person goes on.
     func focus() async throws -> String? {
         try await run("return document.activeElement.id") as? String
     }
 
-    /// Taps “Review order” and lets the app refuse it.
-    func reviewInVain() async throws {
+    /// Taps “Review order” and waits until the page has the answer.
+    func review() async throws {
         let count = app.orders.count
-        app.nextAnswer = .refused(.badBody)
         try await tap("review")
         try await wait(for: "the end of the review") {
             let isOver = try await !isSwitchedOff("quantity")

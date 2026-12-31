@@ -65,11 +65,15 @@ test("a form that opens at once takes no focus away", async () => {
 });
 
 test("a session that is refused or does not fit opens no form", async () => {
-  for (const answer of [refusal("bad_body"), exampleMessage("answer-session-start-no-format"), undefined]) {
+  for (const [answer, text] of [
+    [refusal("bad_body"), "The order form didn’t open."],
+    [exampleMessage("answer-session-start-no-format"), "The app didn’t answer."],
+    [undefined, "The app didn’t answer."],
+  ] as const) {
     const world = new World();
     void world.page.start();
     await world.answer(answer);
-    assert.deepEqual(world.screen?.opening, { text: "The order form didn’t open.", canTryAgain: true });
+    assert.deepEqual(world.screen?.opening, { text, canTryAgain: true });
     assert.equal(world.screen?.form, undefined);
   }
 });

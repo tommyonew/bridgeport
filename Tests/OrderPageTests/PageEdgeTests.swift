@@ -7,7 +7,7 @@ import WebKit
 struct PageEdgeTests {
     @Test func aSessionThatWasRefusedCanBeAskedForAgain() async throws {
         let page = try OpenPage(session: .withBothTypes())
-        page.app.nextAnswer = .refused(.badBody)
+        page.app.refuseNext(.badBody)
         try await page.wait(for: "the button") {
             try await page.run("return document.getElementById('start-again')?.checkVisibility() ?? false") as? Bool == true
         }
@@ -21,7 +21,7 @@ struct PageEdgeTests {
         let page = try OpenPage(session: .withBothTypes())
         try await page.waitUntilItShows("Rp10.450")
         try await page.type("1,5", into: "quantity")
-        for _ in 1...2 { try await page.reviewInVain() }
+        try await page.reviewWithDoubt()
         try await page.waitUntilItShows("Buat pesanan baru")
         try await page.tap("new-order")
         #expect(try await page.value(of: "quantity") == "")
@@ -49,7 +49,7 @@ struct PageEdgeTests {
         try await page.run("document.documentElement.style.fontSize = `${size}px`", ["size": textSize])
         try await page.type("999999999999,99", into: "limitPrice")
         try await page.type("999999999999,99999999", into: "quantity")
-        for _ in 1...2 { try await page.reviewInVain() }
+        try await page.reviewWithDoubt()
         try await page.send(.appActive(false))
         try await page.waitUntilItShows("Yeni emir ver")
         let faults = try await page.run(

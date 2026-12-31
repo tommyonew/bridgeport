@@ -143,11 +143,12 @@ test("every end but a confirmed order keeps the order number and says what happe
   const ends: [unknown, string[]][] = [
     [refusal("bad_body"), refused],
     [refusal("not_allowed"), refused],
+    [refusal("bad_version"), refused],
     [refusal("not_available"), ["Jenis pesanan ini tidak tersedia."]],
     [refusal("busy"), ["Masih ada pesanan lain yang terbuka. Selesaikan dulu."]],
     [null, unanswered],
     [undefined, unanswered],
-    [refusal("bad_version"), unanswered],
+    [exampleMessage("answer-order-review-confirmed-no-total"), unanswered],
   ];
   for (const [answer, notice] of ends) {
     const world = await filled();
@@ -181,6 +182,14 @@ test("an order that may be placed already is not called refused", async () => {
   await review(world, refusal("bad_body"));
   assert.deepEqual(world.form.notice, refused, "the doubt was about the other order number");
   assert.equal(lastOrderId(world) === orderId(1), false);
+});
+
+test("two refusals in a row raise no doubt", async () => {
+  const world = await filled();
+  await review(world, refusal("bad_body"));
+  await review(world, refusal("bad_body"));
+  assert.deepEqual(world.form.notice, refused);
+  assert.equal(world.form.canBeginNewOrder, false);
 });
 
 test("the doubt stays through answers that say nothing about the first order", async () => {
