@@ -10,7 +10,7 @@ final class OrderScreen {
         var page: NativeView?
         /// Lies over the page until it can be used, or stands in its place.
         var cover: Cover?
-        /// An order that the page has forgotten, because it was loaded again or has ended.
+        /// What became of the last tap on “Confirm”, when the page can’t say it: it was loaded again or has ended.
         var outcome: String?
         var sheet: OrderSheet?
         /// The person is to be back in the list.
@@ -38,8 +38,11 @@ final class OrderScreen {
     private let onReady: () -> Void
     private var page: BridgedPage?
     private var endOfCover: Task<Void, any Error>?
-    /// Forgotten when the next sheet opens. Otherwise a person could take that order for the confirmed one.
+    /// The last one on which the person tapped “Confirm”. Forgotten when the next sheet opens. Otherwise a person could
+    /// take that order for this one.
     private var lastConfirmed: Review?
+    /// The app closed it before anybody had decided. A finger may already have been on the button.
+    private var takenAway: OrderSheet?
 
     init(
         _ symbol: Symbol, _ wording: Wording, _ bridge: WebBridge, clock: any Clock<Duration>,
@@ -69,8 +72,13 @@ final class OrderScreen {
         page?.tryAgain()
     }
 
-    /// A second tap finds no sheet any more, and neither does a tap on one that the app has just closed.
+    /// A second tap finds no sheet any more. One on a sheet that the app has just taken away places no order, and then
+    /// the person has to know that.
     func confirm(_ sheet: OrderSheet) {
+        if sheet == takenAway {
+            lastConfirmed = sheet.review
+            state.outcome = outcome
+        }
         guard state.sheet == sheet else { return }
         lastConfirmed = sheet.review
         state.sheet = nil
@@ -88,9 +96,10 @@ final class OrderScreen {
         cancel(sheet)
     }
 
-    /// Looks for the order first, because a tap on “Confirm” may have come too late.
+    /// Looks for the order first, because the tap may have come too late.
     private var outcome: String? {
-        guard let review = lastConfirmed, bridge.orders[review.order.id] == review else { return nil }
+        guard let review = lastConfirmed else { return nil }
+        guard bridge.orders[review.order.id] == review else { return wording(.orderNotPlaced) }
         let quantity = wording.quantity(review.order.quantity, of: review.order.symbol)
         return """
             \(wording(.orderConfirmed))
@@ -117,6 +126,7 @@ extension OrderScreen: PageScreen {
     func openSheet(_ review: Review) {
         guard let page else { return }
         lastConfirmed = nil
+        takenAway = nil
         var next = state
         next.outcome = nil
         next.sheet = OrderSheet(review: review, content: SheetContent(review, wording), page: page)
@@ -124,6 +134,7 @@ extension OrderScreen: PageScreen {
     }
 
     func closeSheet() {
+        takenAway = state.sheet
         state.sheet = nil
     }
 

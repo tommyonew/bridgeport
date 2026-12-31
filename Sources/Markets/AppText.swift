@@ -40,7 +40,7 @@ extension AppText {
         case .priceRisk: "Prices can fall as well as rise."
         case .noAdvice: "This is not investment advice."
         case .orderConfirmed: "Order confirmed."
-        case .orderNotPlaced: ""
+        case .orderNotPlaced: "This order was not placed."
         }
     }
 
@@ -65,7 +65,7 @@ extension AppText {
         case .priceRisk: "Harga dapat turun maupun naik."
         case .noAdvice: "Ini bukan saran investasi."
         case .orderConfirmed: "Pesanan dikonfirmasi."
-        case .orderNotPlaced: ""
+        case .orderNotPlaced: "Pesanan ini tidak dibuat."
         }
     }
 
@@ -90,7 +90,7 @@ extension AppText {
         case .priceRisk: "Fiyatlar yükselebileceği gibi düşebilir de."
         case .noAdvice: "Bu bir yatırım tavsiyesi değildir."
         case .orderConfirmed: "Emir onaylandı."
-        case .orderNotPlaced: ""
+        case .orderNotPlaced: "Bu emir verilmedi."
         }
     }
 }
