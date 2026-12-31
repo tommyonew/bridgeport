@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { builtPage } from "../../page/build.ts";
 import { texts } from "../../page/texts.ts";
 
-const inTheApp = new URL("../../../Sources/OrderPage/Resources/", import.meta.url);
+const inTheApp = new URL("../../../Sources/OrderPage/Page/", import.meta.url);
 const source = new URL("../../page/", import.meta.url);
 const html = readFileSync(new URL("index.html", source), "utf8");
 

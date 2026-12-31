@@ -2,7 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { stripTypeScriptTypes } from "node:module";
 
 const web = new URL("../", import.meta.url);
-const app = new URL("../../Sources/OrderPage/Resources/", import.meta.url);
+const app = new URL("../../Sources/OrderPage/Page/", import.meta.url);
 
 /** The files of the page by their names in the app: one script file for each source file, without its types. */
 export function builtPage(): Map<string, string> {
