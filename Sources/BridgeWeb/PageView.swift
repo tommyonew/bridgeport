@@ -15,6 +15,10 @@ struct PageView {
         configuration.setURLSchemeHandler(files, forURLScheme: PageFiles.scheme)
         listener.listen(to: configuration.userContentController)
         webView = WKWebView(frame: .zero, configuration: configuration)
+        webView.navigationDelegate = listener
+        webView.uiDelegate = listener
+        // On iOS, a long press on a link would load its page in a preview.
+        webView.allowsLinkPreview = false
     }
 
     func load(_ symbol: Symbol, for page: BridgedPage, in visit: Visit) {
@@ -23,6 +27,7 @@ struct PageView {
     }
 
     private func load(_ address: URL) {
+        listener.address = address
         webView.load(URLRequest(url: address))
     }
 }

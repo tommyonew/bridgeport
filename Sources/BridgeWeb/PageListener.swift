@@ -8,11 +8,29 @@ typealias Reply = @MainActor @Sendable (Any?, String?) -> Void
 /// only weakly. Otherwise neither of them would ever go away.
 @MainActor
 final class PageListener: NSObject {
+    /// The only address that may be loaded, and only once.
+    var address: URL? {
+        didSet { mayLoad = true }
+    }
+    private var mayLoad = false
     private weak var page: BridgedPage?
     private var visit: Visit?
+    private var tappedLink: String?
+
+    /// A script can tap on a link too, and WebKit reports both in the same way. Only `isTrusted` tells them apart. The
+    /// page can't reach this script, because it runs in a world of its own.
+    private static let tapReport = """
+        addEventListener("click", (event) => {
+          const link = event.isTrusted && event.target.closest("a[href]");
+          if (link) webkit.messageHandlers.tap.postMessage(link.href);
+        }, true);
+        """
 
     func listen(to content: WKUserContentController) {
         content.addScriptMessageHandler(self, contentWorld: .page, name: "bridge")
+        content.add(self, contentWorld: .defaultClient, name: "tap")
+        content.addUserScript(WKUserScript(
+            source: Self.tapReport, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .defaultClient))
     }
 
     func report(to page: BridgedPage, _ visit: Visit) {
@@ -21,12 +39,53 @@ final class PageListener: NSObject {
     }
 }
 
-extension PageListener: WKScriptMessageHandlerWithReply {
+extension PageListener: WKScriptMessageHandlerWithReply, WKScriptMessageHandler {
     func userContentController(
         _ controller: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping Reply
     ) {
         guard let page, let visit else { return }
         page.receive(message.body, from: Sender(message.frameInfo), in: visit, reply: replyHandler)
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        tappedLink = message.body as? String
+    }
+}
+
+extension PageListener: WKNavigationDelegate {
+    /// Every load of a document asks here first, whoever starts it.
+    func webView(
+        _ webView: WKWebView, decidePolicyFor action: WKNavigationAction, preferences: WKWebpagePreferences,
+        decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy, WKWebpagePreferences) -> Void
+    ) {
+        if action.isLoad(of: address) && mayLoad {
+            mayLoad = false
+            return decisionHandler(.allow, preferences)
+        }
+        decisionHandler(.cancel, preferences)
+        if let link = action.request.url, isTapped(link) { page?.openOutside(link) }
+    }
+
+    /// One tap opens one link.
+    private func isTapped(_ link: URL) -> Bool {
+        defer { tappedLink = nil }
+        return link.scheme == "https" && link.absoluteString == tappedLink
+    }
+}
+
+/// For new windows and for `alert`, `confirm` and `prompt`, WebKit does nothing when there is no method here.
+extension PageListener: WKUIDelegate {
+    func webView(
+        _ webView: WKWebView, decideMediaCapturePermissionsFor origin: WKSecurityOrigin, initiatedBy frame: WKFrameInfo,
+        type: WKMediaCaptureType
+    ) async -> WKPermissionDecision {
+        .deny
+    }
+}
+
+extension WKNavigationAction {
+    fileprivate func isLoad(of address: URL?) -> Bool {
+        targetFrame?.isMainFrame == true && request.url == address && !shouldPerformDownload
     }
 }
 

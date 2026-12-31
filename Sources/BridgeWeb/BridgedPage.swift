@@ -43,6 +43,10 @@ extension BridgedPage {
         let market = bridge.market()
         carryOut(bridge.host.receive(message, from: sender, in: visit, market: market), answering: reply)
     }
+
+    func openOutside(_ link: URL) {
+        bridge.openOutside(link)
+    }
 }
 
 extension BridgedPage {
