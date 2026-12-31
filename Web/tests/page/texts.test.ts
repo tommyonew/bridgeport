@@ -50,6 +50,12 @@ test("the same things have the same names as in the app", () => {
   ]);
 });
 
+test("the way back names the prices", () => {
+  assert.deepEqual([texts.en.backToPrices, texts.id.backToPrices, texts.tr.backToPrices], [
+    "Back to prices", "Kembali ke daftar harga", "Fiyatlara dön",
+  ]);
+});
+
 test("the advice reads as in the spec", () => {
   assert.equal(texts.en.writeEither("1250", "1,25"), "Write 1250 or 1,25.");
 });

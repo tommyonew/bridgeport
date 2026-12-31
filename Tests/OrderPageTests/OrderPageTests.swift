@@ -44,7 +44,8 @@ struct OrderPageTests {
             """)
         #expect(labels as? [String] == [
             "Coba lagi", "Coba lagi", "Transaksi: Beli", "Transaksi: Jual", "Jenis pesanan: Market",
-            "Jenis pesanan: Limit", "Jumlah", "Harga limit", "Buat pesanan baru", "Periksa pesanan",
+            "Jenis pesanan: Limit", "Jumlah", "Harga limit", "Buat pesanan baru", "Kembali ke daftar harga",
+            "Periksa pesanan",
         ])
         let missing = try await page.run(
             """
@@ -68,6 +69,26 @@ struct OrderPageTests {
         #expect(order.side == .sell)
         #expect(order.quantity == Amount("0.125"))
         #expect(order.limitPrice == Amount("10500"))
+    }
+
+    @Test func afterAConfirmedOrderThePageAsksOnceToBeClosed() async throws {
+        let page = try OpenPage(session: .withBothTypes())
+        try await page.waitUntilItShows("Rp10.450")
+        try await page.type("1,5", into: "quantity")
+        #expect(try await !page.shows("Kembali ke daftar harga"))
+        try await page.tap("review")
+        try await page.wait(for: "an order") { !page.app.orders.isEmpty }
+        page.app.endReview(.confirmed(total: try #require(Amount("15675"))))
+        try await page.waitUntilItShows("Kembali ke daftar harga")
+        page.app.loseNext()
+        try await page.tap("close")
+        try await page.waitUntilItShows("Aplikasi tidak merespons.")
+        for _ in 1...2 { try await page.tap("close") }
+        try await page.wait(for: "the next question") { page.app.requests.count == 4 }
+        #expect(try await page.attribute("aria-disabled", of: "close") == "true")
+        #expect(page.app.requests.count == 4)
+        #expect(page.app.requests.suffix(2) == [.pageClose, .pageClose])
+        #expect(page.app.unreadable == [])
     }
 
     @Test func onlyWhatTheAppAllowsIsOffered() async throws {

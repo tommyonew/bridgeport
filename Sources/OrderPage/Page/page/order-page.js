@@ -87,6 +87,9 @@ export class OrderPage {
     this.#change((form) => beginNewOrder(form, this.#around.newOrderId()), "quantity");
   }
 
+  /** Asks the app to take the page away and to show the prices again. */
+  async close()                {}
+
   #hear({ name, body }          )       {
     if (name === "app.active") return this.#pause(!body.active);
     if (body.symbol !== this.#around.symbol) return;

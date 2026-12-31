@@ -46,9 +46,9 @@ export class World {
     return this.screen?.form ?? {};
   }
 
-  /** Answers the oldest question that is still open. */
-  async answer(message: unknown): Promise<void> {
-    this.#questions.shift()?.answer(message);
+  /** Answers the oldest question that is still open, or a later one. */
+  async answer(message: unknown, place = 0): Promise<void> {
+    this.#questions.splice(place, 1)[0]?.answer(message);
     await setImmediate();
   }
 

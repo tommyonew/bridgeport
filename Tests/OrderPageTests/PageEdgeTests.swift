@@ -52,25 +52,23 @@ struct PageEdgeTests {
         try await page.reviewWithDoubt()
         try await page.send(.appActive(false))
         try await page.waitUntilItShows("Yeni emir ver")
-        let faults = try await page.run(
-            """
-            const seen = [...document.body.querySelectorAll("*")].filter((element) => element.checkVisibility());
-            const isTooWide = (element) => {
-              const content = document.createRange();
-              content.selectNodeContents(element);
-              return [element, content].some((part) => {
-                const { left, right } = part.getBoundingClientRect();
-                return left < -0.5 || right > innerWidth + 0.5;
-              });
-            };
-            const isTooLow = (element) => element.matches("button, label:has(input), input:not([type=radio])")
-              && element.getBoundingClientRect().height < 44;
-            return [
-              ...seen.filter(isTooWide).map((element) => `${element.id || element.tagName} is too wide`),
-              ...seen.filter(isTooLow).map((element) => `${element.id || element.tagName} is too low`),
-              ...(document.documentElement.scrollWidth > innerWidth ? ["the page scrolls sideways"] : []),
-            ];
-            """)
-        #expect(faults as? [String] == [])
+        #expect(try await page.layoutFaults() == [])
+    }
+
+    @Test(arguments: [13, 17, 53])
+    func theWayBackFitsOnTheSmallestScreenToo(textSize: Int) async throws {
+        let page = try OpenPage(session: .withLimitOnly(price: "26.80"), width: 320)
+        try await page.waitUntilItShows("26,80")
+        try await page.run("document.documentElement.style.fontSize = `${size}px`", ["size": textSize])
+        try await page.type("26,75", into: "limitPrice")
+        try await page.type("1,5", into: "quantity")
+        try await page.tap("review")
+        try await page.wait(for: "an order") { !page.app.orders.isEmpty }
+        page.app.endReview(.confirmed(total: try #require(Amount("40.13"))))
+        try await page.waitUntilItShows("Fiyatlara dön")
+        page.app.loseNext()
+        try await page.tap("close")
+        try await page.waitUntilItShows("Uygulama yanıt vermedi.")
+        #expect(try await page.layoutFaults() == [])
     }
 }

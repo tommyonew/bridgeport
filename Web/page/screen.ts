@@ -25,6 +25,8 @@ export type FormScreen = {
   /** How the last review ended, line by line. */
   notice: string[];
   canBeginNewOrder: boolean;
+  /** The way back to the prices. Only a confirmed order has one. */
+  closing?: { isAsked: boolean; problem: string };
 };
 
 /** Below a field stands how the page understood it, or what is wrong. */

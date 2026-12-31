@@ -66,6 +66,29 @@ struct OpenPage {
         try await review()
     }
 
+    /// Names what is wider than the screen, and every control that is too low for a finger.
+    func layoutFaults() async throws -> [String]? {
+        try await run(
+            """
+            const seen = [...document.body.querySelectorAll("*")].filter((element) => element.checkVisibility());
+            const isTooWide = (element) => {
+              const content = document.createRange();
+              content.selectNodeContents(element);
+              return [element, content].some((part) => {
+                const { left, right } = part.getBoundingClientRect();
+                return left < -0.5 || right > innerWidth + 0.5;
+              });
+            };
+            const isTooLow = (element) => element.matches("button, label:has(input), input:not([type=radio])")
+              && element.getBoundingClientRect().height < 44;
+            return [
+              ...seen.filter(isTooWide).map((element) => `${element.id || element.tagName} is too wide`),
+              ...seen.filter(isTooLow).map((element) => `${element.id || element.tagName} is too low`),
+              ...(document.documentElement.scrollWidth > innerWidth ? ["the page scrolls sideways"] : []),
+            ];
+            """) as? [String]
+    }
+
     /// The part of the page where the person goes on.
     func focus() async throws -> String? {
         try await run("return document.activeElement.id") as? String
@@ -82,10 +105,12 @@ struct OpenPage {
     }
 
     func waitUntilItShows(_ text: String, at place: SourceLocation = #_sourceLocation) async throws {
-        try await wait(for: text, at: place) {
-            let shown = try await run("return document.body?.innerText ?? ''") as? String
-            return shown?.contains(text) == true
-        }
+        try await wait(for: text, at: place) { try await shows(text) }
+    }
+
+    func shows(_ text: String) async throws -> Bool {
+        let shown = try await run("return document.body?.innerText ?? ''") as? String
+        return shown?.contains(text) == true
     }
 
     /// Looks again every few milliseconds, for at most 5 seconds.
