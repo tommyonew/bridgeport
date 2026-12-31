@@ -36,6 +36,15 @@ func eachVersionWritesAChangeInItsOwnWay(start: String, price: String, indonesia
     #expect(try #require(LocalVersion.named("turkey")).changeText(for: quote) == turkey)
 }
 
+@Test(arguments: [
+    ("810", "1,25%", "%1,25"), ("790", "1,25%", "%1,25"), ("1600", "100,00%", "%100,00"), ("800", "0,00%", "%0,00"),
+])
+func aChangeCanBeWrittenWithoutItsSign(price: String, indonesia: String, turkey: String) throws {
+    let quote = try quote(from: "800", to: price)
+    #expect(try #require(LocalVersion.named("indonesia")).changeWithoutSign(for: quote) == indonesia)
+    #expect(try #require(LocalVersion.named("turkey")).changeWithoutSign(for: quote) == turkey)
+}
+
 private func quote(from start: String, to price: String) throws -> Quote {
     let coin = try #require(Coin("KOI", name: "Koi", startPrice: start))
     return Quote(coin: coin, price: try #require(Amount(price)))

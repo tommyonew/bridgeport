@@ -40,6 +40,8 @@ private let rightWords: [AppText: [String]] = [
     .coin: ["Coin", "Koin", "Coin"],
     .price: ["Price", "Harga", "Fiyat"],
     .change: ["Change", "Perubahan", "Değişim"],
+    .up: ["Up", "Naik", "Yükseliş"],
+    .down: ["Down", "Turun", "Düşüş"],
     .formTitle: ["New order", "Pesanan baru", "Yeni emir"],
     .formLoading: ["Opening the order form…", "Membuka formulir pesanan…", "Emir formu açılıyor…"],
     .formFailed: ["The order form didn’t open.", "Formulir pesanan gagal dibuka.", "Emir formu açılamadı."],
@@ -59,6 +61,8 @@ private let rightWords: [AppText: [String]] = [
     .noAdvice: [
         "This is not investment advice.", "Ini bukan saran investasi.", "Bu bir yatırım tavsiyesi değildir.",
     ],
+    .orderConfirmed: ["Order confirmed.", "Pesanan dikonfirmasi.", "Emir onaylandı."],
+    .orderNotPlaced: ["This order was not placed.", "Pesanan ini tidak dibuat.", "Bu emir verilmedi."],
 ]
 
 @Test(arguments: AppText.allCases)

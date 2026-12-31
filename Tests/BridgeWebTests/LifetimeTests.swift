@@ -114,6 +114,53 @@ extension WebViewTests {
         _ = try await app.visit(2)
     }
 
+    /// iOS can end both web processes at once, and WebKit reports one after the other. If the new visit took the view
+    /// that waited, the second report would count as its crash, and the person would have to try again.
+    @Test func afterACrashTheNewVisitDoesNotTakeThePreparedView() async throws {
+        let app = try TestApp()
+        app.bridge.prepareView()
+        let crashed = try await app.open()
+        let prepared = try #require(app.bridge.prepared)
+        try app.endWebProcess()
+        #expect(app.screen.webView !== prepared)
+        prepared.navigationDelegate?.webViewWebContentProcessDidTerminate?(prepared)
+        #expect(app.screen.steps == [.show, .ready, .show])
+
+        _ = try await app.visit(2)
+        #expect(app.screen.steps == [.show, .ready, .show, .ready])
+        let next = try #require(app.bridge.prepared)
+        #expect(next !== prepared)
+        // A late report about an old view says nothing about the one that waits now.
+        crashed.navigationDelegate?.webViewWebContentProcessDidTerminate?(crashed)
+        #expect(app.bridge.prepared === next)
+    }
+
+    /// Not only the first crash can take the waiting view along.
+    @Test func afterASecondCrashTryAgainDoesNotTakeThePreparedView() async throws {
+        let app = try TestApp()
+        app.bridge.prepareView()
+        _ = try await app.open()
+        try app.endWebProcess()
+        _ = try await app.visit(2)
+        let prepared = try #require(app.bridge.prepared)
+        try app.endWebProcess()
+        #expect(app.screen.steps.last == .ended(.failed))
+        app.page?.tryAgain()
+        #expect(app.screen.webView !== prepared)
+        prepared.navigationDelegate?.webViewWebContentProcessDidTerminate?(prepared)
+        _ = try await app.visit(3)
+    }
+
+    @Test func afterAWarningAboutMemoryACrashPreparesNoView() async throws {
+        let app = try TestApp()
+        app.bridge.prepareView()
+        _ = try await app.open()
+        app.bridge.dropPreparedView()
+        try app.endWebProcess()
+        _ = try await app.visit(2)
+        #expect(app.bridge.prepared == nil)
+    }
+
     /// One bridge for all screens, so the same order number never leads to a second order.
     @Test func theNextScreenKnowsTheOrdersOfTheOneBefore() async throws {
         let app = try TestApp()
@@ -160,6 +207,21 @@ extension WebViewTests {
         #expect(try await webView.run("return outcome") as? String == "waiting")
         app.page?.confirm(review)
         #expect(try await webView.outcome() == confirmed())
+    }
+
+    /// Otherwise the next bridge for its page would be taken for a second one, and the app would stop.
+    @Test func aBridgeThatIsLetGoIsGoneAtOnce() {
+        var stayed = 0
+        for number in 1...2_000 {
+            weak var gone: WebBridge?
+            do {
+                let bridge = newBridge(URL(filePath: "/tmp/page-\(number)"))
+                gone = bridge
+                #expect(bridge.orders.isEmpty)
+            }
+            if gone != nil { stayed += 1 }
+        }
+        #expect(stayed == 0)
     }
 
     /// Two bridges for the same page would each allow the same order once. A slash at the end makes no other folder.

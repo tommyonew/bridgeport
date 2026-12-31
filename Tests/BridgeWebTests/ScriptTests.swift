@@ -11,7 +11,7 @@ struct ScriptTests {
             .deletingLastPathComponent().appending(path: "Sources/BridgeWeb")
         let paths = try FileManager.default.subpathsOfDirectory(atPath: sources.path).filter { $0.hasSuffix(".swift") }
         let texts = try paths.map { try String(contentsOf: sources.appending(path: $0), encoding: .utf8) }
-        #expect(texts.map(scripts).reduce(0, +) == 2)
+        #expect(texts.map(scripts).reduce(0, +) == 3)
         for (path, text) in zip(paths, texts) { #expect(hasOnlyFixedScripts(text), "\(path)") }
     }
 

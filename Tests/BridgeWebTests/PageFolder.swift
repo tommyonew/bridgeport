@@ -16,7 +16,7 @@ final class PageFolder {
     deinit { try? FileManager.default.removeItem(at: url) }
 
     /// The next page that loads does this at its start.
-    func write(start: String) throws { try write(PageFolder.script + start, to: "page/main.js") }
+    func write(start: String) throws { try write(PageFolder.frames + PageFolder.script + start, to: "page/main.js") }
 
     func write(_ text: String, to path: String) throws {
         let file = url.appending(path: path)
@@ -41,6 +41,15 @@ final class PageFolder {
         """
 
     private static let message = "export const message = (name, body) => ({ v: 1, name, body });"
+
+    /// WebKit gives no animation frames to a web view that is in no visible window: `document.visibilityState` is
+    /// “hidden” there. So the page brings its own. A test can hold them back and let them go one by one.
+    private static let frames = """
+        window.frame = { isHeld: false, waiting: [] };
+        window.requestAnimationFrame = (draw) => frame.isHeld ? frame.waiting.push(draw) : setTimeout(draw);
+        frame.next = () => frame.waiting.shift()(performance.now());
+
+        """
 
     /// Says what became of a question, also when the app lets go of it. The end of a review is noted, because it comes
     /// much later.

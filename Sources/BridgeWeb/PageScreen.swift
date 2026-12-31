@@ -16,7 +16,8 @@ public protocol PageScreen: AnyObject {
     /// A visit starts: the first one, one after “Try again”, or one because the page was loaded again. The view of the
     /// visit before is already gone. The page in this one can't be used before `pageIsReady`.
     func show(_ page: NativeView)
-    /// The page has its session, so a placeholder can go. Comes once in each visit.
+    /// The page has drawn its form, so a placeholder can go. Or it had a second for that, because without a visible
+    /// window it never draws. Comes at most once in each visit.
     func pageIsReady()
     /// The answer comes from `confirm` or `cancel` of `BridgedPage`.
     func openSheet(_ review: Review)

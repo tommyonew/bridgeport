@@ -22,7 +22,10 @@ let package = Package(
         .testTarget(name: "MarketsTests", dependencies: ["BridgeContract", "Markets"]),
         .testTarget(name: "BridgeWebTests", dependencies: ["BridgeContract", "BridgeHost", "BridgeWeb"]),
         .testTarget(name: "OrderPageTests", dependencies: ["BridgeContract", "OrderPage"]),
-        .testTarget(name: "TradeFeatureTests", dependencies: ["BridgeContract", "Markets", "TradeFeature"]),
+        .testTarget(
+            name: "TradeFeatureTests",
+            dependencies: ["BridgeContract", "BridgeHost", "BridgeWeb", "Markets", "OrderPage", "TradeFeature"]
+        ),
     ],
     swiftLanguageModes: [.v6]
 )

@@ -93,11 +93,14 @@ h1 {
   padding: 8px 16px;
 }
 
-/* The control itself fills its label, so VoiceOver draws its frame around the whole choice. */
+/* The control itself fills its label, so VoiceOver draws its frame around the whole choice. It needs a size, because
+   iOS has one of its own for it, 16 pixels. */
 .choice input {
   appearance: none;
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: -apple-system-secondary-grouped-background;

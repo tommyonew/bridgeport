@@ -10,6 +10,8 @@ public final class BridgedPage {
     private let symbol: Symbol
     private weak var screen: (any PageScreen)?
     private var load: Load?
+    /// Without a visible window, a page never draws. Then this lets it through.
+    private static let timeToDraw = Duration.seconds(1)
 
     /// Everything that ends with its visit. It is replaced as a whole, so nothing in it can outlive the page.
     private struct Load {
@@ -17,11 +19,14 @@ public final class BridgedPage {
         let view: PageView
         let timeToStart: Task<Void, any Error>
         var hasSession = false
+        /// Runs from the session until the page has drawn its form.
+        var timeToDraw: Task<Void, any Error>?
         /// Of the message that opened the sheet. When it is let go, WebKit tells the page that no answer will come.
         var waitingReply: Reply?
 
         @MainActor func takeAway() {
             timeToStart.cancel()
+            timeToDraw?.cancel()
             view.removeFromSuperview()
         }
     }
@@ -90,11 +95,27 @@ extension BridgedPage {
     }
 
     func webProcessEnded(in visit: Visit) {
-        bridge.inTurn { [self] in carryOut(bridge.host.webProcessEnded(in: visit, at: bridge.clock.now())) }
+        bridge.inTurn { [self] in
+            let actions = bridge.host.webProcessEnded(in: visit, at: bridge.clock.now())
+            // None for a page that is already gone.
+            if !actions.isEmpty { bridge.letGoOfPreparedView() }
+            carryOut(actions)
+        }
     }
 
     private func timeToStartIsOver(in visit: Visit) {
         bridge.inTurn { [self] in carryOut(bridge.host.timeToStartIsOver(in: visit)) }
+    }
+
+    /// The second frame and the end of the time both come here, and only the first of them counts.
+    private func hasDrawn(in visit: Visit) {
+        bridge.inTurn { [self] in
+            guard load?.visit == visit, let timeToDraw = load?.timeToDraw else { return }
+            timeToDraw.cancel()
+            load?.timeToDraw = nil
+            screen?.pageIsReady()
+            bridge.pageIsReady()
+        }
     }
 }
 
@@ -152,8 +173,23 @@ extension BridgedPage {
         reply?(answer.json.object, nil)
         guard case .session = answer, load?.hasSession == false else { return }
         load?.hasSession = true
-        screen?.pageIsReady()
-        bridge.pageIsReady()
+        waitUntilItHasDrawn()
+    }
+
+    /// The page writes its form only after this answer. The second frame begins when the first one, with the form, is
+    /// done. Without a window, WebKit keeps the question for good. So it may know the visit, but not its view or reply.
+    private func waitUntilItHasDrawn() {
+        guard let load else { return }
+        let visit = load.visit
+        self.load?.timeToDraw = bridge.clock.ring(after: BridgedPage.timeToDraw) { [weak self] in
+            self?.hasDrawn(in: visit)
+        }
+        load.view.callAsyncJavaScript(
+            "await new Promise((go) => requestAnimationFrame(() => requestAnimationFrame(go)))", in: nil, in: .page
+        ) { [weak self] result in
+            // After an error, the page is gone or can’t ask for frames. Then the time above decides.
+            if case .success = result { self?.hasDrawn(in: visit) }
+        }
     }
 
     private func start(_ visit: Visit) {
