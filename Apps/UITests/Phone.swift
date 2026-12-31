@@ -17,13 +17,16 @@ extension XCUIApplication {
         return app
     }
 
-    /// Replaces what stands in a field of the page.
+    /// Replaces what stands in a field of the page. The keys need a moment to get there, and a tap on the next button
+    /// could overtake the last ones.
     @MainActor func type(_ text: String, into label: String, line: UInt = #line) {
         let field = webViews.textFields[label]
         field.expectToExist(line: line)
         field.tap()
         let old = field.value as? String ?? ""
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + text)
+        let hasArrived = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", text), object: field)
+        XCTAssertEqual(XCTWaiter.wait(for: [hasArrived], timeout: 10), .completed, "\(text) isn’t there", line: line)
     }
 
     /// Above the keyboard stand the buttons for the field before, the next one, and the end.
