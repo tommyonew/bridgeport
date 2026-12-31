@@ -15,11 +15,16 @@ struct OpenPage {
     /// How long the page may take for an answer, and a test for its patience.
     var limit = Duration.seconds(5)
 
-    init(session: Session, width: Double = 390) throws {
+    /// The languages are those of the phone, best first.
+    init(session: Session, width: Double = 390, languages: [String] = ["en"], runsScripts: Bool = true) throws {
         app = PretendApp(session: session)
         let configuration = WKWebViewConfiguration()
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = runsScripts
         configuration.setURLSchemeHandler(app, forURLScheme: "bridge-page")
         configuration.userContentController.addScriptMessageHandler(app, contentWorld: .page, name: "bridge")
+        configuration.userContentController.addUserScript(WKUserScript(
+            source: "Object.defineProperty(navigator, 'languages', { value: \(languages) });",
+            injectionTime: .atDocumentStart, forMainFrameOnly: true))
         webView = WKWebView(frame: CGRect(x: 0, y: 0, width: width, height: 800), configuration: configuration)
         webView.load(URLRequest(url: try #require(URL(string: "bridge-page://order/index.html?symbol=KOI"))))
     }
@@ -63,16 +68,16 @@ struct OpenPage {
         if let obstacle = obstacle as? String { throw Fault.unreachable(id, because: obstacle) }
     }
 
-    /// Types as a keyboard does, and leaves the field.
-    func type(_ text: String, into id: String) async throws {
+    /// Types as a keyboard does, over the text that is there, and leaves the field unless the person stays in it.
+    func type(_ text: String, into id: String, staying: Bool = false) async throws {
         try await tap(id)
         try await run(
             """
             const field = document.getElementById(id);
             field.focus();
             field.value = text;
-            for (const name of ["input", "change"]) field.dispatchEvent(new Event(name, { bubbles: true }));
-            """, ["id": id, "text": text])
+            for (const name of events) field.dispatchEvent(new Event(name, { bubbles: true }));
+            """, ["id": id, "text": text, "events": staying ? ["input"] : ["input", "change"]])
     }
 
     func value(of id: String) async throws -> String? {
@@ -81,6 +86,20 @@ struct OpenPage {
 
     func attribute(_ name: String, of id: String) async throws -> String? {
         try await run("return document.getElementById(id).getAttribute(name)", ["id": id, "name": name]) as? String
+    }
+
+    /// What VoiceOver reads after the name and the value of a field.
+    func description(of id: String) async throws -> String? {
+        try await run(
+            """
+            const parts = document.getElementById(id).getAttribute("aria-describedby")?.split(" ") ?? [];
+            return parts.map((part) => document.getElementById(part).textContent).join(" ").trim();
+            """, ["id": id]) as? String
+    }
+
+    /// The choices that are marked, for the eye and for VoiceOver.
+    func marked() async throws -> [String]? {
+        try await run("return [...document.querySelectorAll(':checked')].map((choice) => choice.id)") as? [String]
     }
 
     func language() async throws -> String? {
@@ -141,9 +160,20 @@ struct OpenPage {
         try await wait(for: text, at: place) { try await shows(text) }
     }
 
+    /// Compares all that can be read, so nothing is missing and nothing is too much.
+    func expectLines(_ expected: [String], at place: SourceLocation = #_sourceLocation) async throws {
+        let shown = try await lines()
+        #expect(shown == expected, sourceLocation: place)
+    }
+
     func shows(_ text: String) async throws -> Bool {
-        let shown = try await run("return document.body?.innerText ?? ''") as? String
-        return shown?.contains(text) == true
+        try await lines().joined(separator: "\n").contains(text)
+    }
+
+    /// All that a person can read on the page, line by line, but not what stands in the text fields.
+    func lines() async throws -> [String] {
+        let shown = try await run("return document.body?.innerText ?? ''") as? String ?? ""
+        return shown.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 
     /// Looks again every few milliseconds until the limit.

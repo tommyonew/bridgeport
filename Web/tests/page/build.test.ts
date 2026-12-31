@@ -10,8 +10,10 @@ const html = readFileSync(new URL("index.html", source), "utf8");
 
 test("the page in the app is built from the source", () => {
   const built = builtPage();
-  const names = readdirSync(inTheApp, { recursive: true }).filter((name) => name.includes("."));
-  assert.deepEqual(names.sort(), [...built.keys()].sort(), "run make page");
+  // The folders count too, so an empty one is found.
+  const folders = [...built.keys()].filter((name) => name.includes("/")).map((name) => name.replace(/\/[^/]*$/, ""));
+  const names = [...new Set([...built.keys(), ...folders])];
+  assert.deepEqual(readdirSync(inTheApp, { recursive: true }).sort(), names.sort(), "run make page");
   for (const [name, content] of built) {
     assert.equal(readFileSync(new URL(name, inTheApp), "utf8"), content, `${name} is old, run make page`);
   }
@@ -45,6 +47,10 @@ test("the page holds no script, no style and no words of its own", () => {
   assert.equal(/<style|\sstyle=|\son\w+=|<script[^>]*>[^<]/.test(html), false);
   const body = html.slice(html.indexOf("<body>")).replace(/<!--.*?-->/gs, "").replace(/<[^>]*>/g, "");
   assert.equal(body.trim(), "");
+});
+
+test("the page is as wide as the phone and reaches its edges", () => {
+  assert.equal(html.includes(`name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"`), true);
 });
 
 test("no text is put into the page as HTML", () => {

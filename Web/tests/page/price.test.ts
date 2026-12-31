@@ -103,6 +103,24 @@ test("a price that came in the meantime counts more than the answer or its absen
   assertPrice(world, "Rp10.500", "");
 });
 
+test("of two questions for the price only the newer one counts", async () => {
+  const answer = (amount: string) => ({ v: 1, ok: true, body: { symbol: "KOI", price: amount } });
+  const world = await World.open();
+  world.page.receive(active);
+  world.page.receive(active);
+  await world.answer(answer("10600"), 1);
+  await world.answer(answer("10400"));
+  assertPrice(world, "Rp10.600", "");
+
+  world.page.receive(active);
+  await world.move(2_000);
+  world.page.receive(active);
+  await world.move(1_000);
+  assertPrice(world, "Rp10.600", "", false);
+  await world.move(2_000);
+  assertPrice(world, "Rp10.600", "Harga gagal diperbarui.", true);
+});
+
 test("a pause makes an open question for the price worthless", async () => {
   const world = await World.open();
   world.page.receive(active);

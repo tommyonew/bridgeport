@@ -15,6 +15,16 @@ final class PretendApp: NSObject {
     /// Answers the next message instead of the usual way.
     private var nextReply: ((Reply) -> Void)?
     var price: Amount
+    /// Keeps all answers back until it ends.
+    var isSilent = false {
+        didSet {
+            guard !isSilent else { return }
+            let late = waiting
+            waiting = []
+            for (request, reply) in late { answer(request, reply) }
+        }
+    }
+    private var waiting: [(Request, Reply)] = []
 
     init(session: Session) {
         self.session = session
@@ -41,7 +51,7 @@ final class PretendApp: NSObject {
     }
 
     private func answer(_ request: Request, _ reply: @escaping Reply) {
-        requests.append(request)
+        if isSilent { return waiting.append((request, reply)) }
         if let nextReply {
             self.nextReply = nil
             return nextReply(reply)
@@ -60,7 +70,9 @@ extension PretendApp: WKScriptMessageHandlerWithReply {
         _ controller: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping Reply
     ) {
         do throws(BridgeError) {
-            answer(try Request(JSON(message.body)), replyHandler)
+            let request = try Request(JSON(message.body))
+            requests.append(request)
+            answer(request, replyHandler)
         } catch {
             unreadable.append(error)
             replyHandler(Answer.refused(error).json.object, nil)
