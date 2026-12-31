@@ -45,5 +45,13 @@ func wordsThatOnlyLookLikeACountryAreFine(line: String) {
 /// Names of countries, their people and their currencies in the three languages, and codes where they can't mean
 /// anything else. The codes `id` and `tr` in small letters are languages.
 private func countryNames(in text: String) -> [String] {
-    []
+    let patterns = [
+        /indones|endonez|turk(?:ey|ish|iye|i\b)|türk|rupiah/.ignoresCase(),
+        /\blira|Lira|\bLIRA|₺|\bRp(?![a-z])/,
+        /(?:\b|[a-z])(?:IDR|TRY)\b|\bidr(?![a-z])/,
+        /["'`](?:ID|TR|IDN|TUR|TL)["'`]/,
+        /\b(?:en|id|tr)[-_](?:ID|TR)\b/,
+    ]
+    // By default, a regex takes `format.lira` for one word.
+    return patterns.flatMap { text.matches(of: $0.wordBoundaryKind(.simple)).map { String($0.output) } }
 }
