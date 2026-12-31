@@ -22,7 +22,7 @@ struct PageView {
     }
 
     /// The page can't open its form without a coin. But its document and its style don't depend on one, so they are
-    /// loaded without running a script. That also starts the web process, which takes the most time.
+    /// loaded without running a script. That also starts the web process.
     init(warmedUpWith files: PageFiles) {
         self.init(files)
         load(PageFiles.page)
