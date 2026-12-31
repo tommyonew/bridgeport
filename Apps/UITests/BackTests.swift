@@ -19,9 +19,12 @@ import XCTest
 
     func test_anOrderBehindTheMenuOfBackIsCancelled() {
         let app = startWithAnOrder(afterTouch: 1_000)
-        app.navigationBars.buttons.firstMatch.press(forDuration: 1.5)
-        // Beside the menu, which closes it.
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()
+        // The finger slides away before it goes up, or it would choose the list in the menu.
+        let away = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))
+        let back = app.navigationBars.buttons.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        back.press(forDuration: 1.5, thenDragTo: away)
+        if app.buttons["Daftar harga"].exists { away.tap() }
+        app.navigationBars["Pesanan baru"].expectToExist()
         app.onPage("Dibatalkan. Pesanan ini tidak dibuat.").expectToExist()
         app.buttons["Periksa pesanan"].tap()
         app.staticTexts["Periksa pesanan Anda"].expectToExist()
