@@ -117,7 +117,8 @@ extension OrderPageScreenTests {
         let sheet = try await form.review()
         try form.endWebProcess()
         form.screen.sheetIsGone(sheet)
-        #expect(form.screen.state.outcome == nil)
+        form.screen.confirm(sheet)
+        #expect(form.screen.state.outcome == nil, "it was swiped down, or has left the screen")
         #expect(test.app.bridge.orders.isEmpty)
     }
 
