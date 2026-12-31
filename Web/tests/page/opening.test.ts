@@ -18,6 +18,9 @@ test("the form starts with what the app allows", async () => {
     type: "market",
     types: ["market", "limit"],
     quantity: { text: "", understood: "", problem: "" },
+    isReviewing: false,
+    notice: [],
+    canBeginNewOrder: false,
   });
 
   const limitOnly = await World.open("answer-session-start-limit-only");

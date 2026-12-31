@@ -1,0 +1,212 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { exampleMessage, orderId, refusal, World } from "./world.ts";
+
+const confirmed = exampleMessage("answer-order-review-confirmed");
+const cancelled = exampleMessage("answer-order-review-cancelled");
+const marketOrder = { orderId: orderId(1), symbol: "KOI", side: "buy", type: "market", quantity: "1.5" };
+
+const refused = ["Aplikasi tidak menerima pesanan ini. Periksa isian Anda."];
+const unanswered = [
+  "Tidak ada jawaban yang jelas dari aplikasi, jadi pesanan Anda mungkin sudah dibuat. Periksa lagi tanpa mengubah "
+  + "apa pun. Pesanan tidak akan dibuat dua kali.",
+];
+const unsure = [
+  "Aplikasi tidak menerima pesanan ini. Pesanan sebelumnya mungkin sudah dibuat. Buat pesanan baru hanya jika Anda "
+  + "ingin memesan lagi.",
+];
+
+/** An open form with 1,5 in it. */
+async function filled(): Promise<World> {
+  const world = await World.open();
+  world.page.type("quantity", "1,5");
+  return world;
+}
+
+/** Taps “Review order”. A null stands for an app that never answers. */
+async function review(world: World, answer: unknown): Promise<void> {
+  void world.page.review();
+  await (answer === null ? world.fail() : world.answer(answer));
+}
+
+function lastOrderId(world: World): string | undefined {
+  return world.sent("order.review").at(-1)?.orderId;
+}
+
+test("review sends one message", async () => {
+  const world = await filled();
+  void world.page.review();
+  void world.page.review();
+  assert.deepEqual(world.sent("order.review"), [marketOrder]);
+  assert.equal(world.form.isReviewing, true);
+  await world.move(3_600_000);
+  void world.page.review();
+  assert.equal(world.messages.length, 2, "a person may take an hour, and is asked only once");
+
+  await world.answer(cancelled);
+  assert.equal(world.form.isReviewing, false);
+  void world.page.review();
+  assert.deepEqual(world.sent("order.review"), [marketOrder, marketOrder]);
+});
+
+test("a limit order goes with its price", async () => {
+  const world = await World.open("answer-session-start-limit-only");
+  world.page.choose({ side: "sell" });
+  world.page.type("quantity", "0,125");
+  world.page.type("limitPrice", "1250,50");
+  void world.page.review();
+  assert.deepEqual(world.sent("order.review"), [{
+    orderId: orderId(1), symbol: "KOI", side: "sell", type: "limit", quantity: "0.125", limitPrice: "1250.5",
+  }]);
+});
+
+test("a limit price that was typed and then hidden is not sent", async () => {
+  const world = await filled();
+  world.page.choose({ type: "limit" });
+  world.page.type("limitPrice", "1.250");
+  world.page.choose({ type: "market" });
+  void world.page.review();
+  assert.deepEqual(world.sent("order.review"), [marketOrder]);
+});
+
+test("nothing is sent while a field is wrong, and the person is led to the first one", async () => {
+  const world = await World.open();
+  world.page.choose({ type: "limit" });
+  await world.page.review();
+  assert.equal(world.focus, "quantity");
+  world.page.type("quantity", "1.250");
+  await world.page.review();
+  assert.equal(world.focus, "quantity");
+  world.page.type("quantity", "1250");
+  world.page.type("limitPrice", "10,5");
+  await world.page.review();
+  assert.equal(world.focus, "limitPrice");
+  assert.equal(world.form.limitPrice?.problem, "Tulis harga tanpa desimal.");
+  assert.equal(world.form.isReviewing, false);
+  assert.deepEqual(world.sent("order.review"), []);
+
+  world.page.type("limitPrice", "10");
+  void world.page.review();
+  assert.equal(world.sent("order.review").length, 1);
+});
+
+test("nothing changes under an open review but the price", async () => {
+  const world = await filled();
+  void world.page.review();
+  const before = world.form;
+  world.page.type("quantity", "9");
+  world.page.choose({ side: "sell" });
+  world.page.choose({ type: "limit" });
+  world.page.beginNewOrder();
+  assert.deepEqual(world.form, before);
+  world.page.receive(exampleMessage("event-price-changed"));
+  assert.deepEqual(world.form, { ...before, price: "Rp10.475" });
+
+  await world.answer(cancelled);
+  assert.deepEqual(world.form.quantity?.text, "1,5");
+  assert.equal(world.form.side, "buy");
+});
+
+test("a new order number after a confirmed order", async () => {
+  const world = await filled();
+  world.page.choose({ side: "sell" });
+  await review(world, confirmed);
+  assert.deepEqual(world.form.notice, ["Pesanan dikonfirmasi.", "Jual: 1,5 KOI", "Total: Rp15.675"]);
+  assert.equal(world.focus, "notice");
+  assert.equal(world.form.isReviewing, false);
+  assert.equal(world.form.canBeginNewOrder, false);
+  assert.deepEqual(world.form.quantity, { text: "", understood: "", problem: "" });
+
+  world.page.type("quantity", "2");
+  assert.deepEqual(world.form.notice, []);
+  void world.page.review();
+  const [first, second] = world.sent("order.review");
+  assert.equal(first?.orderId, orderId(1));
+  assert.equal(second?.orderId === orderId(1), false);
+  assert.equal(second?.quantity, "2");
+});
+
+test("cancel keeps the form", async () => {
+  const world = await filled();
+  world.page.choose({ type: "limit" });
+  world.page.type("limitPrice", "10500");
+  const before = world.form;
+  await review(world, cancelled);
+  assert.deepEqual(world.form, { ...before, notice: ["Dibatalkan. Tidak ada pesanan yang dibuat."] });
+  assert.equal(world.focus, "notice");
+  void world.page.review();
+  assert.deepEqual(world.form.notice, []);
+  assert.equal(lastOrderId(world), orderId(1));
+});
+
+test("every end but a confirmed order keeps the order number and says what happened", async () => {
+  const ends: [unknown, string[]][] = [
+    [refusal("bad_body"), refused],
+    [refusal("not_allowed"), refused],
+    [refusal("not_available"), ["Jenis pesanan ini tidak tersedia."]],
+    [refusal("busy"), ["Masih ada pesanan lain yang terbuka. Selesaikan dulu."]],
+    [null, unanswered],
+    [undefined, unanswered],
+    [refusal("bad_version"), unanswered],
+  ];
+  for (const [answer, notice] of ends) {
+    const world = await filled();
+    await review(world, answer);
+    assert.deepEqual(world.form.notice, notice);
+    assert.equal(world.form.quantity?.text, "1,5");
+    assert.equal(world.form.isReviewing, false);
+    assert.equal(world.form.canBeginNewOrder, false);
+    assert.equal(world.focus, "notice");
+    void world.page.review();
+    assert.deepEqual(world.sent("order.review"), [marketOrder, marketOrder]);
+  }
+});
+
+test("an order that may be placed already is not called refused", async () => {
+  const world = await filled();
+  await review(world, null);
+  world.page.type("quantity", "2");
+  await review(world, refusal("bad_body"));
+  assert.deepEqual(world.form.notice, unsure);
+  assert.equal(world.form.canBeginNewOrder, true);
+  assert.equal(world.form.quantity?.text, "2");
+
+  world.page.beginNewOrder();
+  assert.deepEqual(world.form.notice, []);
+  assert.equal(world.form.canBeginNewOrder, false);
+  assert.equal(world.form.quantity?.text, "");
+  assert.equal(world.focus, "quantity");
+  assert.equal(world.sent("order.review").length, 2, "a new order is not sent by itself");
+  world.page.type("quantity", "2");
+  await review(world, refusal("bad_body"));
+  assert.deepEqual(world.form.notice, refused, "the doubt was about the other order number");
+  assert.equal(lastOrderId(world) === orderId(1), false);
+});
+
+test("the doubt stays through answers that say nothing about the first order", async () => {
+  const world = await filled();
+  // A confirmed order whose total can't be read looks like this.
+  await review(world, exampleMessage("answer-order-review-confirmed-no-total"));
+  await review(world, refusal("busy"));
+  await review(world, refusal("not_available"));
+  await review(world, refusal("bad_body"));
+  assert.deepEqual(world.form.notice, unsure);
+  assert.equal(world.form.canBeginNewOrder, true);
+});
+
+test("a sheet that could be cancelled ends the doubt", async () => {
+  const world = await filled();
+  await review(world, null);
+  await review(world, cancelled);
+  await review(world, refusal("bad_body"));
+  assert.deepEqual(world.form.notice, refused);
+  assert.equal(world.form.canBeginNewOrder, false);
+});
+
+test("the same answer after a lost one is a confirmed order", async () => {
+  const world = await filled();
+  await review(world, null);
+  await review(world, confirmed);
+  assert.deepEqual(world.sent("order.review"), [marketOrder, marketOrder]);
+  assert.deepEqual(world.form.notice, ["Pesanan dikonfirmasi.", "Beli: 1,5 KOI", "Total: Rp15.675"]);
+});

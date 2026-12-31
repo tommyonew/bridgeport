@@ -4,7 +4,7 @@ import { formScreen, openingScreen, type Screen } from "./screen.ts";
 import { firstLanguage } from "./texts.ts";
 
 /** Where the person goes on after something has changed. */
-export type Place = "opening" | "price" | FieldName;
+export type Place = "opening" | "price" | "notice" | FieldName;
 
 /** What the page needs from the browser. */
 export type Surroundings = Pick<Connection, "send" | "wait"> & {
@@ -69,6 +69,11 @@ export class OrderPage {
   leave(name: FieldName): void {
     this.#change((form) => check(form, name));
   }
+
+  /** Asks the app to show the order on its sheet, where the person decides. */
+  async review(): Promise<void> {}
+
+  beginNewOrder(): void {}
 
   #hear({ name, body }: AppEvent): void {
     if (name === "app.active") return this.#pause(!body.active);

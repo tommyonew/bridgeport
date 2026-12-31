@@ -20,6 +20,11 @@ export type FormScreen = {
   quantity: FieldScreen;
   /** Only a limit order has one. */
   limitPrice?: FieldScreen;
+  /** The native sheet is open, and nothing here can be changed. */
+  isReviewing: boolean;
+  /** How the last review ended, line by line. */
+  notice: string[];
+  canBeginNewOrder: boolean;
 };
 
 /** Below a field stands how the page understood it, or what is wrong. */
@@ -39,6 +44,9 @@ export function formScreen(form: Form): Screen {
     priceNote: priceNote(form),
     canReadPrice: form.priceState === "failed",
     quantity: fieldScreen(form, "quantity"),
+    isReviewing: false,
+    notice: [],
+    canBeginNewOrder: false,
   };
   if (type === "limit") screen.limitPrice = fieldScreen(form, "limitPrice");
   return { language, texts: texts[language], form: screen };

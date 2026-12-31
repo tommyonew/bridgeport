@@ -64,7 +64,6 @@ test("a price with too many decimals says how many there may be", async () => {
 });
 
 test("a number that is not finished yet is not called wrong until the field is left", async () => {
-  const world = await World.open(withoutDecimals);
   for (const [text, problem] of [
     ["1,", "Angka ini tidak valid."], ["0", "Masukkan angka lebih dari nol."],
   ] as const) {
@@ -78,6 +77,14 @@ test("a number that is not finished yet is not called wrong until the field is l
     fresh.page.type("quantity", "15");
     assert.deepEqual(fresh.form.quantity, { text: "15", understood: "Dibaca sebagai 15 KOI", problem: "" });
   }
+});
+
+test("an empty field is missing only when the order is to be reviewed", async () => {
+  const world = await World.open(withoutDecimals);
+  world.page.choose({ type: "limit" });
   world.page.leave("quantity");
+  assert.deepEqual(world.form.quantity, { text: "", understood: "", problem: "" });
+  await world.page.review();
   assert.deepEqual(world.form.quantity, { text: "", understood: "", problem: "Masukkan jumlah." });
+  assert.deepEqual(world.form.limitPrice, { text: "", understood: "", problem: "Masukkan harga limit." });
 });
