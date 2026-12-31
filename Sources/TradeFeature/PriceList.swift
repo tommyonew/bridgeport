@@ -1,4 +1,5 @@
 import BridgeContract
+import Foundation
 import Markets
 
 /// What stands in the list, as plain texts.
@@ -30,6 +31,10 @@ struct PriceRow: Hashable {
         price = wording.money(quote.price)
         change = wording.version.changeText(for: quote)
         spokenName = "\(name), \(symbol.rawValue)"
-        spokenPrice = "\(wording(.price)) \(price), \(wording(.change)) \(change)"
+        // Some voices say nothing for a minus, so a fall would sound like a rise.
+        let direction: AppText = quote.change > 0 ? .up : quote.change < 0 ? .down : .change
+        spokenPrice = """
+            \(wording(.price)) \(price), \(wording(direction)) \(wording.version.changeWithoutSign(for: quote))
+            """
     }
 }
