@@ -24,7 +24,9 @@ final class SheetController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemGroupedBackground
+        // In a sheet, iOS makes the background colours of the system translucent, and the page’s blue button would shine
+        // through behind a line. A colour that is worked out here stays as it is.
+        view.backgroundColor = UIColor { UIColor.systemGroupedBackground.resolvedColor(with: $0) }
         content.isLayoutMarginsRelativeArrangement = true
         content.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 28, leading: 16, bottom: 16, trailing: 16)
         let scroll = UIScrollView()
