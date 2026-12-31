@@ -6,8 +6,7 @@ import UIKit
 final class OrderController: UIViewController {
     private let screen: OrderScreen
     private var shown = OrderScreen.State()
-    private let outcome = UILabel(.body)
-    private lazy var line = UIStackView(.vertical, [outcome])
+    private let outcome = OutcomeView()
     private let place = UIView()
     private lazy var cover = CoverView { [weak self] in self?.screen.tryAgain() }
     private weak var sheet: SheetController?
@@ -25,9 +24,8 @@ final class OrderController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemGroupedBackground
-        line.becomeCard()
         place.fill(with: cover)
-        let top = UIStackView(.vertical, [line])
+        let top = UIStackView(.vertical, [outcome])
         top.isLayoutMarginsRelativeArrangement = true
         top.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 8, leading: 16, bottom: 0, trailing: 16)
         let all = UIStackView(.vertical, [top, place])
@@ -62,8 +60,7 @@ final class OrderController: UIViewController {
         if shown.page !== old.page, let page = shown.page { show(page) }
         shown.page?.accessibilityElementsHidden = shown.cover != nil
         cover.show(shown.cover)
-        outcome.text = shown.outcome
-        line.isHidden = shown.outcome == nil
+        outcome.show(shown.outcome)
         tellVoiceOver(since: old)
         if shown.isOver, navigationController?.topViewController === self {
             navigationController?.popViewController(animated: true)

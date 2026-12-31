@@ -62,15 +62,15 @@ final class SheetController: UIViewController {
         ]
     }
 
-    /// One thing for VoiceOver, so nobody has to find the value that belongs to a label.
+    /// One thing for VoiceOver, so nobody has to find the value that belongs to a label. It says what can be seen.
     private func makeLine(_ line: SheetContent.Line) -> UIView {
-        let value = UILabel(.headline, line.value)
+        let label = UILabel(.body, line.label), value = UILabel(.headline, line.value)
         value.staysInOneLine()
-        let pair = PairView([UILabel(.body, line.label)], [value])
+        let pair = PairView([label], [value])
         pair.isAccessibilityElement = true
         pair.accessibilityTraits = .staticText
-        pair.accessibilityLabel = line.label
-        pair.accessibilityValue = line.value
+        pair.accessibilityLabel = label.text
+        pair.accessibilityValue = value.text
         return pair
     }
 
