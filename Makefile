@@ -18,11 +18,12 @@ next:
 	@python3 scripts/next.py PLAN.md PROGRESS.md
 
 # A test process can end early and still report success. So the tests that ran are counted.
+# The count looks for the plain signs of a report, so it doesn't get those of Apple's symbol font.
 test: web-test
 	@python3 scripts/test_next.py
 	@python3 scripts/test_count_tests.py
 	@mkdir -p build
-	@$(LOCK) bash -c 'set -o pipefail; swift test 2>&1 | tee build/test.log'
+	@$(LOCK) bash -c 'set -o pipefail; SWT_SF_SYMBOLS_ENABLED=0 swift test 2>&1 | tee build/test.log'
 	@python3 scripts/count_tests.py build/test.log Tests
 
 ifeq ($(wildcard Web/package.json),)
