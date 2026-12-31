@@ -1,0 +1,14 @@
+{
+  "about": "A field that the contract does not know.",
+  "kind": "request",
+  "of": "price.read",
+  "message": {
+    "v": 1,
+    "name": "price.read",
+    "body": {
+      "symbol": "KOI",
+      "currency": "IDR"
+    }
+  },
+  "error": "bad_body"
+}

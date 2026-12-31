@@ -1,0 +1,10 @@
+{
+  "about": "A sheet is already open.",
+  "kind": "answer",
+  "of": "order.review",
+  "message": {
+    "v": 1,
+    "ok": false,
+    "error": "busy"
+  }
+}

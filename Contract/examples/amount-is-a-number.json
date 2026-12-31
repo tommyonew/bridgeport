@@ -1,0 +1,6 @@
+{
+  "about": "An amount is text, never a number.",
+  "kind": "amount",
+  "amount": 10450,
+  "error": "bad_body"
+}

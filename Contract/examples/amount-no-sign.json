@@ -1,0 +1,12 @@
+{
+  "about": "A quantity is written with an empty sign.",
+  "kind": "amount",
+  "amount": "1.5",
+  "format": {
+    "sign": "",
+    "group": ".",
+    "decimal": ",",
+    "decimals": 0
+  },
+  "text": "1,5"
+}

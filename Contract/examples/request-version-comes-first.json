@@ -1,0 +1,13 @@
+{
+  "about": "All three are wrong. The version is checked first.",
+  "kind": "request",
+  "of": "wallet.read",
+  "message": {
+    "v": 2,
+    "name": "wallet.read",
+    "body": {
+      "symbol": 5
+    }
+  },
+  "error": "bad_version"
+}

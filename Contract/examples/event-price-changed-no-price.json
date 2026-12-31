@@ -1,0 +1,13 @@
+{
+  "about": "A field is missing.",
+  "kind": "event",
+  "of": "price.changed",
+  "message": {
+    "v": 1,
+    "name": "price.changed",
+    "body": {
+      "symbol": "KOI"
+    }
+  },
+  "error": "bad_body"
+}

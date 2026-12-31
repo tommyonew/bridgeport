@@ -1,0 +1,11 @@
+{
+  "about": "The body is not an object.",
+  "kind": "request",
+  "of": "price.read",
+  "message": {
+    "v": 1,
+    "name": "price.read",
+    "body": "KOI"
+  },
+  "error": "bad_body"
+}

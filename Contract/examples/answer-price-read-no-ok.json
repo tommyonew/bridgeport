@@ -1,0 +1,13 @@
+{
+  "about": "An answer says whether it is one.",
+  "kind": "answer",
+  "of": "price.read",
+  "message": {
+    "v": 1,
+    "body": {
+      "symbol": "KOI",
+      "price": "10450"
+    }
+  },
+  "error": "bad_body"
+}

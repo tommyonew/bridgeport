@@ -1,0 +1,13 @@
+{
+  "about": "This message has an empty body.",
+  "kind": "request",
+  "of": "page.close",
+  "message": {
+    "v": 1,
+    "name": "page.close",
+    "body": {
+      "symbol": "KOI"
+    }
+  },
+  "error": "bad_body"
+}

@@ -1,0 +1,6 @@
+{
+  "about": "At most 12 digits before the point.",
+  "kind": "amount",
+  "amount": "1000000000000",
+  "error": "bad_body"
+}

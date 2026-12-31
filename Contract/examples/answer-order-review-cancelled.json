@@ -1,0 +1,12 @@
+{
+  "about": "The person cancelled.",
+  "kind": "answer",
+  "of": "order.review",
+  "message": {
+    "v": 1,
+    "ok": true,
+    "body": {
+      "result": "cancelled"
+    }
+  }
+}

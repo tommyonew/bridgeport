@@ -1,0 +1,12 @@
+{
+  "about": "Asks for the price of one coin.",
+  "kind": "request",
+  "of": "price.read",
+  "message": {
+    "v": 1,
+    "name": "price.read",
+    "body": {
+      "symbol": "KOI"
+    }
+  }
+}

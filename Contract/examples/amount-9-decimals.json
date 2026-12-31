@@ -1,0 +1,6 @@
+{
+  "about": "At most 8 digits behind the point.",
+  "kind": "amount",
+  "amount": "0.123456789",
+  "error": "bad_body"
+}

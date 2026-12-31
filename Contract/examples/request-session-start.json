@@ -1,0 +1,12 @@
+{
+  "about": "The page has loaded and asks what it needs.",
+  "kind": "request",
+  "of": "session.start",
+  "message": {
+    "v": 1,
+    "name": "session.start",
+    "body": {
+      "symbol": "KOI"
+    }
+  }
+}

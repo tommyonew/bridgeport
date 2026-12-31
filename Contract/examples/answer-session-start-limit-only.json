@@ -1,0 +1,22 @@
+{
+  "about": "This version of the app offers only limit orders.",
+  "kind": "answer",
+  "of": "session.start",
+  "message": {
+    "v": 1,
+    "ok": true,
+    "body": {
+      "language": "tr",
+      "format": {
+        "sign": "₺",
+        "group": ".",
+        "decimal": ",",
+        "decimals": 2
+      },
+      "orderTypes": [
+        "limit"
+      ],
+      "price": "1250.5"
+    }
+  }
+}

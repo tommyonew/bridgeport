@@ -1,0 +1,16 @@
+{
+  "about": "Buys at the price of the app.",
+  "kind": "request",
+  "of": "order.review",
+  "message": {
+    "v": 1,
+    "name": "order.review",
+    "body": {
+      "orderId": "3f2b8c1e-5d47-4a90-9b6e-0c7d1a2e4f58",
+      "symbol": "KOI",
+      "side": "buy",
+      "type": "market",
+      "quantity": "1.5"
+    }
+  }
+}

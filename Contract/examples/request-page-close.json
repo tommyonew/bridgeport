@@ -1,0 +1,10 @@
+{
+  "about": "The page asks to be closed.",
+  "kind": "request",
+  "of": "page.close",
+  "message": {
+    "v": 1,
+    "name": "page.close",
+    "body": {}
+  }
+}

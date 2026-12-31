@@ -1,0 +1,12 @@
+{
+  "about": "12 digits before the point and 8 behind it.",
+  "kind": "amount",
+  "amount": "999999999999.99999999",
+  "format": {
+    "sign": "₺",
+    "group": ".",
+    "decimal": ",",
+    "decimals": 2
+  },
+  "text": "₺999.999.999.999,99999999"
+}

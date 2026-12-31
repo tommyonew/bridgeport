@@ -1,0 +1,13 @@
+{
+  "about": "A message is an object. Anything else has no version.",
+  "kind": "request",
+  "of": "price.read",
+  "message": [
+    1,
+    "price.read",
+    {
+      "symbol": "KOI"
+    }
+  ],
+  "error": "bad_version"
+}

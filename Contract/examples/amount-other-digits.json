@@ -1,0 +1,6 @@
+{
+  "about": "Only the digits 0 to 9, not those of other scripts.",
+  "kind": "amount",
+  "amount": "１２",
+  "error": "bad_body"
+}

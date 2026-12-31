@@ -1,0 +1,6 @@
+{
+  "about": "In a message the decimal sign is a point.",
+  "kind": "amount",
+  "amount": "1,5",
+  "error": "bad_body"
+}

@@ -1,0 +1,13 @@
+{
+  "about": "Close to 1 is not 1.",
+  "kind": "request",
+  "of": "price.read",
+  "message": {
+    "v": 1.0000000000000002,
+    "name": "price.read",
+    "body": {
+      "symbol": "KOI"
+    }
+  },
+  "error": "bad_version"
+}

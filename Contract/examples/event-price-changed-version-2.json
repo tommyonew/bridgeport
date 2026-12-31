@@ -1,0 +1,14 @@
+{
+  "about": "The version is not 1.",
+  "kind": "event",
+  "of": "price.changed",
+  "message": {
+    "v": 2,
+    "name": "price.changed",
+    "body": {
+      "symbol": "KOI",
+      "price": "10475"
+    }
+  },
+  "error": "bad_version"
+}

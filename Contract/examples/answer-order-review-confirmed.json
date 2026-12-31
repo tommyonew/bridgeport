@@ -1,0 +1,13 @@
+{
+  "about": "The person confirmed the order on the native sheet.",
+  "kind": "answer",
+  "of": "order.review",
+  "message": {
+    "v": 1,
+    "ok": true,
+    "body": {
+      "result": "confirmed",
+      "total": "15675"
+    }
+  }
+}

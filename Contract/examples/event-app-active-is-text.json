@@ -1,0 +1,13 @@
+{
+  "about": "True and false are not text.",
+  "kind": "event",
+  "of": "app.active",
+  "message": {
+    "v": 1,
+    "name": "app.active",
+    "body": {
+      "active": "true"
+    }
+  },
+  "error": "bad_body"
+}

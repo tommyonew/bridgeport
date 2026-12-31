@@ -1,0 +1,13 @@
+{
+  "about": "The page ignores an event that it does not know.",
+  "kind": "event",
+  "of": "news.changed",
+  "message": {
+    "v": 1,
+    "name": "news.changed",
+    "body": {
+      "count": 3
+    }
+  },
+  "error": "unknown_message"
+}

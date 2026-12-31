@@ -1,0 +1,12 @@
+{
+  "about": "The version is missing.",
+  "kind": "request",
+  "of": "price.read",
+  "message": {
+    "name": "price.read",
+    "body": {
+      "symbol": "KOI"
+    }
+  },
+  "error": "bad_version"
+}

@@ -1,0 +1,12 @@
+{
+  "about": "The app is in front again.",
+  "kind": "event",
+  "of": "app.active",
+  "message": {
+    "v": 1,
+    "name": "app.active",
+    "body": {
+      "active": true
+    }
+  }
+}

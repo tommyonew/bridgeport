@@ -1,0 +1,10 @@
+{
+  "about": "The app closes the page.",
+  "kind": "answer",
+  "of": "page.close",
+  "message": {
+    "v": 1,
+    "ok": true,
+    "body": {}
+  }
+}

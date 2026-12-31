@@ -1,0 +1,12 @@
+{
+  "about": "Digits are never cut or rounded when an amount is shown.",
+  "kind": "amount",
+  "amount": "0.12345678",
+  "format": {
+    "sign": "₺",
+    "group": ".",
+    "decimal": ",",
+    "decimals": 2
+  },
+  "text": "₺0,12345678"
+}

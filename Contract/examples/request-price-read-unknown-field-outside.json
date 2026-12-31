@@ -1,0 +1,14 @@
+{
+  "about": "An unknown field next to the body.",
+  "kind": "request",
+  "of": "price.read",
+  "message": {
+    "v": 1,
+    "name": "price.read",
+    "body": {
+      "symbol": "KOI"
+    },
+    "time": 12
+  },
+  "error": "bad_body"
+}

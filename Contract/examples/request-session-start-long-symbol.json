@@ -1,0 +1,13 @@
+{
+  "about": "A symbol has at most 6 letters.",
+  "kind": "request",
+  "of": "session.start",
+  "message": {
+    "v": 1,
+    "name": "session.start",
+    "body": {
+      "symbol": "KOIKOIK"
+    }
+  },
+  "error": "bad_body"
+}

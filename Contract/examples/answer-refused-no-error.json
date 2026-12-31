@@ -1,0 +1,10 @@
+{
+  "about": "A refusal says why.",
+  "kind": "answer",
+  "of": "order.review",
+  "message": {
+    "v": 1,
+    "ok": false
+  },
+  "error": "bad_body"
+}

@@ -1,0 +1,13 @@
+{
+  "about": "The price of one coin.",
+  "kind": "answer",
+  "of": "price.read",
+  "message": {
+    "v": 1,
+    "ok": true,
+    "body": {
+      "symbol": "KOI",
+      "price": "10450"
+    }
+  }
+}

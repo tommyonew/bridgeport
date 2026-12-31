@@ -1,0 +1,14 @@
+{
+  "about": "An amount is text, never a number.",
+  "kind": "event",
+  "of": "price.changed",
+  "message": {
+    "v": 1,
+    "name": "price.changed",
+    "body": {
+      "symbol": "KOI",
+      "price": 10475
+    }
+  },
+  "error": "bad_body"
+}

@@ -1,0 +1,13 @@
+{
+  "about": "A confirmed order has a total.",
+  "kind": "answer",
+  "of": "order.review",
+  "message": {
+    "v": 1,
+    "ok": true,
+    "body": {
+      "result": "confirmed"
+    }
+  },
+  "error": "bad_body"
+}
