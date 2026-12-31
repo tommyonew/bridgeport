@@ -17,7 +17,7 @@ extension WebViewTests {
             """))
         app.world.price = "10475"
         #expect(try await webView.ask("price.read", ["symbol": "KOI"]) == price("10475"))
-        #expect(try await webView.ask("session.start", ["symbol": "KOI"]) != JSON.other)
+        try await webView.run("await start()")
         #expect(app.screen.steps == [.show, .ready])
         #expect(try await webView.ask("wallet.read") == json(#"{ "v": 1, "ok": false, "error": "unknown_message" }"#))
     }

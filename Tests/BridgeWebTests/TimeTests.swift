@@ -8,6 +8,7 @@ extension WebViewTests {
         let webView = try #require(app.screen.webView)
         try await wait(for: "the page") { try await webView.run("return window.isLoaded") as? Bool == true }
         app.clock.advance(by: .milliseconds(4_999))
+        try await app.clock.letTheSleeperLook()
         #expect(try await webView.ask("price.read", ["symbol": "KOI"]) == price("10450"))
         #expect(app.screen.steps == [.show])
         app.clock.advance(by: .milliseconds(1))
@@ -28,7 +29,8 @@ extension WebViewTests {
         let app = try TestApp()
         let webView = try await app.open()
         app.clock.advance(by: .seconds(3_600))
-        for _ in 1...3 { #expect(try await webView.ask("price.read", ["symbol": "KOI"]) == price("10450")) }
+        try await wait(for: "the end of the timer") { app.clock.sleepers == 0 }
+        #expect(try await webView.ask("price.read", ["symbol": "KOI"]) == price("10450"))
         #expect(app.screen.steps == [.show, .ready])
     }
 

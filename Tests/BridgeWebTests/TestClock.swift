@@ -10,21 +10,39 @@ final class TestClock: Clock {
         static func < (left: Instant, right: Instant) -> Bool { left.time < right.time }
     }
 
-    private let current = Mutex(Instant())
-    private let sleeping = Mutex(0)
+    private struct State {
+        var now = Instant()
+        var sleepers = 0
+        var looks = 0
+    }
 
-    var now: Instant { current.withLock { $0 } }
+    private let state = Mutex(State())
+
+    var now: Instant { state.withLock { $0.now } }
     var minimumResolution: Duration { .zero }
-    var sleepers: Int { sleeping.withLock { $0 } }
+    var sleepers: Int { state.withLock { $0.sleepers } }
 
     func advance(by duration: Duration) {
-        current.withLock { $0 = $0.advanced(by: duration) }
+        state.withLock { $0.now = $0.now.advanced(by: duration) }
     }
 
     /// Looks again every few milliseconds whether the test has moved the clock.
     func sleep(until deadline: Instant, tolerance: Duration?) async throws {
-        sleeping.withLock { $0 += 1 }
-        defer { sleeping.withLock { $0 -= 1 } }
-        while now < deadline { try await Task.sleep(for: .milliseconds(2)) }
+        state.withLock { $0.sleepers += 1 }
+        defer { state.withLock { $0.sleepers -= 1 } }
+        while !isOver(deadline) { try await Task.sleep(for: .milliseconds(2)) }
+    }
+
+    private func isOver(_ deadline: Instant) -> Bool {
+        state.withLock {
+            $0.looks += 1
+            return $0.now >= deadline
+        }
+    }
+
+    /// Comes back when the one that sleeps has seen the new time and sleeps on, or has woken up.
+    func letTheSleeperLook() async throws {
+        let looks = state.withLock { $0.looks }
+        while state.withLock({ $0.sleepers > 0 && $0.looks < looks + 2 }) { try await Task.sleep(for: .milliseconds(2)) }
     }
 }

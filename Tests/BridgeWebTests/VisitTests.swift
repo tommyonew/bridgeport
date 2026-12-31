@@ -3,8 +3,6 @@ import Foundation
 import Testing
 import WebKit
 
-private let letGo = JSON.text("let go")
-
 extension WebViewTests {
     @Test func theAnswerOfThePersonReachesThePage() async throws {
         let app = try TestApp()
@@ -60,8 +58,8 @@ extension WebViewTests {
         app.page?.tryAgain()
         let new = try await app.visit(2)
         #expect(old !== new)
-        await #expect(throws: (any Error).self) { try await old.ask("price.read", ["symbol": "KOI"]) }
-        await #expect(throws: (any Error).self) { try await old.ask("page.close") }
+        #expect(try await old.ask("price.read", ["symbol": "KOI"]) == letGo)
+        #expect(try await old.ask("page.close") == letGo)
         try await old.run("review(order)", ["order": order])
         #expect(try await old.outcome() == letGo)
         try await old.run("location.reload(); await new Promise((ring) => setTimeout(ring, 20))")

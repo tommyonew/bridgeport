@@ -74,12 +74,12 @@ extension WKWebView {
         try await callAsyncJavaScript(script, arguments: arguments, in: nil, contentWorld: .page)
     }
 
-    /// Throws when the app lets go of the reply.
+    /// The answer, or `letGo`.
     func ask(_ name: String, _ body: [String: String] = [:]) async throws -> JSON {
-        JSON(try await run("return await ask(name, body)", ["name": name, "body": body]) as Any)
+        JSON(try await run("return await endOf(name, body)", ["name": name, "body": body]) as Any)
     }
 
-    /// The answer to the last `review`, or “let go”.
+    /// The answer to the last `review`, or `letGo`.
     func outcome(at place: SourceLocation = #_sourceLocation) async throws -> JSON {
         try await wait(for: "the end of the review", at: place) {
             try await run("return outcome") as? String != "waiting"
@@ -108,6 +108,9 @@ func madeUpMarket(koi price: String = "10450", sign: String = "$") -> MarketSnap
         language: .en, format: AmountFormat(sign: sign, group: ",", decimal: ".", decimals: 0),
         orderTypes: [.market, .limit], prices: prices, total: { Amount($0.value * $1.value) })
 }
+
+/// What a page gets when the app lets go of its reply.
+let letGo = JSON.text("let go")
 
 /// A message as it stands in the spec.
 func json(_ text: String) throws -> JSON { JSON(try JSONSerialization.jsonObject(with: Data(text.utf8))) }
