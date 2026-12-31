@@ -11,6 +11,8 @@ public enum Total: Hashable, Sendable {
 
 extension LocalVersion {
     public func total(price: Amount, quantity: Amount) -> Total {
-        .amount(price)
+        let value = (price.value * quantity.value).rounded(to: priceDecimals)
+        guard value > 0 else { return .zero }
+        return Amount(value).map(Total.amount) ?? .tooLarge
     }
 }
