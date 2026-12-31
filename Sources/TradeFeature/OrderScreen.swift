@@ -10,6 +10,7 @@ final class OrderScreen {
         var page: NativeView?
         /// Lies over the page until it can be used, or stands in its place.
         var cover: Cover?
+        var sheet: OrderSheet?
         /// The person is to be back in the list.
         var isOver = false
     }
@@ -63,6 +64,17 @@ final class OrderScreen {
     func tryAgain() {
         page?.tryAgain()
     }
+
+    /// A second tap finds no sheet any more, and neither does a tap on one that the app has just closed.
+    func confirm(_ sheet: OrderSheet) {
+    }
+
+    func cancel(_ sheet: OrderSheet) {
+    }
+
+    /// It has left the screen. If nobody has decided yet, the person swiped it down, and that means “Cancel”.
+    func sheetIsGone(_ sheet: OrderSheet) {
+    }
 }
 
 extension OrderScreen: PageScreen {
@@ -78,7 +90,10 @@ extension OrderScreen: PageScreen {
         onReady()
     }
 
-    func openSheet(_ review: Review) {}
+    func openSheet(_ review: Review) {
+        guard let page else { return }
+        state.sheet = OrderSheet(review: review, content: SheetContent(review, wording), page: page)
+    }
 
     func closeSheet() {}
 

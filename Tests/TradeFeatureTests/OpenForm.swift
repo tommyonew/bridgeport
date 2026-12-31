@@ -49,6 +49,13 @@ struct OpenForm {
         let all = try await webView().run("return document.body.innerText") as? String
         return all?.contains(text) == true
     }
+
+    /// Taps “Review order” and waits for the native sheet.
+    func review(at place: SourceLocation = #_sourceLocation) async throws -> OrderSheet {
+        try await tap("review")
+        try await wait(for: "the sheet", at: place) { screen.state.sheet != nil }
+        return try #require(screen.state.sheet, sourceLocation: place)
+    }
 }
 
 extension WKWebView {
