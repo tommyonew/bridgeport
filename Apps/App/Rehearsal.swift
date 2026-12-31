@@ -12,12 +12,24 @@ final class RehearsalWindow: UIWindow {
             Task {
                 try await Task.sleep(for: .milliseconds(wait))
                 _ = try await page(in: self)?.evaluateJavaScript("document.getElementById('review').click()")
+                try await watchTheWayBack()
             }
         }
         super.sendEvent(event)
         if StartArguments.choosesRowTwice, let touch = event.allTouches?.first, touch.phase == .ended {
             chooseTwice(under: touch)
         }
+    }
+
+    /// The sheet has to close when the way back starts. At its end, half a second later, a tap on “Confirm” would have
+    /// placed an order over the list.
+    private func watchTheWayBack() async throws {
+        guard let screens = rootViewController as? UINavigationController else { return }
+        while screens.viewControllers.count > 1 || screens.presentedViewController == nil {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try await Task.sleep(for: .milliseconds(250))
+        precondition(screens.presentedViewController?.isBeingDismissed != false, "The sheet stays over the list")
     }
 
     /// Two quick taps on a row. Those of an interface test are too slow for this. Without its guard, the list throws
