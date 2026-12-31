@@ -27,7 +27,7 @@ export class Bridge {
     this.#connection = connection;
   }
 
-  /** Never fails: whatever goes wrong is a reply that says why. */
+  /** Asks the app. A refusal, an answer that doesn't fit and no answer at all are replies too, and say why. */
   async ask<Name extends keyof RequestBodies>(name: Name, body: RequestBodies[Name]): Promise<Reply<Name>> {
     const reply = this.#send(name, writeRequest(name, body));
     // Here a person decides on the native sheet, and a person may take as long as they like.
@@ -53,6 +53,7 @@ export class Bridge {
     try {
       answer = await this.#connection.send(message);
     } catch {
+      // The message never arrived, so waiting for the limit would help nobody.
       return noAnswer;
     }
     return readReply(name, answer);
