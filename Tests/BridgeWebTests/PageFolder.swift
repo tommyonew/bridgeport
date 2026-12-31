@@ -10,10 +10,13 @@ final class PageFolder {
         try write(PageFolder.document, to: "index.html")
         try write("a { display: block; height: 40px }", to: "page.css")
         try write(PageFolder.message, to: "bridge/index.js")
-        try write(PageFolder.script + start, to: "page/main.js")
+        try write(start: start)
     }
 
     deinit { try? FileManager.default.removeItem(at: url) }
+
+    /// The next page that loads does this at its start.
+    func write(start: String) throws { try write(PageFolder.script + start, to: "page/main.js") }
 
     func write(_ text: String, to path: String) throws {
         let file = url.appending(path: path)

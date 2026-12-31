@@ -11,7 +11,13 @@ final class RecordingScreen: PageScreen {
         case show, ready, openSheet(Review), closeSheet, ended(Ending)
     }
 
+    enum Callback {
+        case show, pageIsReady, openSheet, closeSheet, pageEnded
+    }
+
     private(set) var steps: [Step] = []
+    /// What the screen calls from inside a callback. Only once, or it might go on for ever.
+    var inside: [Callback: () -> Void] = [:]
     private(set) weak var webView: WKWebView?
     /// For the test that nobody holds anybody for too long.
     var page: BridgedPage?
@@ -33,19 +39,24 @@ final class RecordingScreen: PageScreen {
     var shownViews: Int { content.subviews.count }
 
     func show(_ page: NativeView) {
-        steps.append(.show)
         webView = page as? WKWebView
         page.frame = content.bounds
         content.addSubview(page)
+        note(.show, .show)
     }
 
-    func pageIsReady() { steps.append(.ready) }
+    func pageIsReady() { note(.ready, .pageIsReady) }
 
-    func openSheet(_ review: Review) { steps.append(.openSheet(review)) }
+    func openSheet(_ review: Review) { note(.openSheet(review), .openSheet) }
 
-    func closeSheet() { steps.append(.closeSheet) }
+    func closeSheet() { note(.closeSheet, .closeSheet) }
 
-    func pageEnded(_ ending: Ending) { steps.append(.ended(ending)) }
+    func pageEnded(_ ending: Ending) { note(.ended(ending), .pageEnded) }
+
+    private func note(_ step: Step, _ callback: Callback) {
+        steps.append(step)
+        inside.removeValue(forKey: callback)?()
+    }
 
     /// A real click, as a person makes it.
     func tap(_ id: String) async throws {

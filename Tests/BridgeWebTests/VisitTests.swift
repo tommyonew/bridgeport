@@ -165,6 +165,6 @@ enum LeavingThePage: CaseIterable {
     }
 }
 
-private func confirmed() throws -> JSON {
+func confirmed() throws -> JSON {
     try json(#"{ "v": 1, "ok": true, "body": { "result": "confirmed", "total": "15675" } }"#)
 }

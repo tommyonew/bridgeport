@@ -34,6 +34,16 @@ extension WebViewTests {
         #expect(app.bridge.orders.isEmpty)
     }
 
+    /// The page object belongs to the screen. Without it nobody could close the page, so its view goes too.
+    @Test func aPageThatIsLetGoLeavesItsScreen() async throws {
+        let app = try TestApp()
+        var page: BridgedPage? = app.bridge.open(try symbol("KOI"), on: app.screen)
+        try await wait(for: "the page") { app.screen.steps == [.show, .ready] }
+        #expect(page != nil && app.screen.shownViews == 1)
+        page = nil
+        try await wait(for: "the end of the view") { app.screen.shownViews == 0 && app.clock.sleepers == 0 }
+    }
+
     @Test func keepsAtMostOnePreparedView() async throws {
         let app = try TestApp()
         app.bridge.prepareView()
@@ -130,6 +140,21 @@ extension WebViewTests {
         #expect(app.screen.steps.count == 5)
         #expect(app.bridge.orders.isEmpty)
         second.close()
+    }
+
+    /// What the first page still holds in its hands doesn't count for the second.
+    @Test func onlyTheOpenPageMayDecide() async throws {
+        let app = try TestApp()
+        _ = try await app.open()
+        let old = try #require(app.page)
+        let webView = try await app.open()
+        let review = try await app.openSheet(webView)
+        old.confirm(review)
+        old.cancel(review)
+        #expect(app.bridge.orders.isEmpty)
+        #expect(try await webView.run("return outcome") as? String == "waiting")
+        app.page?.confirm(review)
+        #expect(try await webView.outcome() == confirmed())
     }
 
     /// Two bridges for the same page would each allow the same order once.
