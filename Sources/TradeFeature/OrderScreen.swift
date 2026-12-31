@@ -29,6 +29,8 @@ final class OrderScreen {
     let symbol: Symbol
     let title: String
     var onChange: () -> Void = {}
+    /// What UIKit has to do with the sheet now. It answers with `sheetIsOpen` or `sheetIsGone`.
+    var onStep: (SheetTurns<OrderSheet>.Step) -> Void = { _ in }
     private(set) var state: State {
         didSet { if state != oldValue { onChange() } }
     }
@@ -91,6 +93,10 @@ final class OrderScreen {
         state.sheet = nil
         sheet.page.cancel(sheet.review)
     }
+
+    func isLeaving() {}
+
+    func sheetIsOpen(_ sheet: OrderSheet) {}
 
     /// It has left the screen. If nobody has decided yet, the person swiped it down, and that means “Cancel”.
     func sheetIsGone(_ sheet: OrderSheet) {

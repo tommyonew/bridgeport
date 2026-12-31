@@ -20,11 +20,15 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene, let trade else { return }
-        let window = UIWindow(windowScene: scene)
+        let isRehearsal = StartArguments.reviewAfterTouch != nil || StartArguments.escapesFromSheet
+        let window = isRehearsal ? RehearsalWindow(windowScene: scene) : UIWindow(windowScene: scene)
         let root = trade.makeRootController()
         window.rootViewController = root
         window.makeKeyAndVisible()
         self.window = window
+        if StartArguments.escapesFromSheet, let window = window as? RehearsalWindow {
+            Task { try await window.escapeFromTheFirstSheet() }
+        }
         if let count = StartArguments.openingsToTime {
             Task { await TimedOpenings(trade, root).run(count) }
         }

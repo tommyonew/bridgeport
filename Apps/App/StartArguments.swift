@@ -5,6 +5,8 @@ import Foundation
 ///     -pricesStandStill YES   the prices stay as they are at the start
 ///     -pageIsMissing YES      there is no order page, so the form doesn't open
 ///     -timeOpenings 40        opens the form so many times and writes down how long each one took
+///     -reviewAfterTouch 300   sends the order so many milliseconds after a finger has touched the bar with “Back”
+///     -escapeFromSheet YES    leaves the first sheet with the gesture of VoiceOver
 enum StartArguments {
     static var pricesStandStill: Bool { UserDefaults.standard.bool(forKey: "pricesStandStill") }
 
@@ -13,8 +15,12 @@ enum StartArguments {
         UserDefaults.standard.bool(forKey: "pageIsMissing") ? .temporaryDirectory.appending(path: "no-page") : nil
     }
 
-    static var openingsToTime: Int? {
-        let count = UserDefaults.standard.integer(forKey: "timeOpenings")
-        return count > 0 ? count : nil
+    static var openingsToTime: Int? { number("timeOpenings") }
+    static var reviewAfterTouch: Int? { number("reviewAfterTouch") }
+    static var escapesFromSheet: Bool { UserDefaults.standard.bool(forKey: "escapeFromSheet") }
+
+    private static func number(_ name: String) -> Int? {
+        let number = UserDefaults.standard.integer(forKey: name)
+        return number > 0 ? number : nil
     }
 }
