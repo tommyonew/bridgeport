@@ -36,12 +36,20 @@ export function formScreen(form: Form): Screen {
     symbol, side, type,
     types: form.orderTypes,
     price: showAmount(form.price, form.format),
-    priceNote: "",
-    canReadPrice: false,
+    priceNote: priceNote(form),
+    canReadPrice: form.priceState === "failed",
     quantity: fieldScreen(form, "quantity"),
   };
   if (type === "limit") screen.limitPrice = fieldScreen(form, "limitPrice");
   return { language, texts: texts[language], form: screen };
+}
+
+function priceNote({ language, priceState }: Form): string {
+  switch (priceState) {
+    case "current": return "";
+    case "paused": return texts[language].pricePaused;
+    case "failed": return texts[language].priceFailed;
+  }
 }
 
 function fieldScreen(form: Form, name: FieldName): FieldScreen {

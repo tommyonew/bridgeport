@@ -1,5 +1,5 @@
-import { Bridge, type Connection, type OrderType } from "../bridge/index.ts";
-import { check, edit, openForm, typeInto, type FieldName, type Form, type Side } from "./form.ts";
+import { Bridge, type AppEvent, type Connection, type OrderType } from "../bridge/index.ts";
+import { check, edit, openForm, typeInto, withPrice, type FieldName, type Form, type Side } from "./form.ts";
 import { formScreen, openingScreen, type Screen } from "./screen.ts";
 import { firstLanguage } from "./texts.ts";
 
@@ -20,10 +20,13 @@ export class OrderPage {
   readonly #around: Surroundings;
   readonly #bridge: Bridge;
   #form: Form | undefined;
+  #isPaused = false;
+  /** Counts what makes an older question for the price worthless: a price, a pause and a newer question. */
+  #priceNews = 0;
 
   constructor(around: Surroundings) {
     this.#around = around;
-    this.#bridge = new Bridge({ send: around.send, wait: around.wait, onEvent: () => {} });
+    this.#bridge = new Bridge({ send: around.send, wait: around.wait, onEvent: (event) => this.#hear(event) });
   }
 
   /** Opens the form. A person who has tapped “Try again” is then led to the price. */
@@ -33,15 +36,26 @@ export class OrderPage {
     show(openingScreen(language, "opening"), focus && "opening");
     const reply = await this.#bridge.ask("session.start", { symbol });
     if (!reply.ok) return show(openingScreen(language, reply.error === "no_answer" ? "appSilent" : "openingFailed"));
-    this.#form = openForm(symbol, reply.body);
+    this.#form = openForm(symbol, reply.body, this.#isPaused ? "paused" : "current");
     show(formScreen(this.#form), focus);
   }
 
   /** Takes a message that the app sent without being asked. */
-  receive(_message: unknown): void {}
+  receive(message: unknown): void {
+    this.#bridge.receive(message);
+  }
 
   /** Asks for the price of now. A person who has tapped “Try again” is then led to the price. */
-  async readPrice(_focus?: "price"): Promise<void> {}
+  async readPrice(focus?: "price"): Promise<void> {
+    if (this.#form === undefined) return;
+    const { symbol } = this.#around;
+    const news = this.#priceNews += 1;
+    this.#change((form) => ({ ...form, priceState: "current" }), focus);
+    const reply = await this.#bridge.ask("price.read", { symbol });
+    if (news !== this.#priceNews) return;
+    const price = reply.ok && reply.body.symbol === symbol ? reply.body.price : undefined;
+    this.#change((form) => price === undefined ? { ...form, priceState: "failed" } : withPrice(form, price));
+  }
 
   choose(choice: { side: Side } | { type: OrderType }): void {
     this.#change((form) => edit(form, choice));
@@ -54,6 +68,20 @@ export class OrderPage {
   /** The person has finished this field for now. */
   leave(name: FieldName): void {
     this.#change((form) => check(form, name));
+  }
+
+  #hear({ name, body }: AppEvent): void {
+    if (name === "app.active") return this.#pause(!body.active);
+    if (body.symbol !== this.#around.symbol) return;
+    this.#priceNews += 1;
+    this.#change((form) => withPrice(form, body.price));
+  }
+
+  #pause(isPaused: boolean): void {
+    this.#isPaused = isPaused;
+    if (!isPaused) return void this.readPrice();
+    this.#priceNews += 1;
+    this.#change((form) => ({ ...form, priceState: "paused" }));
   }
 
   /** Without a form there is nothing to change yet. */

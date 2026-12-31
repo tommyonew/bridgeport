@@ -1,4 +1,4 @@
-import type { Order, Session } from "../bridge/index.ts";
+import type { Amount, Order, Session } from "../bridge/index.ts";
 import { readField, type Reading } from "./field.ts";
 
 export type Side = Order["side"];
@@ -10,15 +10,23 @@ type Field = { text: string; checked: boolean };
 /** What the person may change. */
 type Entries = { side: Side; type: Order["type"] } & Record<FieldName, Field>;
 
+/** Whether the price on the page is the one of the app: yes, not while it is paused, or a newer one didn't come. */
+export type PriceState = "current" | "paused" | "failed";
+
 /** The open form. Its functions give a new one and change nothing. */
-export type Form = Entries & Session & { symbol: string };
+export type Form = Entries & Session & { symbol: string; priceState: PriceState };
 
 const emptyField: Field = { text: "", checked: false };
 
-export function openForm(symbol: string, session: Session): Form {
+export function openForm(symbol: string, session: Session, priceState: PriceState): Form {
   // The bridge refuses a session without order types.
   const [type = "limit"] = session.orderTypes;
-  return { ...session, symbol, side: "buy", type, quantity: emptyField, limitPrice: emptyField };
+  return { ...session, symbol, priceState, side: "buy", type, quantity: emptyField, limitPrice: emptyField };
+}
+
+/** A price that is still on its way when the app pauses doesn't end the pause. */
+export function withPrice(form: Form, price: Amount): Form {
+  return { ...form, price, priceState: form.priceState === "paused" ? "paused" : "current" };
 }
 
 export function edit(form: Form, entries: Partial<Entries>): Form {
