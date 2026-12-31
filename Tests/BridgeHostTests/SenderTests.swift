@@ -25,6 +25,8 @@ func anotherAddressIsNotAllowed(address: [String]) throws {
     var page = try OpenPage()
     let stranger = Sender(scheme: "bridge-page", host: "order", port: 8080, isMainFrame: true)
     #expect(page.send(priceRead, from: stranger) == refused(.notAllowed))
+    #expect(page.send(message("page.close"), from: stranger) == refused(.notAllowed))
+    #expect(page.send(priceRead) == [.answer(.price(try symbol("KOI"), try amount("10450")))])
 }
 
 @Test func aFrameOfOurOwnPageIsNotAllowed() throws {
