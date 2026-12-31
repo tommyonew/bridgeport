@@ -44,9 +44,9 @@ export function formScreen(form: Form): Screen {
     priceNote: priceNote(form),
     canReadPrice: form.priceState === "failed",
     quantity: fieldScreen(form, "quantity"),
-    isReviewing: false,
-    notice: [],
-    canBeginNewOrder: false,
+    isReviewing: form.isReviewing,
+    notice: noticeLines(form),
+    canBeginNewOrder: form.notice?.name === "unsure",
   };
   if (type === "limit") screen.limitPrice = fieldScreen(form, "limitPrice");
   return { language, texts: texts[language], form: screen };
@@ -58,6 +58,19 @@ function priceNote({ language, priceState }: Form): string {
     case "paused": return texts[language].pricePaused;
     case "failed": return texts[language].priceFailed;
   }
+}
+
+function noticeLines(form: Form): string[] {
+  const { notice } = form;
+  if (notice === undefined) return [];
+  const words = texts[form.language];
+  if (notice.name !== "confirmed") return [words[notice.name]];
+  const { side, quantity } = notice.order;
+  return [
+    words.confirmed,
+    `${words[side]}: ${shown(form, "quantity", quantity)}`,
+    `${words.total}: ${showAmount(notice.total, form.format)}`,
+  ];
 }
 
 function fieldScreen(form: Form, name: FieldName): FieldScreen {

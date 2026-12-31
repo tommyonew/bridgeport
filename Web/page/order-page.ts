@@ -1,5 +1,8 @@
 import { Bridge, type AppEvent, type Connection, type OrderType } from "../bridge/index.ts";
-import { check, edit, openForm, typeInto, withPrice, type FieldName, type Form, type Side } from "./form.ts";
+import {
+  beginNewOrder, edit, endReview, leave, openForm, orderOf, refuseReview, startReview, typeInto, withPrice,
+  type FieldName, type Form, type Side,
+} from "./form.ts";
 import { formScreen, openingScreen, type Screen } from "./screen.ts";
 import { firstLanguage } from "./texts.ts";
 
@@ -31,12 +34,12 @@ export class OrderPage {
 
   /** Opens the form. A person who has tapped “Try again” is then led to the price. */
   async start(focus?: "price"): Promise<void> {
-    const { symbol, show } = this.#around;
-    const language = firstLanguage(this.#around.languages);
+    const { symbol, languages, newOrderId, show } = this.#around;
+    const language = firstLanguage(languages);
     show(openingScreen(language, "opening"), focus && "opening");
     const reply = await this.#bridge.ask("session.start", { symbol });
     if (!reply.ok) return show(openingScreen(language, reply.error === "no_answer" ? "appSilent" : "openingFailed"));
-    this.#form = openForm(symbol, reply.body, this.#isPaused ? "paused" : "current");
+    this.#form = openForm(symbol, reply.body, this.#isPaused ? "paused" : "current", newOrderId());
     show(formScreen(this.#form), focus);
   }
 
@@ -67,13 +70,22 @@ export class OrderPage {
 
   /** The person has finished this field for now. */
   leave(name: FieldName): void {
-    this.#change((form) => check(form, name));
+    this.#change((form) => leave(form, name));
   }
 
   /** Asks the app to show the order on its sheet, where the person decides. */
-  async review(): Promise<void> {}
+  async review(): Promise<void> {
+    if (this.#form === undefined || this.#form.isReviewing) return;
+    const order = orderOf(this.#form);
+    if (typeof order === "string") return this.#change(refuseReview, order);
+    this.#change(startReview);
+    const reply = await this.#bridge.ask("order.review", order);
+    this.#change((form) => endReview(form, order, reply, this.#around.newOrderId()), "notice");
+  }
 
-  beginNewOrder(): void {}
+  beginNewOrder(): void {
+    this.#change((form) => beginNewOrder(form, this.#around.newOrderId()), "quantity");
+  }
 
   #hear({ name, body }: AppEvent): void {
     if (name === "app.active") return this.#pause(!body.active);
