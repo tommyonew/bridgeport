@@ -4,8 +4,8 @@ import WebKit
 /// Takes the answer to a message. WebKit allows one call at most, and rejects the promise of the page if it is let go.
 typealias Reply = @MainActor @Sendable (Any?, String?) -> Void
 
-/// Hears what WebKit says about one web view. WebKit holds it for as long as the view is there, so it holds its page
-/// only weakly. Otherwise neither of them would ever go away.
+/// Hears what WebKit says about one web view. The page holds the view, and the view holds its listener. So the listener
+/// holds its page only weakly, or none of them would ever go away.
 @MainActor
 final class PageListener: NSObject {
     /// The only address that may be loaded, and only once.
@@ -20,19 +20,18 @@ final class PageListener: NSObject {
     private var tappedLink: String?
 
     /// A script can tap on a link too, and WebKit reports both in the same way. Only `isTrusted` tells them apart. The
-    /// page can't reach this script, because it runs in a world of its own.
-    private static let tapReport = """
-        addEventListener("click", (event) => {
-          const link = event.isTrusted && event.target.closest("a[href]");
-          if (link) webkit.messageHandlers.tap.postMessage(link.href);
-        }, true);
-        """
-
-    func listen(to content: WKUserContentController) {
-        content.addScriptMessageHandler(self, contentWorld: .page, name: "bridge")
-        content.add(self, contentWorld: .defaultClient, name: "tap")
-        content.addUserScript(WKUserScript(
-            source: Self.tapReport, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .defaultClient))
+    /// page can't reach the script here, because it runs in a world of its own.
+    func listen(to handlers: WKUserContentController) {
+        handlers.addScriptMessageHandler(self, contentWorld: .page, name: "bridge")
+        handlers.add(self, contentWorld: .defaultClient, name: "tap")
+        handlers.addUserScript(WKUserScript(
+            source: """
+                addEventListener("click", (event) => {
+                  const link = event.isTrusted && event.target.closest("a[href]");
+                  if (link) webkit.messageHandlers.tap.postMessage(link.href);
+                }, true);
+                """,
+            injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .defaultClient))
     }
 
     /// Before that, the view only waits for its first visit.

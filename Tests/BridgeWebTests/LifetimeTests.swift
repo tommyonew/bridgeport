@@ -37,19 +37,19 @@ extension WebViewTests {
     @Test func keepsAtMostOnePreparedView() async throws {
         let app = try TestApp()
         app.bridge.prepareView()
-        weak let first = app.bridge.prepared?.webView
+        weak let first = app.bridge.prepared
         #expect(first != nil)
         app.bridge.prepareView()
-        #expect(app.bridge.prepared?.webView === first)
+        #expect(app.bridge.prepared === first)
 
         // It is used, and replaced as soon as the page is ready.
         let used = try await app.open()
         #expect(used === first)
-        weak let second = app.bridge.prepared?.webView
+        weak let second = app.bridge.prepared
         #expect(second != nil)
         #expect(second !== used)
         app.page?.close()
-        #expect(app.bridge.prepared?.webView === second)
+        #expect(app.bridge.prepared === second)
 
         // After a warning about memory there is none any more, also not after the next page.
         app.bridge.dropPreparedView()
@@ -62,7 +62,7 @@ extension WebViewTests {
     @Test func aPreparedPageIsLoadedButRunsNoScript() async throws {
         let app = try TestApp()
         app.bridge.prepareView()
-        let webView = try #require(app.bridge.prepared?.webView)
+        let webView = try #require(app.bridge.prepared)
         try await wait(for: "the style of the page") {
             let height = try await webView.run("return document.links[0]?.getBoundingClientRect().height")
             return height as? Int == 40
@@ -77,7 +77,7 @@ extension WebViewTests {
     @Test func aPreparedViewWithoutItsWebProcessIsNotUsed() async throws {
         let app = try TestApp()
         app.bridge.prepareView()
-        let dead = try #require(app.bridge.prepared?.webView)
+        let dead = try #require(app.bridge.prepared)
         dead.navigationDelegate?.webViewWebContentProcessDidTerminate?(dead)
         #expect(try await app.open() !== dead)
         // It was no crash of a page. The next one is the first, and the form opens again.

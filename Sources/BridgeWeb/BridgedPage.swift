@@ -90,7 +90,7 @@ extension BridgedPage {
 
     func send(_ event: Event) {
         guard let load, load.hasSession else { return }
-        load.view.webView.callAsyncJavaScript(
+        load.view.callAsyncJavaScript(
             "window.bridge.receive(message)", arguments: ["message": event.json.object], in: nil, in: .page
         ) { result in
             // The next event repairs it. But it may also be a mistake of the page, and somebody has to see that.
@@ -142,12 +142,12 @@ extension BridgedPage {
         }
         load = Load(visit: visit, view: view, timeToStart: timeToStart)
         view.load(symbol, for: self, in: visit)
-        screen?.show(view.webView)
+        screen?.show(view)
     }
 
     private func takeAway() {
         load?.timeToStart.cancel()
-        load?.view.webView.removeFromSuperview()
+        load?.view.removeFromSuperview()
         load = nil
     }
 }
