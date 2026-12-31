@@ -18,11 +18,16 @@ export type AmountFormat = {
 export const mostDecimals = 8;
 const wellFormed = /^(0|[1-9][0-9]{0,11})(?:\.([0-9]{1,8}))?$/;
 
-/** Reads the text of a message. Never a number, because a number may have lost digits already. */
+/** Reads the amount of a message. Never a number, because a number may have lost digits already. */
 export function readAmount(value: unknown): Amount {
-  const [, whole, fraction = ""] = wellFormed.exec(readText(value)) ?? [];
-  if (whole === undefined) throw new BridgeError("bad_body");
-  return BigInt(whole + fraction.padEnd(mostDecimals, "0")) as Amount;
+  const amount = parseAmount(readText(value));
+  if (amount === undefined) throw new BridgeError("bad_body");
+  return amount;
+}
+
+export function parseAmount(text: string): Amount | undefined {
+  const [, whole, fraction = ""] = wellFormed.exec(text) ?? [];
+  return whole === undefined ? undefined : (BigInt(whole + fraction.padEnd(mostDecimals, "0")) as Amount);
 }
 
 /** The amount as it stands in a message. */
