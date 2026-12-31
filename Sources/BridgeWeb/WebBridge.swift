@@ -74,6 +74,12 @@ public final class WebBridge {
         prepared = nil
     }
 
+    /// The web process of the open page has ended. iOS may have ended the one of the waiting view too, and WebKit
+    /// reports that later. So the new visit gets a new view, and another one waits as soon as its page is ready.
+    func letGoOfPreparedView() {
+        prepared = nil
+    }
+
     /// One thing is carried out to its end before the next. Otherwise a call from inside a callback would start a visit
     /// in the middle of another one, and the rest of that one would take the new page away.
     func inTurn(_ turn: @escaping () -> Void) {

@@ -95,7 +95,12 @@ extension BridgedPage {
     }
 
     func webProcessEnded(in visit: Visit) {
-        bridge.inTurn { [self] in carryOut(bridge.host.webProcessEnded(in: visit, at: bridge.clock.now())) }
+        bridge.inTurn { [self] in
+            let actions = bridge.host.webProcessEnded(in: visit, at: bridge.clock.now())
+            // None for a page that is already gone.
+            if !actions.isEmpty { bridge.letGoOfPreparedView() }
+            carryOut(actions)
+        }
     }
 
     private func timeToStartIsOver(in visit: Visit) {
