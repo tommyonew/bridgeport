@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title></title>
+  <link rel="stylesheet" href="page.css">
+  <script type="module" src="page/main.js"></script>
+</head>
+<body>
+  <section id="opening">
+    <p id="opening-text" role="status" tabindex="-1"></p>
+    <button id="start-again" type="button" data-text="tryAgain" hidden></button>
+  </section>
+
+  <form id="form" autocomplete="off" novalidate hidden>
+    <section class="card">
+      <h1 id="symbol"></h1>
+      <p id="price" tabindex="-1"><span data-text="price"></span> <strong id="price-amount"></strong></p>
+      <p id="price-note" class="note" role="status"></p>
+      <button id="price-again" type="button" data-text="tryAgain" hidden></button>
+    </section>
+
+    <!-- Switched off as a whole while the app shows the order. -->
+    <fieldset id="fields" role="presentation">
+      <fieldset class="choice">
+        <legend data-text="side"></legend>
+        <label><input id="buy" type="radio" name="side"><span data-text="buy"></span></label>
+        <label><input id="sell" type="radio" name="side"><span data-text="sell"></span></label>
+      </fieldset>
+      <fieldset id="types" class="choice">
+        <legend data-text="orderType"></legend>
+        <label><input id="market" type="radio" name="type"><span data-text="market"></span></label>
+        <label><input id="limit" type="radio" name="type"><span data-text="limit"></span></label>
+      </fieldset>
+      <div id="quantity-row" class="field">
+        <label for="quantity" data-text="quantity"></label>
+        <input id="quantity" type="text" inputmode="decimal" autocorrect="off" spellcheck="false"
+          aria-describedby="quantity-understood quantity-problem">
+        <p id="quantity-understood" class="note"></p>
+        <p id="quantity-problem" class="problem" role="alert"></p>
+      </div>
+      <div id="limitPrice-row" class="field">
+        <label for="limitPrice" data-text="limitPrice"></label>
+        <input id="limitPrice" type="text" inputmode="decimal" autocorrect="off" spellcheck="false"
+          aria-describedby="limitPrice-understood limitPrice-problem">
+        <p id="limitPrice-understood" class="note"></p>
+        <p id="limitPrice-problem" class="problem" role="alert"></p>
+      </div>
+    </fieldset>
+
+    <div id="notice" class="card" tabindex="-1" hidden></div>
+    <button id="new-order" type="button" data-text="newOrder" hidden></button>
+    <button id="review" type="submit"></button>
+  </form>
+</body>
+</html>
