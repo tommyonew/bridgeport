@@ -10,7 +10,9 @@ import OrderPage
 @MainActor
 public final class TradeApp {
     /// Whether a web view waits for the next form. Only a measurement switches it off.
-    public var preparesViews = true
+    public var preparesViews = true {
+        didSet { if !preparesViews { bridge.dropPreparedView() } }
+    }
 
     let wording: Wording
     let bridge: WebBridge
@@ -31,7 +33,7 @@ public final class TradeApp {
         openOutside: @escaping @MainActor (URL) -> Void
     ) {
         guard let version = LocalVersion.named(word) else {
-            fatalError()
+            fatalError("There is no local version “\(word)”. The target of the app holds this word in its settings.")
         }
         let wording = Wording(version, phone: languages)
         let feed = PriceFeed(Prices(of: version, seed: seed), clock: clock)
@@ -42,18 +44,29 @@ public final class TradeApp {
         bridge = WebBridge(
             folder: page ?? OrderPage.folder, market: { MarketSnapshot(feed.prices.quotes, wording) }, openOutside: openOutside,
             clock: clock)
+        feed.onMove = { [weak self] in self?.pricesMoved() }
     }
 
     public func comesToFront() {
+        if pricesMove { feed.start() }
+        bridge.send(.appActive(true))
     }
 
     public func goesToBackground() {
+        feed.stop()
+        bridge.send(.appActive(false))
     }
 
     public func memoryIsShort() {
+        bridge.dropPreparedView()
     }
 
     func listIsShown() {
+        if preparesViews { bridge.prepareView() }
+    }
+
+    private func pricesMoved() {
+        list = PriceList(feed.prices.quotes, wording)
     }
 }
 
