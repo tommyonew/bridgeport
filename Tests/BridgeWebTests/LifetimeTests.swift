@@ -15,6 +15,8 @@ extension WebViewTests {
         weak var goneScreen: RecordingScreen?
         weak var gonePage: BridgedPage?
         weak var goneView: WKWebView?
+        weak var goneListener: AnyObject?
+        weak var goneHandlers: WKUserContentController?
         do {
             let screen = RecordingScreen()
             let page = app.bridge.open(try symbol("KOI"), on: screen)
@@ -24,10 +26,12 @@ extension WebViewTests {
             try await wait(for: "the sheet") { screen.sheets.count == 1 }
             app.bridge.send(.appActive(false))
             (goneScreen, gonePage, goneView) = (screen, page, screen.webView)
-            #expect(goneView != nil)
+            (goneListener, goneHandlers) = (goneView?.navigationDelegate, goneView?.configuration.userContentController)
+            #expect(goneView != nil && goneListener != nil && goneHandlers != nil)
             if saysSo { page.close() }
         }
         try await wait(for: "the end of the screen") { goneScreen == nil && gonePage == nil && goneView == nil }
+        try await wait(for: "the end of the listener") { goneListener == nil && goneHandlers == nil }
         app.bridge.send(.appActive(true))
         _ = try await app.open()
         #expect(app.screen.steps == [.show, .ready])
@@ -157,13 +161,15 @@ extension WebViewTests {
         #expect(try await webView.outcome() == confirmed())
     }
 
-    /// Two bridges for the same page would each allow the same order once.
+    /// Two bridges for the same page would each allow the same order once. A slash at the end makes no other folder.
     @Test func aSecondBridgeAtTheSameTimeStopsTheApp() async throws {
         let folder = try PageFolder()
         for _ in 1...2 { useABridge(folder.url) }
         let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
             await MainActor.run {
-                let bridges = [newBridge(.temporaryDirectory), newBridge(.temporaryDirectory)]
+                let bridges = [URL.DirectoryHint.isDirectory, .notDirectory].map {
+                    newBridge(URL(filePath: "/tmp/page", directoryHint: $0))
+                }
                 print(bridges.count)
             }
         }
