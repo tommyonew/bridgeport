@@ -72,14 +72,14 @@ test("a limit price that was typed and then hidden is not sent", async () => {
 test("nothing is sent while a field is wrong, and the person is led to the first one", async () => {
   const world = await World.open();
   world.page.choose({ type: "limit" });
-  await world.page.review();
+  void world.page.review();
   assert.equal(world.focus, "quantity");
   world.page.type("quantity", "1.250");
-  await world.page.review();
+  void world.page.review();
   assert.equal(world.focus, "quantity");
   world.page.type("quantity", "1250");
   world.page.type("limitPrice", "10,5");
-  await world.page.review();
+  void world.page.review();
   assert.equal(world.focus, "limitPrice");
   assert.equal(world.form.limitPrice?.problem, "Tulis harga tanpa desimal.");
   assert.equal(world.form.isReviewing, false);

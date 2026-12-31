@@ -84,7 +84,7 @@ test("an empty field is missing only when the order is to be reviewed", async ()
   world.page.choose({ type: "limit" });
   world.page.leave("quantity");
   assert.deepEqual(world.form.quantity, { text: "", understood: "", problem: "" });
-  await world.page.review();
+  void world.page.review();
   assert.deepEqual(world.form.quantity, { text: "", understood: "", problem: "Masukkan jumlah." });
   assert.deepEqual(world.form.limitPrice, { text: "", understood: "", problem: "Masukkan harga limit." });
 });
