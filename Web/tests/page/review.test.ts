@@ -276,6 +276,17 @@ test("in doubt no refusal sounds as if nothing was placed", async () => {
   }
 });
 
+test("a second refusal in doubt says the same as the first", async () => {
+  const world = await filled();
+  await review(world, null);
+  await review(world, refusal("bad_body"));
+  void world.page.review();
+  assert.deepEqual(world.form.notice, [mayBePlaced], "the same order once more, so the last refusal is over");
+  await world.answer(refusal("bad_body"));
+  assert.deepEqual(world.form.notice, refusedInDoubt);
+  assert.equal(world.form.canBeginNewOrder, true);
+});
+
 test("a sheet that could be cancelled ends the doubt", async () => {
   const world = await filled();
   await review(world, null);
