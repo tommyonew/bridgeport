@@ -38,6 +38,30 @@ extension OrderPageScreenTests {
         #expect(screen.state.page != nil)
     }
 
+    /// Each visit has a limit for its placeholder. One that is left over would take the words and the button away, and
+    /// the screen would be empty.
+    @Test func nothingHidesTheFailureAfterThePageHasEndedTwiceWhileItWasOpening() async throws {
+        let test = try TestApp()
+        let form = OpenForm(screen: test.app.open(try symbol("KOI")))
+        try form.endWebProcess()
+        #expect(form.screen.state.cover == loading)
+        try form.endWebProcess()
+        #expect(form.screen.state.cover == failed)
+        test.clock.advance(by: .seconds(10))
+        try await test.clock.letTheNewOnesLook()
+        #expect(form.screen.state.cover == failed)
+    }
+
+    /// Not the first one in the list, because every page could get the price of that one by mistake.
+    @Test func thePageHearsThePriceOfItsOwnCoin() async throws {
+        let test = try TestApp()
+        test.app.comesToFront()
+        let form = try await test.openForm("TEAPOT")
+        #expect(try await form.shows("Rp1.250.000"))
+        try await test.movePrices()
+        try await form.waitUntilItShows("Rp1.251.125")
+    }
+
     @Test func thePageFollowsThePriceAndThePause() async throws {
         let test = try TestApp()
         test.app.comesToFront()

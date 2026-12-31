@@ -19,10 +19,20 @@ struct TimeTests {
         try await wait(for: "the first move") { moves > 0 }
         try await test.clock.letTheSleeperLook()
         #expect(moves == 1)
+        #expect(test.app.list.rows.first?.price == "Rp10.426", "one step, and not two at once")
         test.clock.advance(by: .seconds(60))
         try await wait(for: "the second move") { moves > 1 }
         try await test.clock.letTheSleeperLook()
         #expect(moves == 2, "a minute that is missing isn't made up for")
+        #expect(test.app.list.rows.first?.price == "Rp10.405")
+    }
+
+    @Test func pricesStandStillUntilTheAppIsInFront() async throws {
+        let test = try TestApp()
+        test.clock.advance(by: .seconds(5))
+        try await test.clock.letTheNewOnesLook()
+        #expect(test.clock.sleepers == 0)
+        #expect(test.app.list.rows.first?.price == "Rp10.450")
     }
 
     @Test func pricesStopWhileTheAppIsInTheBackground() async throws {
@@ -57,7 +67,7 @@ struct TimeTests {
         let test = try TestApp(pricesMove: false)
         test.app.comesToFront()
         test.clock.advance(by: .seconds(5))
-        try await Task.sleep(for: .milliseconds(20))
+        try await test.clock.letTheNewOnesLook()
         #expect(test.clock.sleepers == 0)
         #expect(test.app.list.rows.first?.price == "Rp10.450")
     }
@@ -75,6 +85,13 @@ struct TimeTests {
         #expect(app.bridge.prepared == nil)
         app.listIsShown()
         #expect(app.bridge.prepared == nil, "for the measurement without one")
+    }
+
+    @Test func aLinkOnThePageOpensOutside() throws {
+        let test = try TestApp()
+        let link = try #require(URL(string: "https://example.invalid/help"))
+        test.app.bridge.openOutside(link)
+        #expect(test.outside.links == [link])
     }
 
     @Test func anUnknownWordStopsTheAppWithAClearMessage() async {

@@ -31,6 +31,21 @@ extension OrderPageScreenTests {
         #expect(form.screen.state.sheet?.content == expected, "nothing changes on an open sheet")
     }
 
+    /// The app takes its price at the moment of the review, and 1.5 times 10426 is 15639.
+    @Test func theSheetAndTheOrderHaveThePriceAfterAMove() async throws {
+        let test = try TestApp()
+        test.app.comesToFront()
+        let form = try await test.openForm()
+        try await test.movePrices()
+        try await form.type("1,5", into: "quantity")
+        let sheet = try await form.review()
+        #expect(sheet.content.lines.suffix(2).map(\.value) == ["Rp10.426", "Rp15.639"])
+        form.screen.confirm(sheet)
+        let order = try #require(test.app.bridge.orders.values.first)
+        #expect([order.price.text, order.total.text] == ["10426", "15639"])
+        try await form.waitUntilItShows("Total: Rp15.639")
+    }
+
     @Test func theSheetOfTheOtherVersionHasItsOwnFormatAndNotices() async throws {
         let test = try TestApp("turkey", phone: ["tr-TR"])
         let form = try await test.openForm("TEAPOT")

@@ -1,7 +1,7 @@
 import BridgeContract
-import Markets
 import Testing
 
+@testable import Markets
 @testable import TradeFeature
 
 /// Compared with prices of their own, which move by the same seed.
@@ -21,6 +21,16 @@ import Testing
     }
     #expect(rowsThatMoved > 100)
     #expect(rowsThatStayed > 5, "otherwise this test proves nothing")
+}
+
+/// 10 rupiahs are less than a hundredth of a percent here.
+@Test func aRowChangesAlsoWhenOnlyItsPriceLooksDifferent() throws {
+    let coin = try #require(Coin("TEAPOT", name: "Teapot", startPrice: "1250000"))
+    let lists = try ["1250000", "1250010"].map { price in
+        PriceList([Quote(coin: coin, price: try #require(Amount(price)))], try wording("indonesia", ["id-ID"]))
+    }
+    #expect(lists.map(\.rows.first?.change) == ["0,00%", "0,00%"])
+    #expect(lists[1].changes(since: lists[0]) == [coin.symbol])
 }
 
 @Test func aRowShowsTheCoinItsPriceAndItsChange() throws {

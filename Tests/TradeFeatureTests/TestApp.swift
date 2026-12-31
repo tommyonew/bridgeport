@@ -11,7 +11,13 @@ import Testing
 final class TestApp {
     enum Page { case real, empty }
 
+    /// The links that the app was asked to open outside.
+    @MainActor final class Outside {
+        var links: [URL] = []
+    }
+
     let clock = TestClock()
+    let outside = Outside()
     let app: TradeApp
     /// Of its own, because no two bridges may serve the same one.
     private let folder: URL
@@ -23,7 +29,8 @@ final class TestApp {
         case .empty: try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         }
         app = TradeApp(
-            word: word, phone: phone, seed: 7, pricesMove: pricesMove, page: folder, clock: clock, openOutside: { _ in })
+            word: word, phone: phone, seed: 7, pricesMove: pricesMove, page: folder, clock: clock,
+            openOutside: { [outside] in outside.links.append($0) })
     }
 
     deinit { try? FileManager.default.removeItem(at: folder) }

@@ -1,6 +1,8 @@
 import Synchronization
 import Testing
 
+@testable import TradeFeature
+
 /// Stands still until the test moves it.
 final class TestClock: Clock {
     struct Instant: InstantProtocol {
@@ -39,6 +41,12 @@ final class TestClock: Clock {
             $0.looks += 1
             return $0.now >= deadline
         }
+    }
+
+    /// Comes back when everything that has just begun to wait has looked at the clock, and has rung if its time was over.
+    /// The main actor takes the tasks in their order, and this one is the last.
+    @MainActor func letTheNewOnesLook() async throws {
+        try await ring(after: .zero) {}.value
     }
 
     /// Comes back when the only one that sleeps has seen the new time and sleeps on.
