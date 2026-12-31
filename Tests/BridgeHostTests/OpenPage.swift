@@ -35,6 +35,7 @@ extension [Action] {
     }
 }
 
+/// Its total is quantity times price, and 0 when that is less than a half.
 func madeUpMarket(
     koi price: String = "10450", orderTypes: [OrderType] = [.market, .limit], decimals: Int = 0
 ) throws -> MarketSnapshot {
@@ -43,7 +44,10 @@ func madeUpMarket(
         format: AmountFormat(sign: "$", group: ",", decimal: ".", decimals: decimals),
         orderTypes: orderTypes,
         prices: [try symbol("KOI"): try amount(price)],
-        total: { quantity, price in Amount(quantity.value * price.value) }
+        total: { quantity, price in
+            let product = quantity.value * price.value
+            return Amount(product < 0.5 ? 0 : product)
+        }
     )
 }
 
@@ -63,9 +67,10 @@ let firstID = "3f2b8c1e-5d47-4a90-9b6e-0c7d1a2e4f58"
 let secondID = "9a1d6f20-73c4-4be8-8f05-52e0b7c3d914"
 
 func orderReview(
-    _ id: String = firstID, symbol: String = "KOI", quantity: String = "1.5", limitPrice: String? = nil
+    _ id: String = firstID, symbol: String = "KOI", side: String = "buy", quantity: String = "1.5",
+    limitPrice: String? = nil
 ) -> Message {
-    var body: Message = ["orderId": id, "symbol": symbol, "side": "buy", "type": "market", "quantity": quantity]
+    var body: Message = ["orderId": id, "symbol": symbol, "side": side, "type": "market", "quantity": quantity]
     if let limitPrice {
         body["type"] = "limit"
         body["limitPrice"] = limitPrice

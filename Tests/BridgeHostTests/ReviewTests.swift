@@ -75,3 +75,15 @@ import Testing
     #expect(page.send(orderReview(quantity: "999999999999")) == refused(.badBody))
     #expect(try page.openSheet(orderReview(quantity: "1")).total == (try amount("10450")))
 }
+
+/// A person could confirm it, and coins would change hands for nothing.
+@Test func anOrderWhoseTotalIsZeroIsRefused() throws {
+    var page = try OpenPage()
+    #expect(page.send(orderReview(quantity: "0.00000001")) == refused(.badBody))
+    #expect(page.send(orderReview(quantity: "0.00000001", limitPrice: "10400")) == refused(.badBody))
+    #expect(page.host.orders.isEmpty)
+    #expect(try page.openSheet(orderReview(quantity: "0.0001")).total == (try amount("1.045")))
+    #expect(page.send(orderReview(secondID, quantity: "0.00000001")) == refused(.badBody))
+    page.market = try madeUpMarket(orderTypes: [.limit])
+    #expect(page.send(orderReview(secondID, quantity: "0.00000001")) == refused(.badBody))
+}
