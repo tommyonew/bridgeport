@@ -50,6 +50,19 @@ test("the same things have the same names as in the app", () => {
   ]);
 });
 
+test("a cancelled order speaks only of itself, because an earlier one may be placed", () => {
+  assert.deepEqual([texts.en.cancelled, texts.id.cancelled, texts.tr.cancelled], [
+    "Cancelled. This order was not placed.", "Dibatalkan. Pesanan ini tidak dibuat.", "Vazgeçildi. Bu emir verilmedi.",
+  ]);
+});
+
+test("the order that is open may be this one, so it is not called another one", () => {
+  assert.deepEqual([texts.en.busy, texts.id.busy, texts.tr.busy], [
+    "An order is still open. Finish that one first.", "Masih ada pesanan yang terbuka. Selesaikan dulu.",
+    "Hâlâ açık bir emir var. Önce onu tamamlayın.",
+  ]);
+});
+
 test("the way back names the prices", () => {
   assert.deepEqual([texts.en.backToPrices, texts.id.backToPrices, texts.tr.backToPrices], [
     "Back to prices", "Kembali ke daftar harga", "Fiyatlara dön",

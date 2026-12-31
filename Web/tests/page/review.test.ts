@@ -6,6 +6,10 @@ const confirmed = exampleMessage("answer-order-review-confirmed");
 const cancelled = exampleMessage("answer-order-review-cancelled");
 const marketOrder = { orderId: orderId(1), symbol: "KOI", side: "buy", type: "market", quantity: "1.5" };
 
+const notPlaced = ["Dibatalkan. Pesanan ini tidak dibuat."];
+const stillOpen = "Masih ada pesanan yang terbuka. Selesaikan dulu.";
+const notAvailable = "Jenis pesanan ini tidak tersedia.";
+const mayBePlaced = "Pesanan sebelumnya mungkin sudah dibuat.";
 const refused = ["Aplikasi tidak menerima pesanan ini. Periksa isian Anda."];
 const unanswered = [
   "Tidak ada jawaban yang jelas dari aplikasi, jadi pesanan Anda mungkin sudah dibuat. Periksa lagi tanpa mengubah "
@@ -132,7 +136,7 @@ test("cancel keeps the form", async () => {
   world.page.type("limitPrice", "10500");
   const before = world.form;
   await review(world, cancelled);
-  assert.deepEqual(world.form, { ...before, notice: ["Dibatalkan. Tidak ada pesanan yang dibuat."] });
+  assert.deepEqual(world.form, { ...before, notice: notPlaced });
   assert.equal(world.focus, "notice");
   void world.page.review();
   assert.deepEqual(world.form.notice, []);
@@ -144,8 +148,8 @@ test("every end but a confirmed order keeps the order number and says what happe
     [refusal("bad_body"), refused],
     [refusal("not_allowed"), refused],
     [refusal("bad_version"), refused],
-    [refusal("not_available"), ["Jenis pesanan ini tidak tersedia."]],
-    [refusal("busy"), ["Masih ada pesanan lain yang terbuka. Selesaikan dulu."]],
+    [refusal("not_available"), [notAvailable]],
+    [refusal("busy"), [stillOpen]],
     [null, unanswered],
     [undefined, unanswered],
     [exampleMessage("answer-order-review-confirmed-no-total"), unanswered],
@@ -192,21 +196,92 @@ test("two refusals in a row raise no doubt", async () => {
   assert.equal(world.form.canBeginNewOrder, false);
 });
 
-test("the doubt stays through answers that say nothing about the first order", async () => {
+test("a tap that sends nothing leaves the confirmation where it is", async () => {
   const world = await filled();
-  // A confirmed order whose total can't be read looks like this.
-  await review(world, exampleMessage("answer-order-review-confirmed-no-total"));
-  await review(world, refusal("busy"));
-  await review(world, refusal("not_available"));
-  await review(world, refusal("bad_body"));
+  await review(world, confirmed);
+  const lines = ["Pesanan dikonfirmasi.", "Beli: 1,5 KOI", "Total: Rp15.675"];
+  for (const _ of [1, 2]) {
+    void world.page.review();
+    assert.deepEqual(world.form.notice, lines);
+    assert.deepEqual(world.form.closing, { isAsked: false, problem: "" });
+    assert.equal(world.form.quantity?.problem, "Masukkan jumlah.");
+    assert.equal(world.focus, "quantity");
+  }
+  world.page.leave("quantity");
+  world.page.receive(exampleMessage("event-price-changed"));
+  assert.deepEqual(world.form.notice, lines);
+  assert.equal(world.sent("order.review").length, 1);
+});
+
+test("the next order takes the confirmation away, with its first number or its first choice", async () => {
+  for (const begin of [
+    (world: World) => world.page.type("quantity", "2"),
+    (world: World) => world.page.choose({ side: "sell" }),
+    (world: World) => world.page.choose({ type: "limit" }),
+  ]) {
+    const world = await filled();
+    await review(world, confirmed);
+    begin(world);
+    assert.deepEqual(world.form.notice, []);
+  }
+});
+
+test("while an order may be placed, the page keeps saying so", async () => {
+  const world = await filled();
+  await review(world, null);
+  world.page.type("quantity", "");
+  assert.deepEqual(world.form.notice, unanswered);
+  void world.page.review();
+  assert.deepEqual(world.form.notice, unanswered, "a tap that sends nothing");
+  world.page.choose({ type: "limit" });
+  world.page.choose({ type: "market" });
+  world.page.type("quantity", "2");
+  void world.page.review();
+  assert.equal(world.form.isReviewing, true);
+  assert.deepEqual(world.form.notice, unanswered, "under the sheet");
+
+  await world.answer(refusal("bad_body"));
+  assert.deepEqual(world.form.notice, unsure);
+  world.page.type("quantity", "3");
   assert.deepEqual(world.form.notice, unsure);
   assert.equal(world.form.canBeginNewOrder, true);
+  void world.page.review();
+  assert.equal(world.form.canBeginNewOrder, false, "nothing begins under the sheet");
+  await world.answer(confirmed);
+  world.page.type("quantity", "4");
+  assert.deepEqual(world.form.notice, [], "a confirmed order is a clear end");
+});
+
+test("the doubt stays through answers that say nothing about the first order", async () => {
+  for (const [error, reason] of [["busy", stillOpen], ["not_available", notAvailable]] as const) {
+    const world = await filled();
+    // A confirmed order whose total can't be read looks like this.
+    await review(world, exampleMessage("answer-order-review-confirmed-no-total"));
+    await review(world, refusal(error));
+    assert.deepEqual(world.form.notice, [reason, mayBePlaced]);
+    assert.equal(world.form.canBeginNewOrder, false);
+    world.page.choose({ side: "sell" });
+    assert.deepEqual(world.form.notice, [mayBePlaced], "the reason was about the last try");
+    await review(world, refusal("bad_body"));
+    assert.deepEqual(world.form.notice, unsure);
+    assert.equal(world.form.canBeginNewOrder, true);
+  }
+});
+
+test("in doubt no refusal sounds as if nothing was placed", async () => {
+  for (const error of ["bad_body", "not_allowed", "bad_version"]) {
+    const world = await filled();
+    await review(world, null);
+    await review(world, refusal(error));
+    assert.deepEqual(world.form.notice, unsure, error);
+  }
 });
 
 test("a sheet that could be cancelled ends the doubt", async () => {
   const world = await filled();
   await review(world, null);
   await review(world, cancelled);
+  assert.deepEqual(world.form.notice, notPlaced);
   await review(world, refusal("bad_body"));
   assert.deepEqual(world.form.notice, refused);
   assert.equal(world.form.canBeginNewOrder, false);
