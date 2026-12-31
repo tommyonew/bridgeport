@@ -1,7 +1,8 @@
 import BridgeContract
 
 /// The rules of the bridge. It says what to do and does nothing itself, so each rule can be tested without a web view.
-/// One value serves all visits, because a new one would forget which orders were confirmed.
+/// The app has exactly one of them, for all visits, and never a copy. A second one wouldn't know which orders were
+/// confirmed, and would take the sheets of the first one for its own.
 public struct BridgeHost: Sendable {
     /// How long a page may take until it has its session. The timer itself belongs to the web view.
     public static let timeToStart: Duration = .seconds(5)
@@ -13,6 +14,7 @@ public struct BridgeHost: Sendable {
     private var page: Page?
     private var visitsStarted = 0
     private var reviewsOpened = 0
+    /// Counts for all visits. The next form would probably meet the same trouble.
     private var lastCrash: Duration?
 
     /// Everything that ends with its visit. It is replaced as a whole, so nothing in it can outlive the page.
@@ -58,6 +60,7 @@ public struct BridgeHost: Sendable {
     }
 
     /// The message comes unread, as WebKit hands it over. The message of a stranger stays unread.
+    /// An empty list means that the page of this message is gone: nobody waits for an answer, so its reply is let go.
     public mutating func receive(
         _ message: Any, from sender: Sender, in visit: Visit, market: MarketSnapshot
     ) -> [Action] {

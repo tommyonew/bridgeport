@@ -6,7 +6,8 @@ public enum Action: Hashable, Sendable {
     case answer(Answer)
     /// Opens the native sheet. The answer to this message comes from `confirm` or `cancel`.
     case openSheet(Review)
-    /// Closes the sheet, because its page is gone. Nobody has tapped on it, and nobody waits for its answer.
+    /// Closes the sheet, because its page is gone. Nobody has tapped on it, and no answer will follow. If the reply to
+    /// the message that opened it is still held, it is let go.
     case closeSheet
     /// Loads the page, if it isn't loading itself already. Only messages that come from this load belong to this visit.
     case startVisit(Visit)
