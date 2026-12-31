@@ -25,6 +25,24 @@ extension OrderPageScreenTests {
         #expect(form.screen.state.confirmedOrder == confirmed)
     }
 
+    /// The sheet has named the coin and the side of the order. The line must not say anything else, also when the page
+    /// has asked for another coin than the one of its screen.
+    @Test func theLineNamesTheOrderAndNotTheScreen() async throws {
+        let form = try await TestApp().openForm("KOI")
+        try await form.askForReview(of: [
+            "orderId": "3f2b8c1e-5d47-4a90-9b6e-0c7d1a2e4f58", "symbol": "TEAPOT", "side": "sell", "type": "market",
+            "quantity": "1.5",
+        ])
+        form.screen.confirm(try await form.sheet())
+        try form.endWebProcess()
+        #expect(
+            form.screen.state.confirmedOrder == """
+                Pesanan dikonfirmasi.
+                Jual: 1,5 TEAPOT
+                Total: Rp1.875.000
+                """)
+    }
+
     /// Otherwise the person could take the first order for the second one, which nobody has confirmed.
     @Test func theNextSheetEndsTheLineAboutTheOrderBefore() async throws {
         let test = try TestApp()

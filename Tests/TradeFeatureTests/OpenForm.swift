@@ -53,8 +53,19 @@ struct OpenForm {
     /// Taps “Review order” and waits for the native sheet.
     func review(at place: SourceLocation = #_sourceLocation) async throws -> OrderSheet {
         try await tap("review")
+        return try await sheet(at: place)
+    }
+
+    func sheet(at place: SourceLocation = #_sourceLocation) async throws -> OrderSheet {
         try await wait(for: "the sheet", at: place) { screen.state.sheet != nil }
         return try #require(screen.state.sheet, sourceLocation: place)
+    }
+
+    /// Past the form, as a page with a mistake could do it.
+    func askForReview(of order: [String: String]) async throws {
+        try await webView().run(
+            "void webkit.messageHandlers.bridge.postMessage({ v: 1, name: 'order.review', body: order })",
+            ["order": order])
     }
 
     /// Types a quantity, reviews the order and confirms it.
