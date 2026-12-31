@@ -6,8 +6,8 @@ import UIKit
 final class OrderController: UIViewController {
     private let screen: OrderScreen
     private var shown = OrderScreen.State()
-    private let confirmedOrder = UILabel(.body)
-    private lazy var line = UIStackView(.vertical, [confirmedOrder])
+    private let outcome = UILabel(.body)
+    private lazy var line = UIStackView(.vertical, [outcome])
     private let place = UIView()
     private lazy var cover = CoverView { [weak self] in self?.screen.tryAgain() }
     private var turns = SheetTurns<OrderSheet>()
@@ -56,8 +56,8 @@ final class OrderController: UIViewController {
         if shown.page !== old.page, let page = shown.page { show(page) }
         shown.page?.accessibilityElementsHidden = shown.cover != nil
         cover.show(shown.cover)
-        confirmedOrder.text = shown.confirmedOrder
-        line.isHidden = shown.confirmedOrder == nil
+        outcome.text = shown.outcome
+        line.isHidden = shown.outcome == nil
         carryOut(turns.want(shown.sheet))
         tellVoiceOver(since: old)
         if shown.isOver, navigationController?.topViewController === self {
@@ -76,9 +76,9 @@ final class OrderController: UIViewController {
 
     /// Leads it to what is new. An order that was placed is more important than a form that opens or doesn't.
     private func tellVoiceOver(since old: OrderScreen.State) {
-        if shown.confirmedOrder != nil, shown.confirmedOrder != old.confirmedOrder {
-            UIAccessibility.post(notification: .screenChanged, argument: confirmedOrder)
-        } else if shown.confirmedOrder == nil, shown.cover != old.cover {
+        if shown.outcome != nil, shown.outcome != old.outcome {
+            UIAccessibility.post(notification: .screenChanged, argument: outcome)
+        } else if shown.outcome == nil, shown.cover != old.cover {
             UIAccessibility.post(notification: .screenChanged, argument: shown.cover == nil ? shown.page : cover.text)
         }
     }

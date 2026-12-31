@@ -7,7 +7,7 @@ public enum AppText: CaseIterable, Sendable {
     case formTitle, formLoading, formFailed, tryAgain
     case sheetTitle, side, buy, sell, quantity, total, confirm, cancel
     case priceRisk, noAdvice
-    case orderConfirmed
+    case orderConfirmed, orderNotPlaced
 
     public func written(in language: Language) -> String {
         switch language {
@@ -40,6 +40,7 @@ extension AppText {
         case .priceRisk: "Prices can fall as well as rise."
         case .noAdvice: "This is not investment advice."
         case .orderConfirmed: "Order confirmed."
+        case .orderNotPlaced: ""
         }
     }
 
@@ -64,6 +65,7 @@ extension AppText {
         case .priceRisk: "Harga dapat turun maupun naik."
         case .noAdvice: "Ini bukan saran investasi."
         case .orderConfirmed: "Pesanan dikonfirmasi."
+        case .orderNotPlaced: ""
         }
     }
 
@@ -88,6 +90,7 @@ extension AppText {
         case .priceRisk: "Fiyatlar yükselebileceği gibi düşebilir de."
         case .noAdvice: "Bu bir yatırım tavsiyesi değildir."
         case .orderConfirmed: "Emir onaylandı."
+        case .orderNotPlaced: ""
         }
     }
 }

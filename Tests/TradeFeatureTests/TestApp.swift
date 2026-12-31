@@ -5,7 +5,8 @@ import Testing
 
 @testable import TradeFeature
 
-/// The app without UIKit: the real bridge and the real order page, on a clock that stands still.
+/// The app without UIKit: the real bridge and the real order page, on a clock that stands still. A test holds it until
+/// its end, because the files of the page go away with it.
 @MainActor
 final class TestApp {
     enum Page { case real, empty }

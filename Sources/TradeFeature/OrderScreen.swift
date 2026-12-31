@@ -11,7 +11,7 @@ final class OrderScreen {
         /// Lies over the page until it can be used, or stands in its place.
         var cover: Cover?
         /// An order that the page has forgotten, because it was loaded again or has ended.
-        var confirmedOrder: String?
+        var outcome: String?
         var sheet: OrderSheet?
         /// The person is to be back in the list.
         var isOver = false
@@ -89,7 +89,7 @@ final class OrderScreen {
     }
 
     /// Looks for the order first, because a tap on “Confirm” may have come too late.
-    private var confirmedOrder: String? {
+    private var outcome: String? {
         guard let review = lastConfirmed, bridge.orders[review.order.id] == review else { return nil }
         let quantity = wording.quantity(review.order.quantity, of: review.order.symbol)
         return """
@@ -103,7 +103,7 @@ final class OrderScreen {
 extension OrderScreen: PageScreen {
     func show(_ page: NativeView) {
         state = State(
-            page: page, cover: Cover(text: wording(.formLoading), tryAgain: nil), confirmedOrder: confirmedOrder)
+            page: page, cover: Cover(text: wording(.formLoading), tryAgain: nil), outcome: outcome)
         endOfCover?.cancel()
         endOfCover = clock.ring(after: OrderScreen.longestCover) { [weak self] in self?.state.cover = nil }
     }
@@ -118,7 +118,7 @@ extension OrderScreen: PageScreen {
         guard let page else { return }
         lastConfirmed = nil
         var next = state
-        next.confirmedOrder = nil
+        next.outcome = nil
         next.sheet = OrderSheet(review: review, content: SheetContent(review, wording), page: page)
         state = next
     }
@@ -134,7 +134,7 @@ extension OrderScreen: PageScreen {
             state = State(isOver: true)
         case .failed:
             state = State(
-                cover: Cover(text: wording(.formFailed), tryAgain: wording(.tryAgain)), confirmedOrder: confirmedOrder)
+                cover: Cover(text: wording(.formFailed), tryAgain: wording(.tryAgain)), outcome: outcome)
         }
     }
 }

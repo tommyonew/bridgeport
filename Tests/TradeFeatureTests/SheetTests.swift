@@ -32,7 +32,8 @@ extension OrderPageScreenTests {
     }
 
     @Test func theSheetOfTheOtherVersionHasItsOwnFormatAndNotices() async throws {
-        let form = try await TestApp("turkey", phone: ["tr-TR"]).openForm("TEAPOT")
+        let test = try TestApp("turkey", phone: ["tr-TR"])
+        let form = try await test.openForm("TEAPOT")
         try await form.tap("sell")
         try await form.type("1250,5", into: "quantity")
         try await form.type("3204,5", into: "limitPrice")
@@ -50,7 +51,8 @@ extension OrderPageScreenTests {
 
     @Test(arguments: [("buy", "Beli"), ("sell", "Jual")])
     func theSheetNamesTheSideThatThePersonHasChosen(side: String, word: String) async throws {
-        let form = try await TestApp().openForm()
+        let test = try TestApp()
+        let form = try await test.openForm()
         try await form.tap(side)
         try await form.type("2", into: "quantity")
         let sheet = try await form.review()

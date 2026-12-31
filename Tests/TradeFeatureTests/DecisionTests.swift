@@ -15,7 +15,7 @@ extension OrderPageScreenTests {
         #expect(Array(test.app.bridge.orders.values) == [sheet.review])
         try await form.waitUntilItShows("Pesanan dikonfirmasi.")
         #expect(try await form.shows("Total: Rp15.675"))
-        #expect(form.screen.state.confirmedOrder == nil, "the page has said it")
+        #expect(form.screen.state.outcome == nil, "the page has said it")
         #expect(!form.screen.state.isOver)
         try await form.tap("close")
         try await wait(for: "the way back") { form.screen.state.isOver }
