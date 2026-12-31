@@ -58,6 +58,20 @@ extension WebViewTests {
         #expect(app.bridge.prepared == nil)
     }
 
+    /// Two pages that load at once would slow each other down, and the person waits for the first.
+    @Test func theNextViewIsPreparedWhenThePageIsReady() async throws {
+        let app = try TestApp(folder: PageFolder(start: "window.isLoaded = true;"))
+        app.bridge.prepareView()
+        let page = app.bridge.open(try symbol("KOI"), on: app.screen)
+        #expect(app.bridge.prepared == nil)
+        let webView = try #require(app.screen.webView)
+        try await wait(for: "the page") { try await webView.run("return window.isLoaded") as? Bool == true }
+        #expect(app.bridge.prepared == nil)
+        try await webView.run("await start()")
+        #expect(app.bridge.prepared != nil)
+        page.close()
+    }
+
     /// A page that is prepared has no visit, so none of its messages could be answered.
     @Test func aPreparedPageIsLoadedButRunsNoScript() async throws {
         let app = try TestApp()

@@ -39,6 +39,25 @@ extension WebViewTests {
         #expect(app.screen.steps == [.show, .ready])
     }
 
+    /// Another page in the place of ours. That only works because this test takes away what decides about loads. Each of
+    /// the first three differs from our own address in one part: the scheme, the host or the port.
+    @Test(arguments: [
+        "https://order/", "bridge-page://other/", "bridge-page://order:80/", "file:///order/", "about:blank",
+    ])
+    func aStrangerInTheMainFrameGetsNotAllowed(address: String) async throws {
+        let app = try TestApp()
+        let webView = try await app.open()
+        webView.navigationDelegate = nil
+        try await webView.show("ours", from: "bridge-page://order/")
+        #expect(try await webView.askAsStranger("price.read", ["symbol": "KOI"]) == price("10450"))
+        try await webView.show("a stranger", from: address)
+        for (name, body) in [("session.start", ["symbol": "KOI"]), ("order.review", order), ("page.close", [:])] {
+            let answer = try await webView.askAsStranger(name, body)
+            #expect(try answer == json(#"{ "v": 1, "ok": false, "error": "not_allowed" }"#), "\(name)")
+        }
+        #expect(app.screen.steps == [.show, .ready])
+    }
+
     @Test func aTextWithQuotesArrivesUnchanged() async throws {
         let text = "\"'`</script>\\n${1 + 1}\n\u{2028}\u{0}😀"
         let app = try TestApp()
@@ -66,6 +85,20 @@ extension WebViewTests {
         page.close()
     }
 
+    /// Texts stay texts, also when they look like numbers, and a switch stays a switch.
+    @Test func anEventArrivesWithExactlyItsContents() async throws {
+        let app = try TestApp()
+        let webView = try await app.open()
+        app.bridge.send(.priceChanged(try symbol("KOI"), try amount("10450.5")))
+        app.bridge.send(.appActive(true))
+        try await wait(for: "the events") { try await webView.run("return events.length") as? Int == 2 }
+        #expect(try await webView.run("return events.map((event) => typeof event)") as? [String] == ["object", "object"])
+        #expect(try await JSON(webView.run("return events[0]") as Any) == json(
+            #"{ "v": 1, "name": "price.changed", "body": { "symbol": "KOI", "price": "10450.5" } }"#))
+        #expect(try await JSON(webView.run("return events[1]") as Any) == json(
+            #"{ "v": 1, "name": "app.active", "body": { "active": true } }"#))
+    }
+
     /// The names come from WebKit and say which rule has stopped something. Without them, a missing network would look
     /// just the same.
     @Test func theInternetIsBlocked() async throws {
@@ -89,5 +122,19 @@ extension WebViewTests {
             "connect-src", "frame-src", "img-src", "script-src-elem", "style-src-elem",
         ])
         #expect(try await webView.run("return window.inline") == nil)
+    }
+}
+
+extension WKWebView {
+    fileprivate func show(_ text: String, from address: String) async throws {
+        loadHTMLString("<p>\(text)", baseURL: URL(string: address))
+        try await wait(for: text) { try await run("return document.body?.innerText.trim()") as? String == text }
+    }
+
+    /// Without the script of our own page.
+    fileprivate func askAsStranger(_ name: String, _ body: [String: String]) async throws -> JSON {
+        let message: [String: Any] = ["v": 1, "name": name, "body": body]
+        return JSON(try await run("return await webkit.messageHandlers.bridge.postMessage(message)", ["message": message])
+            as Any)
     }
 }
