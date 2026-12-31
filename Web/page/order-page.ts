@@ -1,7 +1,7 @@
 import { Bridge, type AppEvent, type Connection, type OrderType } from "../bridge/index.ts";
 import {
-  beginNewOrder, edit, endReview, leave, openForm, orderOf, refuseReview, startReview, typeInto, withPrice,
-  type FieldName, type Form, type Side,
+  beginNewOrder, edit, endReview, leave, openForm, orderOf, refuseReview, startReview, typeInto, withClosing,
+  withPrice, type FieldName, type Form, type Side,
 } from "./form.ts";
 import { formScreen, openingScreen, type Screen } from "./screen.ts";
 import { firstLanguage } from "./texts.ts";
@@ -88,7 +88,14 @@ export class OrderPage {
   }
 
   /** Asks the app to take the page away and to show the prices again. */
-  async close(): Promise<void> {}
+  async close(): Promise<void> {
+    const notice = this.#form?.notice;
+    if (notice?.name !== "confirmed" || notice.closing === "asked") return;
+    const { order } = notice;
+    this.#change((form) => withClosing(form, order, "asked"));
+    const reply = await this.#bridge.ask("page.close", {});
+    if (!reply.ok) this.#change((form) => withClosing(form, order, "failed"));
+  }
 
   #hear({ name, body }: AppEvent): void {
     if (name === "app.active") return this.#pause(!body.active);

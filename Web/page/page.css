@@ -44,9 +44,13 @@ fieldset {
   padding: 0;
 }
 
-.card {
+.card,
+#way-back {
   display: flex;
   flex-direction: column;
+}
+
+.card {
   gap: 4px;
   padding: 16px var(--edge);
   border-radius: 12px;
@@ -158,7 +162,8 @@ button {
   font-weight: 700;
 }
 
-:disabled {
+:disabled,
+[aria-disabled="true"] {
   opacity: 0.6;
 }
 

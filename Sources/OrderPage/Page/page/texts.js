@@ -82,7 +82,7 @@ const en        = {
   unsure: "The app didn’t accept this order. An earlier one may already be placed. Start a new order only if you "
     + "want another one.",
   newOrder: "Start a new order",
-  backToPrices: "",
+  backToPrices: "Back to prices",
 };
 
 const id        = {
@@ -125,7 +125,7 @@ const id        = {
   unsure: "Aplikasi tidak menerima pesanan ini. Pesanan sebelumnya mungkin sudah dibuat. Buat pesanan baru hanya "
     + "jika Anda ingin memesan lagi.",
   newOrder: "Buat pesanan baru",
-  backToPrices: "",
+  backToPrices: "Kembali ke daftar harga",
 };
 
 const tr        = {
@@ -168,7 +168,7 @@ const tr        = {
   unsure: "Uygulama bu emri kabul etmedi. Önceki emriniz verilmiş olabilir. Yalnızca bir emir daha istiyorsanız "
     + "yeni emir verin.",
   newOrder: "Yeni emir ver",
-  backToPrices: "",
+  backToPrices: "Fiyatlara dön",
 };
 
 export const texts                          = { en, id, tr };

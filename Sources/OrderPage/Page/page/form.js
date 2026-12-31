@@ -13,7 +13,10 @@ import { readField,              } from "./field.js";
 /** Whether the price on the page is the one of the app: yes, not while it is paused, or a newer one didn't come. */
 
 
-/** How a review ended. */
+/** Whether the app was asked to take the page away. */
+
+
+/** How a review ended. The way back to the prices belongs to a confirmed order and goes with it. */
 
 
 
@@ -99,7 +102,14 @@ export function endReview(form      , order       , reply                       
   const { body } = reply;
   // The app opens no sheet for an order that is placed already, so “Cancel” ends every doubt.
   if (body.result === "cancelled") return { ...ended, mayBePlaced: false, notice: { name: body.result } };
-  return { ...ended, ...emptyOrder(nextOrderId), notice: { name: body.result, order, total: body.total } };
+  const notice         = { name: body.result, order, total: body.total, closing: "no" };
+  return { ...ended, ...emptyOrder(nextOrderId), notice };
+}
+
+/** The answer may come when the person has begun the next order already. Then it changes nothing. */
+export function withClosing(form      , order       , closing         )       {
+  const { notice } = form;
+  return notice?.name === "confirmed" && notice.order === order ? { ...form, notice: { ...notice, closing } } : form;
 }
 
 function failure(error                                                        , mayBePlaced         ) {

@@ -29,6 +29,7 @@ export function listen(page: OrderPage): void {
   on("click", "start-again", () => void page.start("price"));
   on("click", "price-again", () => void page.readPrice("price"));
   on("click", "new-order", () => page.beginNewOrder());
+  on("click", "close", () => void page.close());
   on("submit", "form", (event) => {
     event.preventDefault();
     void page.review();
@@ -57,6 +58,10 @@ function showForm(form: FormScreen, texts: Texts): void {
   write("notice", form.notice.join("\n"));
   element("notice").hidden = form.notice.length === 0;
   element("new-order").hidden = !form.canBeginNewOrder;
+  element("way-back").hidden = form.closing === undefined;
+  // Not switched off, because then it would lose the focus.
+  element("close").ariaDisabled = String(form.closing?.isAsked === true);
+  write("close-problem", form.closing?.problem ?? "");
 }
 
 function showField(name: FieldName, field: FieldScreen | undefined): void {

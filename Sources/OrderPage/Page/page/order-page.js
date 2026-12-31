@@ -1,7 +1,7 @@
 import { Bridge,                                                } from "../bridge/index.js";
 import {
-  beginNewOrder, edit, endReview, leave, openForm, orderOf, refuseReview, startReview, typeInto, withPrice,
-
+  beginNewOrder, edit, endReview, leave, openForm, orderOf, refuseReview, startReview, typeInto, withClosing,
+  withPrice,
 } from "./form.js";
 import { formScreen, openingScreen,             } from "./screen.js";
 import { firstLanguage } from "./texts.js";
@@ -88,7 +88,14 @@ export class OrderPage {
   }
 
   /** Asks the app to take the page away and to show the prices again. */
-  async close()                {}
+  async close()                {
+    const notice = this.#form?.notice;
+    if (notice?.name !== "confirmed" || notice.closing === "asked") return;
+    const { order } = notice;
+    this.#change((form) => withClosing(form, order, "asked"));
+    const reply = await this.#bridge.ask("page.close", {});
+    if (!reply.ok) this.#change((form) => withClosing(form, order, "failed"));
+  }
 
   #hear({ name, body }          )       {
     if (name === "app.active") return this.#pause(!body.active);

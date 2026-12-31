@@ -13,9 +13,12 @@ type Entries = { side: Side; type: Order["type"] } & Record<FieldName, Field>;
 /** Whether the price on the page is the one of the app: yes, not while it is paused, or a newer one didn't come. */
 export type PriceState = "current" | "paused" | "failed";
 
-/** How a review ended. */
+/** Whether the app was asked to take the page away. */
+type Closing = "no" | "asked" | "failed";
+
+/** How a review ended. The way back to the prices belongs to a confirmed order and goes with it. */
 export type Notice =
-  | { name: "confirmed"; order: Order; total: Amount }
+  | { name: "confirmed"; order: Order; total: Amount; closing: Closing }
   | { name: "cancelled" | "refused" | "notAvailable" | "busy" | "unanswered" | "unsure" };
 
 /** The open form. Its functions give a new one and change nothing. */
@@ -99,7 +102,14 @@ export function endReview(form: Form, order: Order, reply: Reply<"order.review">
   const { body } = reply;
   // The app opens no sheet for an order that is placed already, so “Cancel” ends every doubt.
   if (body.result === "cancelled") return { ...ended, mayBePlaced: false, notice: { name: body.result } };
-  return { ...ended, ...emptyOrder(nextOrderId), notice: { name: body.result, order, total: body.total } };
+  const notice: Notice = { name: body.result, order, total: body.total, closing: "no" };
+  return { ...ended, ...emptyOrder(nextOrderId), notice };
+}
+
+/** The answer may come when the person has begun the next order already. Then it changes nothing. */
+export function withClosing(form: Form, order: Order, closing: Closing): Form {
+  const { notice } = form;
+  return notice?.name === "confirmed" && notice.order === order ? { ...form, notice: { ...notice, closing } } : form;
 }
 
 function failure(error: Extract<Reply<"order.review">, { ok: false }>["error"], mayBePlaced: boolean) {

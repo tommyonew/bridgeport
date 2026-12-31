@@ -51,6 +51,10 @@ export function formScreen(form      )         {
     canBeginNewOrder: form.notice?.name === "unsure",
   };
   if (type === "limit") screen.limitPrice = fieldScreen(form, "limitPrice");
+  if (form.notice?.name === "confirmed") {
+    const { closing } = form.notice;
+    screen.closing = { isAsked: closing === "asked", problem: closing === "failed" ? texts[language].appSilent : "" };
+  }
   return { language, texts: texts[language], form: screen };
 }
 
