@@ -57,24 +57,30 @@ private func countries(below folder: URL, except excluded: String? = nil) throws
     for path in try FileManager.default.subpathsOfDirectory(atPath: folder.path) {
         // The Finder writes this one by itself, and it is not in git.
         if path.split(separator: "/").first.map(String.init) == excluded || path.hasSuffix(".DS_Store") { continue }
+        found += countryNames(in: path).map { "\(path): \($0)" }
         let file = folder.appending(path: path)
         if try file.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true { continue }
         if let text = String(data: try Data(contentsOf: file), encoding: .utf8) {
             found += countryNames(in: text).map { "\(path): \($0)" }
+        } else {
+            found.append("\(path): can't be read as text")
         }
     }
     return found
 }
 
-/// Names of countries, their people and their currencies in the three languages, and codes where they can't mean
+/// Names of countries, their people, cities and currencies in the three languages, and codes where they can't mean
 /// anything else. The codes `id` and `tr` in small letters are languages.
 private func countryNames(in text: String) -> [String] {
     let patterns = [
-        /indones|endonez|turk(?:ey|ish|iye|i\b)|türk|rupiah/.ignoresCase(),
+        /indones|endonez|turk(?:ey|ish|iye|i\b)|türk(?!çe)|🇮🇩|🇹🇷/.ignoresCase(),
+        /rupiah|kuruş|jakarta|istanbul|İstanbul/.ignoresCase(),
         /\blira|Lira|\bLIRA|₺|\bRp(?![a-z])/,
-        /(?:\b|[a-z])(?:IDR|TRY)\b|\bidr(?![a-z])/,
-        /["'`](?:ID|TR|IDN|TUR|TL)["'`]/,
-        /\b(?:en|id|tr)[-_](?:ID|TR)\b/,
+        /(?:\\u\{?|#x)20ba/.ignoresCase(),
+        /(?:\b|[a-z_])IDR(?![A-Z]{2}|[a-z])|(?:\b|_)idr(?![a-z])/,
+        /["'`]TRY["'`]|\.TRY\b|\bcase TRY\b|[a-z]TRY\b|\bTRY(?=[A-Z][a-z])|\d\s?(?:TRY|TL)\b/,
+        /["'`](?:IDN|TUR|TL)["'`]|(?i:region|country)\w*\W{0,5}["'`](?:ID|TR)["'`]/,
+        /\b(?:en|id|tr)[-_](?:ID|TR)\b|["'`](?:en|id|tr)-(?:id|tr)["'`]/,
     ]
     // By default, a regex takes `format.lira` for one word.
     return patterns.flatMap { text.matches(of: $0.wordBoundaryKind(.simple)).map { String($0.output) } }
