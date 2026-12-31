@@ -21,9 +21,10 @@ public struct LocalVersion: Hashable, Sendable {
         orderTypes: [OrderType], notices: [AppText], coins: [Coin?]
     ) {
         let written = coins.compactMap { $0 }
-        guard !coins.isEmpty, written.count == coins.count, Set(written.map(\.symbol)).count == coins.count,
-            !orderTypes.isEmpty, format.fitsThePage,
-            written.map(\.startPrice.value).allSatisfy({ $0.rounded(to: format.decimals) == $0 })
+        guard languages.contains(.en), languages.areAllDifferent, !currency.isBlank, format.isClear,
+            !orderTypes.isEmpty, orderTypes.areAllDifferent, !notices.isEmpty, notices.areAllDifferent,
+            !coins.isEmpty, Set(written.map(\.symbol)).count == coins.count,
+            written.allSatisfy({ $0.startPrice.isAStart(decimals: format.decimals) })
         else { return nil }
         self.languages = languages
         self.currency = currency
@@ -39,12 +40,5 @@ public struct LocalVersion: Hashable, Sendable {
     public func language(for preferred: [String]) -> Language {
         let codes = preferred.map { String($0.prefix { $0 != "-" }) }
         return codes.compactMap(Language.init).first(where: languages.contains) ?? .en
-    }
-}
-
-extension AmountFormat {
-    /// Without a sign of its own for the decimals, the page shows a wrong amount. It refuses more than 8 decimals.
-    fileprivate var fitsThePage: Bool {
-        !decimal.isEmpty && decimal != group && (0...8).contains(decimals)
     }
 }

@@ -19,6 +19,8 @@ public struct Prices: Hashable, Sendable {
     public private(set) var quotes: [Quote]
     private let decimals: Int
     private var dice: Dice
+    /// In hundredths of a percent, so half a percent.
+    static let largestStep = 50
 
     public init(of version: LocalVersion, seed: UInt64) {
         quotes = version.coins.map { Quote(coin: $0, price: $0.startPrice) }
@@ -35,8 +37,8 @@ public struct Prices: Hashable, Sendable {
 
     /// A step that leads too far away is left out. So a price never gets to zero, and never runs away overnight.
     private mutating func price(after quote: Quote) -> Amount {
-        let hundredthsOfAPercent = dice.roll(sides: 101) - 50
-        let value = (quote.price.value * Decimal(10_000 + hundredthsOfAPercent) / 10_000).rounded(to: decimals)
+        let step = dice.roll(sides: 2 * UInt64(Prices.largestStep) + 1) - Prices.largestStep
+        let value = quote.price.moved(by: step, decimals: decimals)
         let start = quote.coin.startPrice.value
         guard value >= start / 2, value <= start * 2 else { return quote.price }
         return Amount(value) ?? quote.price
@@ -45,7 +47,9 @@ public struct Prices: Hashable, Sendable {
 
 extension Amount {
     /// The value after a step in hundredths of a percent. It may not fit into a message any more.
-    func moved(by step: Int, decimals: Int) -> Decimal { value }
+    func moved(by step: Int, decimals: Int) -> Decimal {
+        (value * Decimal(10_000 + step) / 10_000).rounded(to: decimals)
+    }
 }
 
 /// The generator SplitMix64. `Int.random(in:using:)` isn't used, because iOS may change how it draws a number.
