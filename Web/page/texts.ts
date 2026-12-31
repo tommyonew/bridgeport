@@ -101,7 +101,7 @@ const tr: Texts = {
   tryAgain: "Tekrar dene",
   price: "Fiyat",
   pricePaused: "Fiyat duraklatıldı.",
-  priceFailed: "Fiyat güncellenemedi.",
+  priceFailed: "Fiyat alınamadı.",
   side: "İşlem",
   buy: "Alış",
   sell: "Satış",
