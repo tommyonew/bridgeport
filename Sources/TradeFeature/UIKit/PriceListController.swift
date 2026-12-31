@@ -84,13 +84,20 @@ final class PriceCell: UITableViewCell {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         price.staysInOneLine()
         contentView.fill(with: PairView([coin, symbol], [price, change]), in: contentView.layoutMarginsGuide)
-        accessoryType = .disclosureIndicator
         isAccessibilityElement = true
         accessibilityTraits = [.button, .updatesFrequently]
+        arrange()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (cell: PriceCell, _) in cell.arrange() }
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
+
+    /// With a very large text, a price above a million needs the place of the arrow too.
+    private func arrange() {
+        let isVeryLarge = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        accessoryType = isVeryLarge ? .none : .disclosureIndicator
+    }
 
     func show(_ row: PriceRow) {
         coin.text = row.name
