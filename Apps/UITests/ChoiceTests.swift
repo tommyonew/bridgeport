@@ -47,8 +47,8 @@ extension UIImage {
         else { return 0 }
         var gray: UInt8 = 0
         CGContext(
-            data: &gray, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 1, space: CGColorSpaceCreateDeviceGray(),
-            bitmapInfo: CGImageAlphaInfo.none.rawValue
+            data: &gray, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 1,
+            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
         )?.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
         return gray
     }

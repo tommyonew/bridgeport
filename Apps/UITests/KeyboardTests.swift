@@ -10,7 +10,7 @@ import XCTest
         app.type("1,5", into: "Jumlah")
         let review = app.buttons["Periksa pesanan"]
         let keyboard = app.keyboards.firstMatch
-        XCTAssertGreaterThan(review.frame.maxY, keyboard.frame.minY, "nothing lies over the button, so this shows nothing")
+        XCTAssertGreaterThan(review.frame.maxY, keyboard.frame.minY, "nothing lies over it, so this proves nothing")
 
         // From just above the keyboard to just below the title. A swipe over the whole screen would start on the keys.
         let top = app.coordinate(withNormalizedOffset: .zero)

@@ -26,7 +26,9 @@ final class TestApp {
     /// Of its own, because no two bridges may serve the same one.
     let folder: URL
 
-    init(_ word: String = "indonesia", phone: [String] = ["id-ID"], pricesMove: Bool = true, page: Page = .real) throws {
+    init(
+        _ word: String = "indonesia", phone: [String] = ["id-ID"], pricesMove: Bool = true, page: Page = .real
+    ) throws {
         folder = URL.temporaryDirectory.appending(path: "TradeFeatureTests-\(UUID().uuidString)")
         switch page {
         case .real:

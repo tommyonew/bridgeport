@@ -23,10 +23,9 @@ extension XCUIApplication {
         let field = webViews.textFields[label]
         field.expectToExist(line: line)
         field.tap()
-        keyboards.firstMatch.expectToExist(line: line)
+        field.expect("hasKeyboardFocus == true", line: line)
         field.typeText(text)
-        let hasArrived = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", text), object: field)
-        XCTAssertEqual(XCTWaiter.wait(for: [hasArrived], timeout: 10), .completed, "\(text) isn’t there", line: line)
+        field.expect("value == '\(text)'", line: line)
     }
 
     /// Above the keyboard stand the buttons for the field before, the next one, and the end.
@@ -53,6 +52,12 @@ extension XCUIElement {
     /// Asks first, because waiting takes a second also when the element is already there.
     func expectToExist(within seconds: TimeInterval = 5, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(exists || waitForExistence(timeout: seconds), "\(self) is missing", file: file, line: line)
+    }
+
+    func expect(_ state: String, file: StaticString = #filePath, line: UInt = #line) {
+        let isThere = XCTNSPredicateExpectation(predicate: NSPredicate(format: state), object: self)
+        let end = XCTWaiter.wait(for: [isThere], timeout: 10)
+        XCTAssertEqual(end, .completed, "\(self) isn’t “\(state)”", file: file, line: line)
     }
 
     func expectToGo(file: StaticString = #filePath, line: UInt = #line) {
