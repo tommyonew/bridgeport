@@ -39,7 +39,7 @@ extension AppText {
         case .cancel: "Cancel"
         case .priceRisk: "Prices can fall as well as rise."
         case .noAdvice: "This is not investment advice."
-        case .orderConfirmed: ""
+        case .orderConfirmed: "Order confirmed."
         }
     }
 
@@ -63,7 +63,7 @@ extension AppText {
         case .cancel: "Batal"
         case .priceRisk: "Harga dapat turun maupun naik."
         case .noAdvice: "Ini bukan saran investasi."
-        case .orderConfirmed: ""
+        case .orderConfirmed: "Pesanan dikonfirmasi."
         }
     }
 
@@ -87,7 +87,7 @@ extension AppText {
         case .cancel: "Vazgeç"
         case .priceRisk: "Fiyatlar yükselebileceği gibi düşebilir de."
         case .noAdvice: "Bu bir yatırım tavsiyesi değildir."
-        case .orderConfirmed: ""
+        case .orderConfirmed: "Emir onaylandı."
         }
     }
 }

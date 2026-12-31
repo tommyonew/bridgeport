@@ -6,12 +6,12 @@ struct PriceList: Hashable {
     let rows: [PriceRow]
 
     init(_ quotes: [Quote], _ wording: Wording) {
-        rows = []
+        rows = quotes.map { PriceRow($0, wording) }
     }
 
     /// Only these have to be configured again. The coins and their order are always the same.
     func changes(since old: PriceList) -> [Symbol] {
-        []
+        zip(rows, old.rows).filter { $0 != $1 }.map(\.0.symbol)
     }
 }
 

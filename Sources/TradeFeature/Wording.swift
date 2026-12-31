@@ -9,14 +9,14 @@ struct Wording: Hashable, Sendable {
     /// - Parameter phone: The languages of the phone, best first, as in `Locale.preferredLanguages`.
     init(_ version: LocalVersion, phone: [String]) {
         self.version = version
-        language = .en
+        language = version.language(for: phone)
     }
 
     func callAsFunction(_ text: AppText) -> String {
-        ""
+        text.written(in: language)
     }
 
     func money(_ amount: Amount) -> String {
-        ""
+        version.format.text(for: amount)
     }
 }
