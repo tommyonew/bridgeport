@@ -7,13 +7,15 @@ import WebKit
 final class PageView: WKWebView {
     /// As a delegate, WebKit holds it only weakly. Without it, a page that somebody still holds could load anything.
     let listener = PageListener()
+    private let handlers = WKUserContentController()
 
     init(_ files: PageFiles) {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
         configuration.setURLSchemeHandler(files, forURLScheme: PageFiles.scheme)
+        configuration.userContentController = handlers
         super.init(frame: .zero, configuration: configuration)
-        listener.listen(to: configuration.userContentController)
+        listener.listen(to: handlers)
         navigationDelegate = listener
         uiDelegate = listener
         // On iOS, a long press on a link would load its page in a preview.
@@ -29,6 +31,11 @@ final class PageView: WKWebView {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
+
+    /// Without this, WebKit would keep the handlers for good, and the listener with them.
+    deinit {
+        Task { @MainActor [handlers] in handlers.removeAllScriptMessageHandlers() }
+    }
 
     func load(_ symbol: Symbol, for page: BridgedPage, in visit: Visit) {
         listener.report(to: page, visit)

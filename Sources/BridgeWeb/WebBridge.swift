@@ -25,7 +25,7 @@ public final class WebBridge {
     private var turns: [() -> Void] = []
 
     /// Every bridge that is still there, by the folder of its page.
-    private static let bridges = NSMapTable<NSURL, WebBridge>.strongToWeakObjects()
+    private static let bridges = NSMapTable<NSString, WebBridge>.strongToWeakObjects()
 
     /// - Parameters:
     ///   - folder: Holds `index.html` and everything that the page loads.
@@ -39,7 +39,8 @@ public final class WebBridge {
         self.openOutside = openOutside
         self.clock = PageClock(clock)
         files = PageFiles(folder: folder)
-        let key = files.folder as NSURL
+        // As a text, because an address with a slash at its end is another one.
+        let key = files.folder.path as NSString
         precondition(Self.bridges.object(forKey: key) == nil, "A second bridge wouldn't know the orders of the first.")
         Self.bridges.setObject(self, forKey: key)
     }
