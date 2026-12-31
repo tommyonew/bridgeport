@@ -63,6 +63,20 @@ test("the order that is open may be this one, so it is not called another one", 
   ]);
 });
 
+test("a doubt says what is known, and what to do only as long as it can be done", () => {
+  assert.deepEqual([texts.en.notAccepted, texts.id.notAccepted, texts.tr.notAccepted], [
+    "The app didn’t accept this order.", "Aplikasi tidak menerima pesanan ini.", "Uygulama bu emri kabul etmedi.",
+  ]);
+  assert.deepEqual([texts.en.earlierOrder, texts.id.earlierOrder, texts.tr.earlierOrder], [
+    "An earlier order may already be placed.", "Pesanan sebelumnya mungkin sudah dibuat.",
+    "Önceki emriniz verilmiş olabilir.",
+  ]);
+  assert.deepEqual([texts.en.onlyIfAnother, texts.id.onlyIfAnother, texts.tr.onlyIfAnother], [
+    "Start a new order only if you want another one.", "Buat pesanan baru hanya jika Anda ingin memesan lagi.",
+    "Yalnızca bir emir daha istiyorsanız yeni emir verin.",
+  ]);
+});
+
 test("the price that did not come says the same in each language", () => {
   assert.deepEqual([texts.en.priceFailed, texts.id.priceFailed, texts.tr.priceFailed], [
     "The price couldn’t be updated.", "Harga gagal diperbarui.", "Fiyat alınamadı.",

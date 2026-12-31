@@ -147,8 +147,7 @@ struct WhatAPersonMeetsTests {
         try await page.type("1,5", into: "quantity")
         try await page.reviewWithDoubt()
         try await page.type("2", into: "quantity")
-        let doubt = "Aplikasi tidak menerima pesanan ini. Pesanan sebelumnya mungkin sudah dibuat. "
-            + "Buat pesanan baru hanya jika Anda ingin memesan lagi."
+        let doubt = "Pesanan sebelumnya mungkin sudah dibuat. Buat pesanan baru hanya jika Anda ingin memesan lagi."
         let end = ["Jumlah", "Dibaca sebagai 2 KOI", doubt, "Buat pesanan baru", "Periksa pesanan"]
         try await page.expectLines(top + choices + end)
         try await page.tap("new-order")

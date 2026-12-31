@@ -41,7 +41,9 @@ const en = {
     + "anything. It won’t be placed twice.",
   unsure: "The app didn’t accept this order. An earlier one may already be placed. Start a new order only if you "
     + "want another one.",
+  notAccepted: "The app didn’t accept this order.",
   earlierOrder: "An earlier order may already be placed.",
+  onlyIfAnother: "Start a new order only if you want another one.",
   newOrder: "Start a new order",
   backToPrices: "Back to prices",
 };
@@ -88,7 +90,9 @@ const id: Texts = {
     + "tanpa mengubah apa pun. Pesanan tidak akan dibuat dua kali.",
   unsure: "Aplikasi tidak menerima pesanan ini. Pesanan sebelumnya mungkin sudah dibuat. Buat pesanan baru hanya "
     + "jika Anda ingin memesan lagi.",
+  notAccepted: "Aplikasi tidak menerima pesanan ini.",
   earlierOrder: "Pesanan sebelumnya mungkin sudah dibuat.",
+  onlyIfAnother: "Buat pesanan baru hanya jika Anda ingin memesan lagi.",
   newOrder: "Buat pesanan baru",
   backToPrices: "Kembali ke daftar harga",
 };
@@ -133,7 +137,9 @@ const tr: Texts = {
     + "kontrol edin. Emir iki kez verilmez.",
   unsure: "Uygulama bu emri kabul etmedi. Önceki emriniz verilmiş olabilir. Yalnızca bir emir daha istiyorsanız "
     + "yeni emir verin.",
+  notAccepted: "Uygulama bu emri kabul etmedi.",
   earlierOrder: "Önceki emriniz verilmiş olabilir.",
+  onlyIfAnother: "Yalnızca bir emir daha istiyorsanız yeni emir verin.",
   newOrder: "Yeni emir ver",
   backToPrices: "Fiyatlara dön",
 };

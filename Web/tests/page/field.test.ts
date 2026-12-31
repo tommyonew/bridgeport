@@ -48,15 +48,20 @@ test("a way that the page would refuse again is not named", () => {
   assertWays("1.250", ["1250"], priceWithoutDecimals);
   assertWays("1.255", ["1255"], priceWithTwoDecimals);
   assertWays("1.250", ["1250", "1,25"], priceWithTwoDecimals);
-  assertWays("1.250,50", [], priceWithoutDecimals);
-  assertWays("999.999.999.999.999", []);
   assertWays("00.125", []);
   assertWays("0.000.000", []);
-  assertWays("1000000000000.125", []);
   assertWays("1..5", []);
   assertWays("1.,5", []);
   assertWays("0.1.2", []);
   assertWays("1.250", ["1250"], { decimal: "٫", mostDecimals: 8 });
+});
+
+test("an unclear number that is no amount in any meaning says why", () => {
+  assertProblem("1.250,50", "too_many_decimals", priceWithoutDecimals);
+  assertProblem("1.250,555", "too_many_decimals", priceWithTwoDecimals);
+  assertProblem("1000.255", "too_many_decimals", priceWithTwoDecimals);
+  assertProblem("999.999.999.999.999", "too_large");
+  assertProblem("1000000000000.125", "too_large");
 });
 
 test("every named way is an amount in the same field", () => {

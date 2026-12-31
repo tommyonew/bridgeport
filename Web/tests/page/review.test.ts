@@ -15,10 +15,8 @@ const unanswered = [
   "Tidak ada jawaban yang jelas dari aplikasi, jadi pesanan Anda mungkin sudah dibuat. Periksa lagi tanpa mengubah "
   + "apa pun. Pesanan tidak akan dibuat dua kali.",
 ];
-const unsure = [
-  "Aplikasi tidak menerima pesanan ini. Pesanan sebelumnya mungkin sudah dibuat. Buat pesanan baru hanya jika Anda "
-  + "ingin memesan lagi.",
-];
+const onlyIfAnother = "Buat pesanan baru hanya jika Anda ingin memesan lagi.";
+const refusedInDoubt = ["Aplikasi tidak menerima pesanan ini.", mayBePlaced, onlyIfAnother];
 
 /** An open form with 1,5 in it. */
 async function filled(): Promise<World> {
@@ -172,7 +170,7 @@ test("an order that may be placed already is not called refused", async () => {
   await review(world, null);
   world.page.type("quantity", "2");
   await review(world, refusal("bad_body"));
-  assert.deepEqual(world.form.notice, unsure);
+  assert.deepEqual(world.form.notice, refusedInDoubt);
   assert.equal(world.form.canBeginNewOrder, true);
   assert.equal(world.form.quantity?.text, "2");
 
@@ -241,11 +239,12 @@ test("while an order may be placed, the page keeps saying so", async () => {
   assert.deepEqual(world.form.notice, unanswered, "under the sheet");
 
   await world.answer(refusal("bad_body"));
-  assert.deepEqual(world.form.notice, unsure);
+  assert.deepEqual(world.form.notice, refusedInDoubt);
   world.page.type("quantity", "3");
-  assert.deepEqual(world.form.notice, unsure);
+  assert.deepEqual(world.form.notice, [mayBePlaced, onlyIfAnother], "nobody has refused what stands there now");
   assert.equal(world.form.canBeginNewOrder, true);
   void world.page.review();
+  assert.deepEqual(world.form.notice, [mayBePlaced], "the app is asking for a confirmation, so it refuses nothing");
   assert.equal(world.form.canBeginNewOrder, false, "nothing begins under the sheet");
   await world.answer(confirmed);
   world.page.type("quantity", "4");
@@ -263,7 +262,7 @@ test("the doubt stays through answers that say nothing about the first order", a
     world.page.choose({ side: "sell" });
     assert.deepEqual(world.form.notice, [mayBePlaced], "the reason was about the last try");
     await review(world, refusal("bad_body"));
-    assert.deepEqual(world.form.notice, unsure);
+    assert.deepEqual(world.form.notice, refusedInDoubt);
     assert.equal(world.form.canBeginNewOrder, true);
   }
 });
@@ -273,7 +272,7 @@ test("in doubt no refusal sounds as if nothing was placed", async () => {
     const world = await filled();
     await review(world, null);
     await review(world, refusal(error));
-    assert.deepEqual(world.form.notice, unsure, error);
+    assert.deepEqual(world.form.notice, refusedInDoubt, error);
   }
 });
 
