@@ -1,33 +1,41 @@
 import Foundation
 import Testing
 
+/// A net for mistakes and no proof: there are more ways to write a country than this search knows.
 @Test func onlyMarketsNamesACountry() throws {
-    let sources = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-        .deletingLastPathComponent().appending(path: "Sources")
-    var modulesRead: Set<String> = []
-    var marketsNamesOne = false
-    for path in try FileManager.default.subpathsOfDirectory(atPath: sources.path) {
-        // A folder has no content, and a picture is no text.
-        guard let content = FileManager.default.contents(atPath: sources.appending(path: path).path),
-            let text = String(data: content, encoding: .utf8)
-        else { continue }
-        let names = countryNames(in: text)
-        if path.hasPrefix("Markets/") {
-            marketsNamesOne = marketsNamesOne || !names.isEmpty
-        } else {
-            #expect(names == [], "\(path)")
-            modulesRead.insert(String(path.prefix { $0 != "/" }))
-        }
+    let sources = repository.appending(path: "Sources")
+    #expect(try countries(below: sources, except: "Markets") == [])
+    #expect(try countries(below: sources.appending(path: "Markets")) != [])
+    let modules = try FileManager.default.contentsOfDirectory(atPath: sources.path)
+    #expect(Set(modules).isSuperset(of: ["BridgeContract", "BridgeHost", "BridgeWeb", "OrderPage", "TradeFeature"]))
+    // The files that the page is built from. Its tests may name a country.
+    for folder in ["bridge", "page"].map({ repository.appending(path: "Web/\($0)") })
+    where FileManager.default.fileExists(atPath: folder.path) {
+        #expect(try countries(below: folder) == [])
     }
-    #expect(modulesRead.isSuperset(of: ["BridgeContract", "BridgeHost", "BridgeWeb", "OrderPage", "TradeFeature"]))
-    #expect(marketsNamesOne)
+}
+
+@Test func aFileNameAndAFileThatIsNoTextAreNotSkipped() throws {
+    let folder = FileManager.default.temporaryDirectory.appending(path: "bridgeport-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: folder.appending(path: "page"), withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    try Data("let x = 1".utf8).write(to: folder.appending(path: "Turkey.swift"))
+    try Data("let x = '₺'".utf8).write(to: folder.appending(path: "page/amount.js"))
+    try Data([0x89, 0x50, 0x4E, 0x47, 0xFF]).write(to: folder.appending(path: "page/picture.png"))
+    try Data("let x = 1".utf8).write(to: folder.appending(path: "page/fine.js"))
+    let expected = ["Turkey.swift: Turkey", "page/amount.js: ₺", "page/picture.png: can't be read as text"]
+    #expect(try countries(below: folder).sorted() == expected)
+    #expect(try countries(below: folder, except: "page") == ["Turkey.swift: Turkey"])
 }
 
 @Test(arguments: [
     "if market == .indonesia {", "let isTurkey = true", "// only in Türkiye", "TÜRKİYE", "Indonesian texts",
     "case turkish", "const rupiah = 1;", "format.lira", "let turkishLira = 2", "sign: \"₺\"", "\"Rp\"", "Rp15.675",
     "\"IDR\"", "priceInIDR", "idrFormat", "currency === 'TRY'", "case TRY", "1.250,50 \"TL\"", "region == \"ID\"",
-    "region === 'TR'", "\"TUR\"", "new Intl.NumberFormat('id-ID')", "Locale(identifier: \"tr_TR\")", "lang=\"en-ID\"",
+    "region === 'TR'", "\"TUR\"", "new Intl.NumberFormat('id-ID')", "Locale(identifier: \"tr_TR\")",
+    "lang=\"en-ID\"", "IDRFormat", "IDR_FORMAT", "FORMAT_IDR", "idr_format", "TRYFormat", "priceInTRY",
+    "Currency.TRY", "100 TL", "100 TRY", "lang=\"tr-tr\"", "Asia/Jakarta", "Europe/Istanbul", "İstanbul",
+    "50 kuruş", "🇮🇩", "🇹🇷", "'\\u20ba'", "'\\u{20BA}'", "&#x20ba;", "country: \"TR\"",
 ])
 func everyWayToNameACountryIsFound(line: String) {
     #expect(countryNames(in: "import Foundation\n\(line)\nlet x = 1") != [])
@@ -36,10 +44,26 @@ func everyWayToNameACountryIsFound(line: String) {
 @Test(arguments: [
     "case en, id, tr", "Language.id", "order.id", "public let id: OrderID", "\"orderId\": id", "<tr><td>",
     "language === \"tr\" || language === \"id\"", "<html lang=\"tr\">", "try body.read()", "TRY_AGAIN", "retry",
-    "Try again", "Tekrar dene", "init(ID: UUID)", "RPC", "bilirabi",
+    "Try again", "Tekrar dene", "init(ID: UUID)", "RPC", "bilirabi", "label: \"ID\"", "tagName === \"TR\"",
+    "// TRY AGAIN", "\"TRY AGAIN\"", "MAX_RETRY", "Türkçe", "TTL", "60 TTL", "type IDREF",
 ])
 func wordsThatOnlyLookLikeACountryAreFine(line: String) {
     #expect(countryNames(in: "import Foundation\n\(line)\nlet x = 1") == [])
+}
+
+/// Looks into every file and at its name. A file that can't be read as text is a finding too, so nothing is skipped.
+private func countries(below folder: URL, except excluded: String? = nil) throws -> [String] {
+    var found: [String] = []
+    for path in try FileManager.default.subpathsOfDirectory(atPath: folder.path) {
+        // The Finder writes this one by itself, and it is not in git.
+        if path.split(separator: "/").first.map(String.init) == excluded || path.hasSuffix(".DS_Store") { continue }
+        let file = folder.appending(path: path)
+        if try file.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true { continue }
+        if let text = String(data: try Data(contentsOf: file), encoding: .utf8) {
+            found += countryNames(in: text).map { "\(path): \($0)" }
+        }
+    }
+    return found
 }
 
 /// Names of countries, their people and their currencies in the three languages, and codes where they can't mean
