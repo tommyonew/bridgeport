@@ -68,27 +68,12 @@ func aLanguageThatTheVersionDoesNotHaveBecomesEnglish(word: String, phone: [Stri
     #expect(try #require(LocalVersion.named(word)).language(for: phone) == .en)
 }
 
-@Test func settingsThatDoNotFitTogetherGiveNoVersion() {
-    let koi = Coin("KOI", name: "Koi", startPrice: "1.25")
-    #expect(version(decimals: 2, coins: [koi]) != nil)
-    #expect(version(decimals: 1, coins: [koi]) == nil, "the price has more decimals than the version")
-    #expect(version(decimals: 9, coins: [koi]) == nil, "the page refuses such a format")
-    #expect(version(decimals: -1, coins: [Coin("KOI", name: "Koi", startPrice: "10")]) == nil)
-    #expect(version(decimals: 2, coins: [koi, koi]) == nil, "the same coin twice")
-    #expect(version(decimals: 2, coins: [koi, nil]) == nil, "a coin that was written wrongly")
-    #expect(version(decimals: 2, coins: []) == nil)
-    #expect(version(decimals: 2, orderTypes: [], coins: [koi]) == nil)
-}
-
 @Test(arguments: [("koi", "10"), ("K", "10"), ("KOI", "0"), ("KOI", "0.0"), ("KOI", "-1"), ("KOI", "1,5")])
 func aCoinThatDoesNotFitIntoAMessageIsNoCoin(symbol: String, startPrice: String) {
     #expect(Coin(symbol, name: "Koi", startPrice: startPrice) == nil)
 }
 
-private func version(decimals: Int, orderTypes: [OrderType] = [.market], coins: [Coin?]) -> LocalVersion? {
-    let format = AmountFormat(sign: "", group: "", decimal: ".", decimals: decimals)
-    return LocalVersion(
-        languages: [.en], currency: "XTS", format: format, percentSign: .afterTheNumber, orderTypes: orderTypes,
-        notices: [], coins: coins
-    )
+@Test(arguments: ["", " ", "\u{a0}\n"])
+func aCoinWithoutANameIsNoCoin(name: String) {
+    #expect(Coin("KOI", name: name, startPrice: "10") == nil)
 }

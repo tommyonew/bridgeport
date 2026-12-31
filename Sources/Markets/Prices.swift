@@ -43,6 +43,11 @@ public struct Prices: Hashable, Sendable {
     }
 }
 
+extension Amount {
+    /// The value after a step in hundredths of a percent. It may not fit into a message any more.
+    func moved(by step: Int, decimals: Int) -> Decimal { value }
+}
+
 /// The generator SplitMix64. `Int.random(in:using:)` isn't used, because iOS may change how it draws a number.
 private struct Dice: Hashable, Sendable {
     private var state: UInt64

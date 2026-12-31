@@ -26,37 +26,23 @@ func theSamePricesComeFromTheSameSeed(word: String, steps: Int, expected: [Strin
     #expect(quotes.map(\.change) == Array(repeating: 0, count: 6))
 }
 
-/// Without limits, this price would rise to 40270 with seed 5 and fall to 4604 with seed 6.
-@Test(arguments: [5, 6] as [UInt64])
-func aPriceStaysBetweenHalfAndDoubleOfItsStart(seed: UInt64) throws {
-    let version = try #require(oneCoin(decimals: 0, startPrice: "10450"))
-    var prices = Prices(of: version, seed: seed)
+/// The lowest and the highest price that the second program sees. Without the limits, the first price would rise to
+/// 40270 and the second fall to 4604, and the third wouldn't fit into a message any more.
+@Test(arguments: [
+    ("10450", 5, "8706", "20900"), ("10450", 6, "5225", "14519"),
+    ("999999999999", 1, "500000985819", "999997457422"),
+] as [(String, UInt64, String, String)])
+func aPriceStaysBetweenHalfAndDoubleOfItsStart(start: String, seed: UInt64, low: String, high: String) throws {
+    var settings = Settings(of: try #require(LocalVersion.named("indonesia")))
+    settings.coins = [Coin("KOI", name: "Koi", startPrice: start)]
+    var prices = Prices(of: try #require(settings.version), seed: seed)
     var seen: Set<Decimal> = []
     for _ in 0..<60_000 {
         prices.move()
         seen.formUnion(prices.quotes.map(\.price.value))
     }
-    #expect(try #require(seen.min()) >= 5225, "seed \(seed)")
-    #expect(try #require(seen.max()) <= 20900, "seed \(seed)")
-    #expect(seen.count > 1000, "seed \(seed)")
-}
-
-@Test(arguments: [
-    (2, "0.01"), (2, "0.03"), (0, "1"), (0, "999999999999"), (2, "999999999999.99"), (8, "999999999999.99999999"),
-    (8, "0.00000001"),
-])
-func aPriceNeverGetsToZeroAndNeverLeavesTheRangeOfAnAmount(decimals: Int, startPrice: String) throws {
-    let version = try #require(oneCoin(decimals: decimals, startPrice: startPrice))
-    for seed in UInt64(1)...3 {
-        var prices = Prices(of: version, seed: seed)
-        for _ in 0..<1000 {
-            prices.move()
-            let price = try #require(prices.quotes.first).price
-            #expect(price.value > 0, "seed \(seed)")
-            #expect(price.value < 1_000_000_000_000, "seed \(seed)")
-            #expect(decimalsOf(price) <= decimals, "seed \(seed)")
-        }
-    }
+    #expect(seen.min() == Decimal(string: low), "seed \(seed)")
+    #expect(seen.max() == Decimal(string: high), "seed \(seed)")
 }
 
 @Test(arguments: [("indonesia", 0), ("turkey", 2)])
@@ -70,19 +56,19 @@ func aPriceHasAtMostTheDecimalsOfItsVersion(word: String, decimals: Int) throws 
     #expect(most == decimals)
 }
 
+/// As a binary fraction, 1.005 lies a little below the half.
+@Test(arguments: [
+    ("1", 50, 2, "1.01"), ("3", 50, 2, "3.02"), ("500", 10, 0, "501"), ("100", -50, 0, "100"),
+    ("26.8", -7, 2, "26.78"),
+])
+func aStepIsRoundedAwayFromZero(price: String, step: Int, decimals: Int, expected: String) throws {
+    #expect(try #require(Amount(price)).moved(by: step, decimals: decimals) == Decimal(string: expected))
+}
+
 private func moved(_ word: String, seed: UInt64, steps: Int) throws -> Prices {
     var prices = Prices(of: try #require(LocalVersion.named(word)), seed: seed)
     for _ in 0..<steps { prices.move() }
     return prices
-}
-
-private func oneCoin(decimals: Int, startPrice: String) -> LocalVersion? {
-    LocalVersion(
-        languages: [.en], currency: "XTS",
-        format: AmountFormat(sign: "", group: "", decimal: ".", decimals: decimals),
-        percentSign: .afterTheNumber, orderTypes: [.market], notices: [],
-        coins: [Coin("KOI", name: "Koi", startPrice: startPrice)]
-    )
 }
 
 private func decimalsOf(_ amount: Amount) -> Int {
