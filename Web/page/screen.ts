@@ -47,8 +47,8 @@ export function formScreen(form: Form): Screen {
     canReadPrice: form.priceState === "failed",
     quantity: fieldScreen(form, "quantity"),
     isReviewing: form.isReviewing,
-    notice: [...noticeLines(form), ...(form.doubt === undefined ? [] : [texts[language][form.doubt]])],
-    canBeginNewOrder: form.doubt === "unsure" && !form.isReviewing,
+    notice: [...noticeLines(form), ...doubtLines(form)],
+    canBeginNewOrder: canBeginNewOrder(form),
   };
   if (type === "limit") screen.limitPrice = fieldScreen(form, "limitPrice");
   if (form.notice?.name === "confirmed") {
@@ -77,6 +77,18 @@ function noticeLines(form: Form): string[] {
     `${words[side]}: ${shown(form, "quantity", quantity)}`,
     `${words.total}: ${showAmount(notice.total, form.format)}`,
   ];
+}
+
+function doubtLines(form: Form): string[] {
+  const words = texts[form.language];
+  if (form.doubt === undefined) return [];
+  if (form.doubt === "unanswered") return [words.unanswered];
+  return canBeginNewOrder(form) ? [words.earlierOrder, words.onlyIfAnother] : [words.earlierOrder];
+}
+
+/** Nothing begins under the sheet. */
+function canBeginNewOrder(form: Form): boolean {
+  return form.doubt === "usedUp" && !form.isReviewing;
 }
 
 function fieldScreen(form: Form, name: FieldName): FieldScreen {

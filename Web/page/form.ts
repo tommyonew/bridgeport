@@ -19,10 +19,13 @@ type Closing = "no" | "asked" | "failed";
 /** How the last review ended. The way back to the prices belongs to a confirmed order and goes with it. */
 type Notice =
   | { name: "confirmed"; order: Order; total: Amount; closing: Closing }
-  | { name: "cancelled" | "refused" | "notAvailable" | "busy" };
+  | { name: "cancelled" | "refused" | "notAccepted" | "notAvailable" | "busy" };
 
-/** What the page says while an earlier review of this order number is without an answer, so that it may be placed. */
-type Doubt = "unanswered" | "unsure" | "earlierOrder";
+/**
+ * An earlier review of this order number is without an answer, so that order may be placed. The last answer was lost,
+ * or it said nothing about that order, or it was a refusal: then the number may be used up, and only a new one helps.
+ */
+type Doubt = "unanswered" | "earlierOrder" | "usedUp";
 
 /** The open form. Its functions give a new one and change nothing. */
 export type Form = Entries & Session & {
@@ -30,7 +33,7 @@ export type Form = Entries & Session & {
   priceState: PriceState;
   orderId: string;
   isReviewing: boolean;
-  /** Goes away when the person changes something. */
+  /** Speaks of the last try, so it goes away when the person changes something. */
   notice: Notice | undefined;
   /** Stays until a review ends clearly or the person begins a new order. */
   doubt: Doubt | undefined;
@@ -123,7 +126,8 @@ function failure(error: Failure, isInDoubt: boolean): Pick<Form, "notice" | "dou
     case "busy": return { notice: { name: "busy" }, doubt };
     case "not_available": return { notice: { name: "notAvailable" }, doubt };
     // The app also refuses an order number that was confirmed with other contents.
-    default: return isInDoubt ? { notice: undefined, doubt: "unsure" } : { notice: { name: "refused" }, doubt };
+    default:
+      return isInDoubt ? { notice: { name: "notAccepted" }, doubt: "usedUp" } : { notice: { name: "refused" }, doubt };
   }
 }
 

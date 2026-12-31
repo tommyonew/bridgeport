@@ -39,8 +39,6 @@ const en = {
   busy: "An order is still open. Finish that one first.",
   unanswered: "The app gave no clear answer, so your order may already be placed. Review it again without changing "
     + "anything. It won’t be placed twice.",
-  unsure: "The app didn’t accept this order. An earlier one may already be placed. Start a new order only if you "
-    + "want another one.",
   notAccepted: "The app didn’t accept this order.",
   earlierOrder: "An earlier order may already be placed.",
   onlyIfAnother: "Start a new order only if you want another one.",
@@ -88,8 +86,6 @@ const id        = {
   busy: "Masih ada pesanan yang terbuka. Selesaikan dulu.",
   unanswered: "Tidak ada jawaban yang jelas dari aplikasi, jadi pesanan Anda mungkin sudah dibuat. Periksa lagi "
     + "tanpa mengubah apa pun. Pesanan tidak akan dibuat dua kali.",
-  unsure: "Aplikasi tidak menerima pesanan ini. Pesanan sebelumnya mungkin sudah dibuat. Buat pesanan baru hanya "
-    + "jika Anda ingin memesan lagi.",
   notAccepted: "Aplikasi tidak menerima pesanan ini.",
   earlierOrder: "Pesanan sebelumnya mungkin sudah dibuat.",
   onlyIfAnother: "Buat pesanan baru hanya jika Anda ingin memesan lagi.",
@@ -135,8 +131,6 @@ const tr        = {
   busy: "Hâlâ açık bir emir var. Önce onu tamamlayın.",
   unanswered: "Uygulamadan net bir yanıt gelmedi. Emriniz verilmiş olabilir. Hiçbir şeyi değiştirmeden yeniden "
     + "kontrol edin. Emir iki kez verilmez.",
-  unsure: "Uygulama bu emri kabul etmedi. Önceki emriniz verilmiş olabilir. Yalnızca bir emir daha istiyorsanız "
-    + "yeni emir verin.",
   notAccepted: "Uygulama bu emri kabul etmedi.",
   earlierOrder: "Önceki emriniz verilmiş olabilir.",
   onlyIfAnother: "Yalnızca bir emir daha istiyorsanız yeni emir verin.",

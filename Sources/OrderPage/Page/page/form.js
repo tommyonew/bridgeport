@@ -21,7 +21,10 @@ import { readField,              } from "./field.js";
 
 
 
-/** What the page says while an earlier review of this order number is without an answer, so that it may be placed. */
+/**
+ * An earlier review of this order number is without an answer, so that order may be placed. The last answer was lost,
+ * or it said nothing about that order, or it was a refusal: then the number may be used up, and only a new one helps.
+ */
 
 
 /** The open form. Its functions give a new one and change nothing. */
@@ -123,7 +126,8 @@ function failure(error         , isInDoubt         )                            
     case "busy": return { notice: { name: "busy" }, doubt };
     case "not_available": return { notice: { name: "notAvailable" }, doubt };
     // The app also refuses an order number that was confirmed with other contents.
-    default: return isInDoubt ? { notice: undefined, doubt: "unsure" } : { notice: { name: "refused" }, doubt };
+    default:
+      return isInDoubt ? { notice: { name: "notAccepted" }, doubt: "usedUp" } : { notice: { name: "refused" }, doubt };
   }
 }
 

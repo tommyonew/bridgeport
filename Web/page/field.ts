@@ -17,7 +17,16 @@ export function readField(text: string, rules: FieldRules): Reading {
   if ("amount" in typed) return withinLimits(typed.amount, rules);
   const { problem } = typed;
   if (problem !== "unclear") return { problem: problem === "empty" ? problem : whyNoAmount(text) };
-  return { problem, clearWays: meanings(text, rules.decimal).filter((way) => isAccepted(way, rules)) };
+  // The page must never advise something that it would refuse again.
+  const ways = meanings(text, rules.decimal).map((way) => ({ way, reading: readField(way, rules) }));
+  const clearWays = ways.filter(({ reading }) => "amount" in reading).map(({ way }) => way);
+  return clearWays.length === 0 && ways[0] !== undefined && isBeyondLimits(ways[0].reading)
+    ? ways[0].reading : { problem, clearWays };
+}
+
+/** A clear way to write it wouldn't help here, so the page says what is wrong with the number itself. */
+function isBeyondLimits(reading: Reading): boolean {
+  return "problem" in reading && (reading.problem === "too_large" || reading.problem === "too_many_decimals");
 }
 
 /** A message holds 12 digits before the decimal sign and 8 behind it. What is longer is still a number to a person. */
@@ -34,12 +43,6 @@ function withinLimits(amount: Amount, { mostDecimals }: FieldRules): Reading {
 function decimalsOf(amount: Amount): number {
   const [, fraction = ""] = showAmount(amount, { sign: "", group: "", decimal: ".", decimals: 0 }).split(".");
   return fraction.length;
-}
-
-/** The app must never advise something that it would refuse again. */
-function isAccepted(way: string, rules: FieldRules): boolean {
-  const typed = readTypedAmount(way);
-  return "amount" in typed && "amount" in withinLimits(typed.amount, rules);
 }
 
 /** What an unclear text could mean, each meaning written in a clear way: with its signs as groups, or as a decimal. */
