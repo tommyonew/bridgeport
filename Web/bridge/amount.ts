@@ -12,15 +12,30 @@ export type AmountFormat = {
   decimals: number;
 };
 
-export function readAmount(_value: unknown): Amount {
-  return 0n as Amount;
+const mostDecimals = 8;
+
+export function readAmount(value: unknown): Amount {
+  const [whole = "", fraction = ""] = String(value).split(".");
+  return BigInt(whole + fraction.padEnd(mostDecimals, "0")) as Amount;
 }
 
 /** The amount as it stands in a message. */
-export function amountText(_amount: Amount): string {
-  return "";
+export function amountText(amount: Amount): string {
+  const { whole, fraction } = digits(amount);
+  return fraction === "" ? whole : `${whole}.${fraction}`;
 }
 
-export function showAmount(_amount: Amount, _format: AmountFormat): string {
-  return "";
+/** The amount as a person sees it. The app writes it with the same four values, so both show the same text. */
+export function showAmount(amount: Amount, format: AmountFormat): string {
+  const { whole, fraction } = digits(amount);
+  const shown = fraction.padEnd(format.decimals, "0");
+  // A function, because `replace` gives a "$" in a text a meaning of its own.
+  const grouped = whole.replace(/\B(?=(...)+$)/g, () => format.group);
+  return format.sign + grouped + (shown === "" ? "" : format.decimal + shown);
+}
+
+/** The digits before and behind the point, without zeros at the end. */
+function digits(amount: Amount): { whole: string; fraction: string } {
+  const all = amount.toString().padStart(mostDecimals + 1, "0");
+  return { whole: all.slice(0, -mostDecimals), fraction: all.slice(-mostDecimals).replace(/0+$/, "") };
 }
