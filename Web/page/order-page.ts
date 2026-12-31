@@ -1,6 +1,7 @@
-import type { Connection, OrderType } from "../bridge/index.ts";
-import type { FieldName, Side } from "./form.ts";
-import type { Screen } from "./screen.ts";
+import { Bridge, type Connection, type OrderType } from "../bridge/index.ts";
+import { check, edit, openForm, typeInto, type FieldName, type Form, type Side } from "./form.ts";
+import { formScreen, openingScreen, type Screen } from "./screen.ts";
+import { firstLanguage } from "./texts.ts";
 
 /** Where the person goes on after something has changed. */
 export type Place = "opening" | "price" | FieldName;
@@ -16,14 +17,43 @@ export type Surroundings = Pick<Connection, "send" | "wait"> & {
 
 /** The order page without its document. */
 export class OrderPage {
-  constructor(_surroundings: Surroundings) {}
+  readonly #around: Surroundings;
+  readonly #bridge: Bridge;
+  #form: Form | undefined;
 
-  async start(_focus?: Place): Promise<void> {}
+  constructor(around: Surroundings) {
+    this.#around = around;
+    this.#bridge = new Bridge({ send: around.send, wait: around.wait, onEvent: () => {} });
+  }
 
-  choose(_choice: { side: Side } | { type: OrderType }): void {}
+  /** Opens the form. A person who has tapped “Try again” is then led to the price. */
+  async start(focus?: "price"): Promise<void> {
+    const { symbol, show } = this.#around;
+    const language = firstLanguage(this.#around.languages);
+    show(openingScreen(language, "opening"), focus && "opening");
+    const reply = await this.#bridge.ask("session.start", { symbol });
+    if (!reply.ok) return show(openingScreen(language, reply.error === "no_answer" ? "appSilent" : "openingFailed"));
+    this.#form = openForm(symbol, reply.body);
+    show(formScreen(this.#form), focus);
+  }
 
-  type(_name: FieldName, _text: string): void {}
+  choose(choice: { side: Side } | { type: OrderType }): void {
+    this.#change((form) => edit(form, choice));
+  }
+
+  type(name: FieldName, text: string): void {
+    this.#change((form) => typeInto(form, name, text));
+  }
 
   /** The person has finished this field for now. */
-  leave(_name: FieldName): void {}
+  leave(name: FieldName): void {
+    this.#change((form) => check(form, name));
+  }
+
+  /** Without a form there is nothing to change yet. */
+  #change(update: (form: Form) => Form, focus?: Place): void {
+    if (this.#form === undefined) return;
+    this.#form = update(this.#form);
+    this.#around.show(formScreen(this.#form), focus);
+  }
 }
