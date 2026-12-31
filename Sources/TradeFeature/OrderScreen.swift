@@ -91,7 +91,7 @@ final class OrderScreen {
     /// Looks for the order first, because a tap on “Confirm” may have come too late.
     private var confirmedOrder: String? {
         guard let review = lastConfirmed, bridge.orders[review.order.id] == review else { return nil }
-        let quantity = wording.quantity(review.order.quantity, of: symbol)
+        let quantity = wording.quantity(review.order.quantity, of: review.order.symbol)
         return """
             \(wording(.orderConfirmed))
             \(wording.side(review.order.side)): \(quantity)
