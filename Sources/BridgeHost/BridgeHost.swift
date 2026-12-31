@@ -5,7 +5,9 @@ public struct BridgeHost: Sendable {
     /// The orders that a person has confirmed, as they stood on the sheet.
     public private(set) var orders: [OrderID: Review] = [:]
 
+    private var openReview: Review?
     private var visitsStarted = 0
+    private var reviewsOpened = 0
 
     public init() {}
 
@@ -27,15 +29,19 @@ public struct BridgeHost: Sendable {
         }
     }
 
-    /// The person tapped “Confirm” on this sheet.
+    /// The person tapped “Confirm” on this sheet. A tap on a sheet that isn't open any more changes nothing.
     public mutating func confirm(_ review: Review) -> [Action] {
+        guard openReview == review else { return [] }
+        openReview = nil
         orders[review.order.id] = review
         return [.answer(.confirmed(total: review.total))]
     }
 
     /// The person tapped “Cancel” or swiped the sheet down.
     public mutating func cancel(_ review: Review) -> [Action] {
-        [.answer(.cancelled)]
+        guard openReview == review else { return [] }
+        openReview = nil
+        return [.answer(.cancelled)]
     }
 
     private mutating func answer(_ request: Request, _ market: MarketSnapshot) throws(BridgeError) -> [Action] {
@@ -45,15 +51,27 @@ public struct BridgeHost: Sendable {
         case .priceRead(let symbol):
             [.answer(.price(symbol, try market.price(of: symbol)))]
         case .orderReview(let order):
-            [.openSheet(try review(order, market))]
+            try review(order, market)
         case .pageClose:
             []
         }
     }
 
-    private mutating func review(_ order: Order, _ market: MarketSnapshot) throws(BridgeError) -> Review {
+    private mutating func review(_ order: Order, _ market: MarketSnapshot) throws(BridgeError) -> [Action] {
+        if let confirmed = orders[order.id] { return try answerAgain(order, confirmed) }
         let (price, total) = try market.priceAndTotal(of: order)
         guard market.orderTypes.contains(order.type) else { throw .notAvailable }
-        return Review(number: 1, order: order, price: price, total: total)
+        guard openReview == nil else { throw .busy }
+        reviewsOpened += 1
+        let review = Review(number: reviewsOpened, order: order, price: price, total: total)
+        openReview = review
+        return [.openSheet(review)]
+    }
+
+    /// The page didn't get the answer the first time, so it gets the same one, also while another sheet is open.
+    /// A different order under this number is refused. The same answer would tell the person that it was confirmed.
+    private func answerAgain(_ order: Order, _ confirmed: Review) throws(BridgeError) -> [Action] {
+        guard confirmed.order == order else { throw .badBody }
+        return [.answer(.confirmed(total: confirmed.total))]
     }
 }
