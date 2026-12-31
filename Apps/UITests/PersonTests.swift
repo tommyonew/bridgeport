@@ -5,12 +5,12 @@ import XCTest
     override func setUp() async throws { continueAfterFailure = false }
 
     func test_theListFollowsThePricesAndTwoQuickTapsOpenOneForm() throws {
-        let app = XCUIApplication.launch(.indonesia, "-pricesStandStill", "NO")
+        let app = XCUIApplication.launch(.indonesia, "-pricesStandStill", "NO", "-chooseRowTwice", "YES")
         let koi = app.cells["Koi, KOI"]
         let first = try XCTUnwrap(koi.value as? String)
         koi.expect("value != '\(first)'")
 
-        koi.doubleTap()
+        koi.tap()
         app.navigationBars["Pesanan baru"].expectToExist()
         app.onPage("Jenis pesanan").expectToExist()
         app.navigationBars.buttons.firstMatch.tap()

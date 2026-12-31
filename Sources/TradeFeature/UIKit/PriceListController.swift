@@ -64,7 +64,7 @@ final class PriceListController: UITableViewController {
         source.apply(coins, animatingDifferences: false)
     }
 
-    /// While the next screen is still on its way, a second tap would open a second form over the first.
+    /// While the next screen is still on its way, a second tap would throw its form away and open another one.
     override func tableView(_ tableView: UITableView, didSelectRowAt place: IndexPath) {
         tableView.deselectRow(at: place, animated: true)
         guard navigationController?.topViewController === self, let symbol = source.itemIdentifier(for: place)

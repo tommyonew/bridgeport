@@ -6,6 +6,7 @@ import Foundation
 ///     -pageIsMissing YES      there is no order page, so the form doesn't open
 ///     -timeOpenings 40        opens the form so many times and writes down how long each one took
 ///     -reviewAfterTouch 300   sends the order so many milliseconds after a finger has touched the bar with “Back”
+///     -chooseRowTwice YES     a tap on a row counts as two quick ones
 ///     -escapeFromSheet YES    leaves the first sheet with the gesture of VoiceOver
 ///     -pageEndsInBackground YES  as if iOS had ended the web process of the page to get its memory
 enum StartArguments {
@@ -18,10 +19,13 @@ enum StartArguments {
 
     static var openingsToTime: Int? { number("timeOpenings") }
     static var reviewAfterTouch: Int? { number("reviewAfterTouch") }
+    static var choosesRowTwice: Bool { UserDefaults.standard.bool(forKey: "chooseRowTwice") }
     static var escapesFromSheet: Bool { UserDefaults.standard.bool(forKey: "escapeFromSheet") }
     static var pageEndsInBackground: Bool { UserDefaults.standard.bool(forKey: "pageEndsInBackground") }
     /// One of those that need the `RehearsalWindow`.
-    static var isRehearsal: Bool { reviewAfterTouch != nil || escapesFromSheet || pageEndsInBackground }
+    static var isRehearsal: Bool {
+        reviewAfterTouch != nil || choosesRowTwice || escapesFromSheet || pageEndsInBackground
+    }
 
     private static func number(_ name: String) -> Int? {
         let number = UserDefaults.standard.integer(forKey: name)

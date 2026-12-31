@@ -15,6 +15,23 @@ final class RehearsalWindow: UIWindow {
             }
         }
         super.sendEvent(event)
+        if StartArguments.choosesRowTwice, let touch = event.allTouches?.first, touch.phase == .ended {
+            chooseTwice(under: touch)
+        }
+    }
+
+    /// Two quick taps on a row. Those of an interface test are too slow for this. Without its guard, the list throws
+    /// the first form away and opens another one, which looks the same a moment later. So the app has to say it.
+    private func chooseTwice(under touch: UITouch) {
+        guard let screens = rootViewController as? UINavigationController,
+            let list = screens.viewControllers.first?.view as? UITableView,
+            let place = list.indexPathForRow(at: touch.location(in: list))
+        else { return }
+        list.delegate?.tableView?(list, didSelectRowAt: place)
+        let form = screens.topViewController
+        list.delegate?.tableView?(list, didSelectRowAt: place)
+        precondition(form !== screens.viewControllers.first, "The first tap opens no form")
+        precondition(form === screens.topViewController, "The second tap opens another form")
     }
 
     /// Two fingers that draw a Z, once and on the first sheet. VoiceOver can’t be told to do that.
