@@ -12,6 +12,7 @@ public final class WebBridge {
     var host = BridgeHost()
     let market: @MainActor () -> MarketSnapshot
     let openOutside: @MainActor (URL) -> Void
+    let clock: PageClock
     weak var openPage: BridgedPage?
     private let files: PageFiles
 
@@ -25,6 +26,7 @@ public final class WebBridge {
     ) where Time.Duration == Duration {
         self.market = market
         self.openOutside = openOutside
+        self.clock = PageClock(clock)
         files = PageFiles(folder: folder)
     }
 

@@ -72,6 +72,11 @@ extension PageListener: WKNavigationDelegate {
         }
     }
 
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        guard let page, let visit else { return }
+        page.webProcessEnded(in: visit)
+    }
+
     /// One tap opens one link.
     private func isTapped(_ link: URL) -> Bool {
         defer { tappedLink = nil }

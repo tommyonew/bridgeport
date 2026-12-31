@@ -15,6 +15,7 @@ public final class BridgedPage {
     private struct Load {
         let visit: Visit
         let view: PageView
+        let timeToStart: Task<Void, any Error>
         var hasSession = false
         /// Of the message that opened the sheet. When it is let go, WebKit tells the page that no answer will come.
         var waitingReply: Reply?
@@ -51,7 +52,7 @@ public final class BridgedPage {
     }
 }
 
-// What WebKit reports. It belongs to a visit, and only the current one counts.
+// What WebKit and the clock report. It belongs to a visit, and only the current one counts.
 extension BridgedPage {
     func receive(_ message: Any, from sender: Sender, in visit: Visit, reply: @escaping Reply) {
         let market = bridge.market()
@@ -65,6 +66,14 @@ extension BridgedPage {
 
     func openOutside(_ link: URL) {
         bridge.openOutside(link)
+    }
+
+    func webProcessEnded(in visit: Visit) {
+        carryOut(bridge.host.webProcessEnded(in: visit, at: bridge.clock.now()))
+    }
+
+    private func timeToStartIsOver(in visit: Visit) {
+        carryOut(bridge.host.timeToStartIsOver(in: visit))
     }
 }
 
@@ -121,12 +130,16 @@ extension BridgedPage {
     private func start(_ visit: Visit) {
         takeAway()
         let view = bridge.takeView()
-        load = Load(visit: visit, view: view)
+        let timeToStart = bridge.clock.ring(after: BridgeHost.timeToStart) { [weak self] in
+            self?.timeToStartIsOver(in: visit)
+        }
+        load = Load(visit: visit, view: view, timeToStart: timeToStart)
         view.load(symbol, for: self, in: visit)
         screen?.show(view.webView)
     }
 
     private func takeAway() {
+        load?.timeToStart.cancel()
         load?.view.webView.removeFromSuperview()
         load = nil
     }
