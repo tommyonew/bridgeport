@@ -135,6 +135,22 @@ extension WebViewTests {
         #expect(app.bridge.prepared === next)
     }
 
+    /// Not only the first crash can take the waiting view along.
+    @Test func afterASecondCrashTryAgainDoesNotTakeThePreparedView() async throws {
+        let app = try TestApp()
+        app.bridge.prepareView()
+        _ = try await app.open()
+        try app.endWebProcess()
+        _ = try await app.visit(2)
+        let prepared = try #require(app.bridge.prepared)
+        try app.endWebProcess()
+        #expect(app.screen.steps.last == .ended(.failed))
+        app.page?.tryAgain()
+        #expect(app.screen.webView !== prepared)
+        prepared.navigationDelegate?.webViewWebContentProcessDidTerminate?(prepared)
+        _ = try await app.visit(3)
+    }
+
     @Test func afterAWarningAboutMemoryACrashPreparesNoView() async throws {
         let app = try TestApp()
         app.bridge.prepareView()
@@ -191,6 +207,21 @@ extension WebViewTests {
         #expect(try await webView.run("return outcome") as? String == "waiting")
         app.page?.confirm(review)
         #expect(try await webView.outcome() == confirmed())
+    }
+
+    /// Otherwise the next bridge for its page would be taken for a second one, and the app would stop.
+    @Test func aBridgeThatIsLetGoIsGoneAtOnce() {
+        var stayed = 0
+        for number in 1...2_000 {
+            weak var gone: WebBridge?
+            do {
+                let bridge = newBridge(URL(filePath: "/tmp/page-\(number)"))
+                gone = bridge
+                #expect(bridge.orders.isEmpty)
+            }
+            if gone != nil { stayed += 1 }
+        }
+        #expect(stayed == 0)
     }
 
     /// Two bridges for the same page would each allow the same order once. A slash at the end makes no other folder.

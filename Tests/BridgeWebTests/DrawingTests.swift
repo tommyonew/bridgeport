@@ -1,6 +1,7 @@
-import BridgeWeb
 import Testing
 import WebKit
+
+@testable import BridgeWeb
 
 /// The page writes its form only after it has its session. So the screen waits until that is drawn, or a person would
 /// see neither the placeholder nor the form.
@@ -59,6 +60,61 @@ extension WebViewTests {
         try await next.webView?.drawBothFrames()
         try await wait(for: "ready") { next.steps.last == .ready }
         #expect((app.screen.steps + other.steps).count { $0 == .ready } == 1)
+    }
+
+    /// WebKit keeps the question for the frames until they come, and without a window they never do. So the question
+    /// must not hold anything of its visit, or each quick way in and out would leave a web process behind.
+    @Test(arguments: [true, false])
+    func aVisitThatEndsBeforeItHasDrawnIsFreed(saysSo: Bool) async throws {
+        let app = try TestApp(folder: PageFolder(start: heldFrames))
+        weak var goneView: WKWebView?
+        weak var goneListener: AnyObject?
+        do {
+            let screen = RecordingScreen()
+            let page = app.bridge.open(try symbol("KOI"), on: screen)
+            goneView = screen.webView
+            goneListener = goneView?.navigationDelegate
+            try await goneView?.waitUntilItWantsToDraw()
+            #expect(goneView != nil && goneListener != nil && screen.steps == [.show])
+            if saysSo { page.close() }
+        }
+        try await wait(for: "the end of the view and its listener") { goneView == nil && goneListener == nil }
+    }
+
+    /// This page has asked for the review before it had its session.
+    @Test func theReplyIsLetGoWhenTheVisitEndsBeforeItHasDrawn() async throws {
+        let app = try TestApp(folder: PageFolder(start: "frame.isHeld = true;"))
+        try app.open(on: app.screen)
+        let old = try #require(app.screen.webView)
+        try await old.waitUntilItsScriptRan()
+        _ = try await app.openSheet(old)
+        try await old.run("await start()")
+        app.page?.tryAgain()
+        #expect(try await old.outcome() == letGo)
+    }
+
+    /// The error says only that this page can’t ask for frames. It may have drawn nothing yet, so the second applies.
+    @Test func aPageWithoutFramesIsReadyAfterASecond() async throws {
+        let broken = "window.requestAnimationFrame = () => { throw new Error('no') }; await start();"
+        let app = try TestApp(folder: PageFolder(start: broken))
+        try app.open(on: app.screen)
+        let webView = try #require(app.screen.webView)
+        try await webView.waitUntilItsScriptRan()
+        try await wait(for: "the session") { try await webView.run("return window.session") != nil }
+        try await webView.run("return 1")
+        #expect(app.screen.steps == [.show])
+        app.clock.advance(by: .seconds(1))
+        try await wait(for: "ready") { app.screen.steps == [.show, .ready] }
+    }
+
+    @Test func theNextViewIsNotPreparedBeforeThePageHasDrawn() async throws {
+        let app = try TestApp(folder: PageFolder(start: heldFrames))
+        app.bridge.prepareView()
+        let webView = try await app.openUntilItWantsToDraw()
+        #expect(app.bridge.prepared == nil)
+        try await webView.drawBothFrames()
+        try await wait(for: "ready") { app.screen.steps == [.show, .ready] }
+        #expect(app.bridge.prepared != nil)
     }
 
     /// A page may ask before a person could have done it.
