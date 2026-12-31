@@ -40,6 +40,8 @@ private let rightWords: [AppText: [String]] = [
     .coin: ["Coin", "Koin", "Coin"],
     .price: ["Price", "Harga", "Fiyat"],
     .change: ["Change", "Perubahan", "Değişim"],
+    .up: ["Up", "Naik", "Yükseliş"],
+    .down: ["Down", "Turun", "Düşüş"],
     .formTitle: ["New order", "Pesanan baru", "Yeni emir"],
     .formLoading: ["Opening the order form…", "Membuka formulir pesanan…", "Emir formu açılıyor…"],
     .formFailed: ["The order form didn’t open.", "Formulir pesanan gagal dibuka.", "Emir formu açılamadı."],

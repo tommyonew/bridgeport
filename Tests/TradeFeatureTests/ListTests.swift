@@ -41,6 +41,20 @@ func aRowIsSpokenAsOneThing(word: String, phone: String, spoken: String) throws 
     #expect(row.spokenPrice == spoken)
 }
 
+/// The Turkish voices say nothing for the minus before a percent sign, so a fall would sound like a rise.
+@Test(arguments: [
+    ("indonesia", "id-ID", ["Harga Rp10.426, Turun 0,23%", "Harga Rp1.251.125, Naik 0,09%"]),
+    ("turkey", "tr-TR", ["Fiyat ₺26,74, Düşüş %0,22", "Fiyat ₺3.207,88, Yükseliş %0,09"]),
+    ("turkey", "en-GB", ["Price ₺26,74, Down %0,22", "Price ₺3.207,88, Up %0,09"]),
+])
+func aRiseAndAFallAreSpokenAsWords(word: String, phone: String, spoken: [String]) throws {
+    var prices = Prices(of: try #require(LocalVersion.named(word)), seed: 7)
+    prices.move()
+    let rows = PriceList(prices.quotes, try wording(word, [phone])).rows
+    #expect(rows.prefix(2).map(\.spokenPrice) == spoken)
+    #expect(rows.prefix(2).map { $0.change.first } == ["-", "+"], "what is seen keeps its sign")
+}
+
 @Test(arguments: [
     ("indonesia", ["id-ID", "en-GB"], "Daftar harga"), ("indonesia", ["fr-FR", "en-GB"], "Prices"),
     ("indonesia", ["tr-TR"], "Prices"), ("turkey", ["tr-TR"], "Fiyatlar"), ("turkey", ["id-ID"], "Prices"),

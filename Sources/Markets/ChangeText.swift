@@ -18,4 +18,6 @@ extension LocalVersion {
         case .afterTheNumber: return direction + number + "%"
         }
     }
+
+    public func changeWithoutSign(for quote: Quote) -> String { "" }
 }
