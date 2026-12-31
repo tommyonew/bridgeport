@@ -21,7 +21,8 @@ final class TimedOpenings {
 
     func run(_ count: Int) async {
         UIApplication.shared.isIdleTimerDisabled = true
-        trade.onFormReady = { [weak self, clock] in self?.readyAt = clock.now }
+        trade.onFormReady = { self.readyAt = self.clock.now }
+        defer { trade.onFormReady = {} }
         var times = OpeningTimes()
         for number in 1...count {
             // Said before the list is shown again, because that is where a web view is prepared.
