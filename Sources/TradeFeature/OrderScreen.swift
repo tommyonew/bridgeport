@@ -32,8 +32,13 @@ final class OrderScreen {
     /// What UIKit has to do with the sheet now. It answers with `sheetIsOpen` or `sheetIsGone`.
     var onStep: (SheetTurns<OrderSheet>.Step) -> Void = { _ in }
     private(set) var state: State {
-        didSet { if state != oldValue { onChange() } }
+        didSet {
+            guard state != oldValue else { return }
+            carryOut(turns.want(state.sheet))
+            onChange()
+        }
     }
+    private var turns = SheetTurns<OrderSheet>()
     private let wording: Wording
     private let bridge: WebBridge
     private let clock: any Clock<Duration>
@@ -94,13 +99,25 @@ final class OrderScreen {
         sheet.page.cancel(sheet.review)
     }
 
-    func isLeaving() {}
+    /// The person is on the way back. The sheet goes now, and not only when the way has ended.
+    func isLeaving() {
+        if let sheet = state.sheet { cancel(sheet) }
+    }
 
-    func sheetIsOpen(_ sheet: OrderSheet) {}
+    func sheetIsOpen(_ sheet: OrderSheet) {
+        carryOut(turns.isOpen(sheet))
+    }
 
-    /// It has left the screen. If nobody has decided yet, the person swiped it down, and that means “Cancel”.
+    /// It has left the screen, or UIKit didn’t open it. If nobody has decided yet, that means “Cancel”. The turns have
+    /// to know it first, or they would have it closed once more.
     func sheetIsGone(_ sheet: OrderSheet) {
+        let next = turns.isGone(sheet)
         cancel(sheet)
+        carryOut(next)
+    }
+
+    private func carryOut(_ step: SheetTurns<OrderSheet>.Step?) {
+        if let step { onStep(step) }
     }
 
     /// Looks for the order first, because the tap may have come too late.

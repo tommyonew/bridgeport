@@ -10,7 +10,6 @@ final class OrderController: UIViewController {
     private lazy var line = UIStackView(.vertical, [outcome])
     private let place = UIView()
     private lazy var cover = CoverView { [weak self] in self?.screen.tryAgain() }
-    private var turns = SheetTurns<OrderSheet>()
     private weak var sheet: SheetController?
 
     init(_ screen: OrderScreen) {
@@ -40,8 +39,14 @@ final class OrderController: UIViewController {
             all.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             all.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
+        screen.onStep = { [weak self] in self?.carryOut($0) }
         screen.onChange = { [weak self] in self?.update() }
         update()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        if isMovingFromParent { screen.isLeaving() }
     }
 
     /// Comes only when the way back was really taken, and not when a swipe from the edge was given up.
@@ -58,7 +63,6 @@ final class OrderController: UIViewController {
         cover.show(shown.cover)
         outcome.text = shown.outcome
         line.isHidden = shown.outcome == nil
-        carryOut(turns.want(shown.sheet))
         tellVoiceOver(since: old)
         if shown.isOver, navigationController?.topViewController === self {
             navigationController?.popViewController(animated: true)
@@ -84,36 +88,36 @@ final class OrderController: UIViewController {
     }
 }
 
-// The sheet, one step after the other.
+// The sheet, one step after the other. The closures hold this controller, so that the last step is also carried out
+// when the person has already left.
 extension OrderController: UIAdaptivePresentationControllerDelegate {
-    private func carryOut(_ step: SheetTurns<OrderSheet>.Step?) {
+    private func carryOut(_ step: SheetTurns<OrderSheet>.Step) {
         switch step {
         case .open(let order): open(order)
-        case .close(let order): sheet?.dismiss(animated: true) { [self] in isGone(order) }
-        case nil: break
+        case .close(let order): close(order)
         }
     }
 
+    /// While something else lies over the screen, such as the menu of “Back”, UIKit opens nothing and doesn’t say so.
     private func open(_ order: OrderSheet) {
+        guard navigationController?.topViewController === self else { return screen.sheetIsGone(order) }
         let sheet = SheetController(
             order, confirm: { [screen] in screen.confirm(order) }, cancel: { [screen] in screen.cancel(order) })
         sheet.presentationController?.delegate = self
         self.sheet = sheet
-        present(sheet, animated: true) { [self] in carryOut(turns.isOpen(order)) }
+        present(sheet, animated: true) { self.screen.sheetIsOpen(order) }
+        if sheet.presentingViewController == nil { screen.sheetIsGone(order) }
+    }
+
+    /// Asks the one below the sheet. The menu of “Back” can lie over the sheet, which would close only that.
+    private func close(_ order: OrderSheet) {
+        guard let below = sheet?.presentingViewController else { return screen.sheetIsGone(order) }
+        below.dismiss(animated: true) { self.screen.sheetIsGone(order) }
     }
 
     /// Only after a swipe, and not when the app has closed the sheet.
     func presentationControllerDidDismiss(_ controller: UIPresentationController) {
-        guard let order = (controller.presentedViewController as? SheetController)?.order else { return }
-        isGone(order)
-    }
-
-    /// The turns have to know it first. Otherwise the screen, which wants no sheet from now on, would have this one
-    /// closed that isn’t there any more.
-    private func isGone(_ order: OrderSheet) {
-        let next = turns.isGone(order)
-        screen.sheetIsGone(order)
-        carryOut(next)
+        if let sheet = controller.presentedViewController as? SheetController { screen.sheetIsGone(sheet.order) }
     }
 }
 #endif
