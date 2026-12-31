@@ -45,25 +45,50 @@ final class OrderScreen {
         self.bridge = bridge
         self.clock = clock
         self.onReady = onReady
-        title = ""
-        state = State()
+        title = wording(.formTitle)
+        state = State(cover: Cover(text: wording(.formLoading), tryAgain: nil))
     }
 
     func open() {
+        page = bridge.open(symbol, on: self)
     }
 
     /// The person has left the screen.
     func close() {
+        endOfCover?.cancel()
+        page?.close()
+        page = nil
     }
 
     func tryAgain() {
+        page?.tryAgain()
     }
 }
 
 extension OrderScreen: PageScreen {
-    func show(_ page: NativeView) {}
-    func pageIsReady() {}
+    func show(_ page: NativeView) {
+        state = State(page: page, cover: Cover(text: wording(.formLoading), tryAgain: nil))
+        endOfCover?.cancel()
+        endOfCover = clock.ring(after: OrderScreen.longestCover) { [weak self] in self?.state.cover = nil }
+    }
+
+    func pageIsReady() {
+        endOfCover?.cancel()
+        state.cover = nil
+        onReady()
+    }
+
     func openSheet(_ review: Review) {}
+
     func closeSheet() {}
-    func pageEnded(_ ending: Ending) {}
+
+    func pageEnded(_ ending: Ending) {
+        endOfCover?.cancel()
+        switch ending {
+        case .closed:
+            state = State(isOver: true)
+        case .failed:
+            state = State(cover: Cover(text: wording(.formFailed), tryAgain: wording(.tryAgain)))
+        }
+    }
 }

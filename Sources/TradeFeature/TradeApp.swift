@@ -78,7 +78,12 @@ public final class TradeApp {
     }
 
     private func pricesMoved() {
+        let old = list
         list = PriceList(feed.prices.quotes, wording)
+        guard let symbol = openScreen?.symbol, list.changes(since: old).contains(symbol),
+            let quote = feed.prices.quotes.first(where: { $0.coin.symbol == symbol })
+        else { return }
+        bridge.send(.priceChanged(symbol, quote.price))
     }
 }
 
