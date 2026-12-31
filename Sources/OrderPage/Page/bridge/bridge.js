@@ -13,7 +13,7 @@ import { writeRequest,                                         } from "./request
 
 
 
-/** The answer of the app, or `no_answer` when none came. */
+/** The answer of the app, or `no_answer` when none came that fits. So every other error is a refusal by the app. */
 
 
 const noAnswer = { ok: false, error: "no_answer" }         ;
@@ -27,7 +27,7 @@ export class Bridge {
     this.#connection = connection;
   }
 
-  /** Asks the app. A refusal, an answer that doesn't fit and no answer at all are replies too, and say why. */
+  /** Asks the app. A refusal and no answer at all are replies too. */
   async ask                                  (name      , body                     )                       {
     const reply = this.#send(name, writeRequest(name, body));
     // Here a person decides on the native sheet, and a person may take as long as they like.
@@ -61,11 +61,12 @@ export class Bridge {
   }
 }
 
-function readReply                                 (name      , answer         )               {
+/** Nobody can say what the app has done when its answer doesn't fit, so that is no answer and no refusal. */
+function readReply                                 (name      , answer         )              {
   try {
     return readAnswer(name, answer);
   } catch (error) {
-    if (error instanceof BridgeError) return { ok: false, error: error.reason };
+    if (error instanceof BridgeError) return noAnswer;
     throw error;
   }
 }

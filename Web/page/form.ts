@@ -24,7 +24,7 @@ export type Form = Entries & Session & {
   priceState: PriceState;
   orderId: string;
   isReviewing: boolean;
-  /** An earlier review of this order number had no clear end, so the order may be placed already. */
+  /** An earlier review of this order number got no answer, so the order may be placed already. */
   mayBePlaced: boolean;
   notice: Notice | undefined;
 };
@@ -93,7 +93,7 @@ export function startReview(form: Form): Form {
 export function endReview(form: Form, order: Order, reply: Reply<"order.review">, nextOrderId: string): Form {
   const ended = { ...form, isReviewing: false };
   if (!reply.ok) {
-    const mayBePlaced = form.mayBePlaced || !isSureRefusal(reply.error);
+    const mayBePlaced = form.mayBePlaced || reply.error === "no_answer";
     return { ...ended, mayBePlaced, notice: { name: failure(reply.error, form.mayBePlaced) } };
   }
   const { body } = reply;
@@ -102,21 +102,13 @@ export function endReview(form: Form, order: Order, reply: Reply<"order.review">
   return { ...ended, ...emptyOrder(nextOrderId), notice: { name: body.result, order, total: body.total } };
 }
 
-type Failure = Extract<Reply<"order.review">, { ok: false }>["error"];
-
-/** Only these can't come from an answer that the bridge couldn't read. All others may hide a confirmed order. */
-function isSureRefusal(error: Failure): boolean {
-  return error === "busy" || error === "not_available" || error === "not_allowed";
-}
-
-function failure(error: Failure, mayBePlaced: boolean) {
+function failure(error: Extract<Reply<"order.review">, { ok: false }>["error"], mayBePlaced: boolean) {
   switch (error) {
+    case "no_answer": return "unanswered";
     case "busy": return "busy";
     case "not_available": return "notAvailable";
-    case "not_allowed": return "refused";
     // The app also refuses an order number that was confirmed with other contents.
-    case "bad_body": return mayBePlaced ? "unsure" : "refused";
-    default: return "unanswered";
+    default: return mayBePlaced ? "unsure" : "refused";
   }
 }
 
