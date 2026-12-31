@@ -15,3 +15,14 @@ public struct MarketSnapshot: Sendable {
         self.prices = prices
     }
 }
+
+extension MarketSnapshot {
+    func price(of symbol: Symbol) throws(BridgeError) -> Amount {
+        guard let price = prices[symbol] else { throw .badBody }
+        return price
+    }
+
+    func session(for symbol: Symbol) throws(BridgeError) -> Session {
+        Session(language: language, format: format, orderTypes: orderTypes, price: try price(of: symbol))
+    }
+}
