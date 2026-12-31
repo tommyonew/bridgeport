@@ -7,6 +7,8 @@
   color: -apple-system-label;
   /* 16 pixels, and less with a very large text, so that a long word still fits into a line. */
   --edge: clamp(8px, 22px - 0.3rem, 16px);
+  /* The line that shows where to tap or type. The separator of the system is too faint for that. */
+  --border: -apple-system-secondary-label;
 }
 
 * {
@@ -96,7 +98,7 @@ h1 {
   appearance: none;
   position: absolute;
   inset: 0;
-  border: 1px solid -apple-system-separator;
+  border: 1px solid var(--border);
   border-radius: 12px;
   background: -apple-system-secondary-grouped-background;
 }
@@ -118,7 +120,7 @@ input[type="text"] {
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
-  border: 1px solid -apple-system-separator;
+  border: 1px solid var(--border);
   border-radius: 12px;
   background: -apple-system-secondary-grouped-background;
   color: inherit;
