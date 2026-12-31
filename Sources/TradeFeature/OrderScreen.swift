@@ -38,6 +38,8 @@ final class OrderScreen {
     private let onReady: () -> Void
     private var page: BridgedPage?
     private var endOfCover: Task<Void, any Error>?
+    /// Forgotten when the next sheet opens. Otherwise a person could take that order for the confirmed one.
+    private var lastConfirmed: Review?
 
     init(
         _ symbol: Symbol, _ wording: Wording, _ bridge: WebBridge, clock: any Clock<Duration>,
@@ -70,6 +72,7 @@ final class OrderScreen {
     /// A second tap finds no sheet any more, and neither does a tap on one that the app has just closed.
     func confirm(_ sheet: OrderSheet) {
         guard state.sheet == sheet else { return }
+        lastConfirmed = sheet.review
         state.sheet = nil
         sheet.page.confirm(sheet.review)
     }
@@ -84,11 +87,23 @@ final class OrderScreen {
     func sheetIsGone(_ sheet: OrderSheet) {
         cancel(sheet)
     }
+
+    /// Looks for the order first, because a tap on “Confirm” may have come too late.
+    private var confirmedOrder: String? {
+        guard let review = lastConfirmed, bridge.orders[review.order.id] == review else { return nil }
+        let quantity = wording.quantity(review.order.quantity, of: symbol)
+        return """
+            \(wording(.orderConfirmed))
+            \(wording.side(review.order.side)): \(quantity)
+            \(wording(.total)): \(wording.money(review.total))
+            """
+    }
 }
 
 extension OrderScreen: PageScreen {
     func show(_ page: NativeView) {
-        state = State(page: page, cover: Cover(text: wording(.formLoading), tryAgain: nil))
+        state = State(
+            page: page, cover: Cover(text: wording(.formLoading), tryAgain: nil), confirmedOrder: confirmedOrder)
         endOfCover?.cancel()
         endOfCover = clock.ring(after: OrderScreen.longestCover) { [weak self] in self?.state.cover = nil }
     }
@@ -101,7 +116,11 @@ extension OrderScreen: PageScreen {
 
     func openSheet(_ review: Review) {
         guard let page else { return }
-        state.sheet = OrderSheet(review: review, content: SheetContent(review, wording), page: page)
+        lastConfirmed = nil
+        var next = state
+        next.confirmedOrder = nil
+        next.sheet = OrderSheet(review: review, content: SheetContent(review, wording), page: page)
+        state = next
     }
 
     func closeSheet() {
@@ -114,7 +133,8 @@ extension OrderScreen: PageScreen {
         case .closed:
             state = State(isOver: true)
         case .failed:
-            state = State(cover: Cover(text: wording(.formFailed), tryAgain: wording(.tryAgain)))
+            state = State(
+                cover: Cover(text: wording(.formFailed), tryAgain: wording(.tryAgain)), confirmedOrder: confirmedOrder)
         }
     }
 }
