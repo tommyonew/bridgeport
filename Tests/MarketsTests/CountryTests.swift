@@ -73,8 +73,8 @@ private func countries(below folder: URL, except excluded: String? = nil) throws
     return found
 }
 
-/// Names of countries, their people, cities and currencies in the three languages, and codes where they can't mean
-/// anything else. The codes `id` and `tr` in small letters are languages.
+/// Names of countries, their people, cities and currencies in the three languages, and their codes. In quotes, `"ID"` and
+/// `"TR"` always count, also where they are harmless. The codes `id` and `tr` in small letters are languages.
 private func countryNames(in text: String) -> [String] {
     let patterns = [
         /indones|endonez|turk(?:ey|ish|iye|i\b)|türk(?!çe)|🇮🇩|🇹🇷/.ignoresCase(),
