@@ -6,6 +6,18 @@ public enum Action: Hashable, Sendable {
     case answer(Answer)
     /// Opens the native sheet. The answer to this message comes from `confirm` or `cancel`.
     case openSheet(Review)
+    /// Closes the sheet, because its page is gone. Nobody has tapped on it, and nobody waits for its answer.
+    case closeSheet
     /// Loads the page. A message belongs to this visit as soon as it comes from this load.
     case startVisit(Visit)
+    /// Takes the page away. From now on its messages are dropped.
+    case endVisit(Ending)
+}
+
+/// Why a visit ended, because the person sees something else each time.
+public enum Ending: Hashable, Sendable {
+    /// The page has asked for it. The person is back in the list.
+    case closed
+    /// The page didn't start in time, or its web process ended twice. The person may try again.
+    case failed
 }

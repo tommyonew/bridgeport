@@ -2,6 +2,9 @@ import BridgeContract
 
 /// The rules of the bridge. It says what to do and does nothing itself, so each rule can be tested without a web view.
 public struct BridgeHost: Sendable {
+    /// How long a page may take until it has its session. The timer itself belongs to the web view.
+    public static let timeToStart: Duration = .zero
+
     /// The orders that a person has confirmed, as they stood on the sheet.
     public private(set) var orders: [OrderID: Review] = [:]
 
@@ -15,6 +18,18 @@ public struct BridgeHost: Sendable {
     public mutating func startVisit() -> [Action] {
         visitsStarted += 1
         return [.startVisit(Visit(number: visitsStarted))]
+    }
+
+    public mutating func endVisit() -> [Action] {
+        []
+    }
+
+    public mutating func timeToStartIsOver(in visit: Visit) -> [Action] {
+        []
+    }
+
+    public mutating func webProcessEnded(in visit: Visit, at time: Duration) -> [Action] {
+        []
     }
 
     /// The message comes unread, as WebKit hands it over. The message of a stranger stays unread.
