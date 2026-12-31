@@ -1,0 +1,94 @@
+import BridgeContract
+import Testing
+import WebKit
+
+/// The built page in a real web view.
+@MainActor
+struct OpenPage {
+    let app: PretendApp
+    let webView: WKWebView
+
+    init(session: Session, width: Double = 390) throws {
+        app = PretendApp(session: session)
+        let configuration = WKWebViewConfiguration()
+        configuration.setURLSchemeHandler(app, forURLScheme: "bridge-page")
+        configuration.userContentController.addScriptMessageHandler(app, contentWorld: .page, name: "bridge")
+        webView = WKWebView(frame: CGRect(x: 0, y: 0, width: width, height: 800), configuration: configuration)
+        webView.load(URLRequest(url: try #require(URL(string: "bridge-page://order/index.html?symbol=KOI"))))
+    }
+
+    /// Values go to the page as arguments and never into the text of the script.
+    @discardableResult
+    func run(_ script: String, _ arguments: [String: Any] = [:]) async throws -> Any? {
+        try await webView.callAsyncJavaScript(script, arguments: arguments, in: nil, contentWorld: .page)
+    }
+
+    func send(_ event: Event) async throws {
+        try await run("window.bridge.receive(message)", ["message": event.json.object])
+    }
+
+    func tap(_ id: String) async throws {
+        try await run("document.getElementById(id).click()", ["id": id])
+    }
+
+    /// Types as a keyboard does, and leaves the field.
+    func type(_ text: String, into id: String) async throws {
+        try await run(
+            """
+            const field = document.getElementById(id);
+            field.focus();
+            field.value = text;
+            for (const name of ["input", "change"]) field.dispatchEvent(new Event(name, { bubbles: true }));
+            """, ["id": id, "text": text])
+    }
+
+    func value(of id: String) async throws -> String? {
+        try await run("return document.getElementById(id).value", ["id": id]) as? String
+    }
+
+    func attribute(_ name: String, of id: String) async throws -> String? {
+        try await run("return document.getElementById(id).getAttribute(name)", ["id": id, "name": name]) as? String
+    }
+
+    func language() async throws -> String? {
+        try await run("return document.documentElement.lang") as? String
+    }
+
+    func isSwitchedOff(_ id: String) async throws -> Bool {
+        try await run("return document.getElementById(id).matches(':disabled')", ["id": id]) as? Bool == true
+    }
+
+    /// The part of the page where the person goes on.
+    func focus() async throws -> String? {
+        try await run("return document.activeElement.id") as? String
+    }
+
+    /// Taps “Review order” and lets the app refuse it.
+    func reviewInVain() async throws {
+        let count = app.orders.count
+        app.nextAnswer = .refused(.badBody)
+        try await tap("review")
+        try await wait(for: "the end of the review") {
+            let isOver = try await !isSwitchedOff("quantity")
+            return app.orders.count > count && isOver
+        }
+    }
+
+    func waitUntilItShows(_ text: String, at place: SourceLocation = #_sourceLocation) async throws {
+        try await wait(for: text, at: place) {
+            let shown = try await run("return document.body?.innerText ?? ''") as? String
+            return shown?.contains(text) == true
+        }
+    }
+
+    /// Looks again every few milliseconds, for at most 5 seconds.
+    func wait(
+        for what: String, at place: SourceLocation = #_sourceLocation, _ isThere: () async throws -> Bool
+    ) async throws {
+        let end = ContinuousClock.now + .seconds(5)
+        while try await !isThere() {
+            try #require(ContinuousClock.now < end, "“\(what)” didn't come in 5 seconds", sourceLocation: place)
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+}
