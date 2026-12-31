@@ -38,6 +38,7 @@ export type Texts = {
   busy: string;
   unanswered: string;
   unsure: string;
+  earlierOrder: string;
   newOrder: string;
   backToPrices: string;
 };
@@ -73,14 +74,15 @@ const en: Texts = {
   reviewing: "Waiting for your confirmation…",
   confirmed: "Order confirmed.",
   total: "Total",
-  cancelled: "Cancelled. No order was placed.",
+  cancelled: "Cancelled. This order was not placed.",
   refused: "The app didn’t accept this order. Check what you entered.",
   notAvailable: "This order type isn’t available.",
-  busy: "Another order is still open. Finish that one first.",
+  busy: "An order is still open. Finish that one first.",
   unanswered: "The app gave no clear answer, so your order may already be placed. Review it again without changing "
     + "anything. It won’t be placed twice.",
   unsure: "The app didn’t accept this order. An earlier one may already be placed. Start a new order only if you "
     + "want another one.",
+  earlierOrder: "An earlier order may already be placed.",
   newOrder: "Start a new order",
   backToPrices: "Back to prices",
 };
@@ -116,14 +118,15 @@ const id: Texts = {
   reviewing: "Menunggu konfirmasi Anda…",
   confirmed: "Pesanan dikonfirmasi.",
   total: "Total",
-  cancelled: "Dibatalkan. Tidak ada pesanan yang dibuat.",
+  cancelled: "Dibatalkan. Pesanan ini tidak dibuat.",
   refused: "Aplikasi tidak menerima pesanan ini. Periksa isian Anda.",
   notAvailable: "Jenis pesanan ini tidak tersedia.",
-  busy: "Masih ada pesanan lain yang terbuka. Selesaikan dulu.",
+  busy: "Masih ada pesanan yang terbuka. Selesaikan dulu.",
   unanswered: "Tidak ada jawaban yang jelas dari aplikasi, jadi pesanan Anda mungkin sudah dibuat. Periksa lagi "
     + "tanpa mengubah apa pun. Pesanan tidak akan dibuat dua kali.",
   unsure: "Aplikasi tidak menerima pesanan ini. Pesanan sebelumnya mungkin sudah dibuat. Buat pesanan baru hanya "
     + "jika Anda ingin memesan lagi.",
+  earlierOrder: "Pesanan sebelumnya mungkin sudah dibuat.",
   newOrder: "Buat pesanan baru",
   backToPrices: "Kembali ke daftar harga",
 };
@@ -159,14 +162,15 @@ const tr: Texts = {
   reviewing: "Onayınız bekleniyor…",
   confirmed: "Emir onaylandı.",
   total: "Toplam",
-  cancelled: "Vazgeçildi. Emir verilmedi.",
+  cancelled: "Vazgeçildi. Bu emir verilmedi.",
   refused: "Uygulama bu emri kabul etmedi. Girdiğiniz bilgileri kontrol edin.",
   notAvailable: "Bu emir türü kullanılamıyor.",
-  busy: "Başka bir emir hâlâ açık. Önce onu tamamlayın.",
+  busy: "Hâlâ açık bir emir var. Önce onu tamamlayın.",
   unanswered: "Uygulamadan net bir yanıt gelmedi. Emriniz verilmiş olabilir. Hiçbir şeyi değiştirmeden yeniden "
     + "kontrol edin. Emir iki kez verilmez.",
   unsure: "Uygulama bu emri kabul etmedi. Önceki emriniz verilmiş olabilir. Yalnızca bir emir daha istiyorsanız "
     + "yeni emir verin.",
+  earlierOrder: "Önceki emriniz verilmiş olabilir.",
   newOrder: "Yeni emir ver",
   backToPrices: "Fiyatlara dön",
 };

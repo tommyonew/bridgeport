@@ -47,8 +47,8 @@ export function formScreen(form      )         {
     canReadPrice: form.priceState === "failed",
     quantity: fieldScreen(form, "quantity"),
     isReviewing: form.isReviewing,
-    notice: noticeLines(form),
-    canBeginNewOrder: form.notice?.name === "unsure",
+    notice: [...noticeLines(form), ...(form.doubt === undefined ? [] : [texts[language][form.doubt]])],
+    canBeginNewOrder: form.doubt === "unsure" && !form.isReviewing,
   };
   if (type === "limit") screen.limitPrice = fieldScreen(form, "limitPrice");
   if (form.notice?.name === "confirmed") {

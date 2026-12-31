@@ -16,12 +16,16 @@ import { readField,              } from "./field.js";
 /** Whether the app was asked to take the page away. */
 
 
-/** How a review ended. The way back to the prices belongs to a confirmed order and goes with it. */
+/** How the last review ended. The way back to the prices belongs to a confirmed order and goes with it. */
 
 
+
+
+/** An earlier review of this order number got no answer, so the order may be placed. This is what the page says then. */
 
 
 /** The open form. Its functions give a new one and change nothing. */
+
 
 
 
@@ -43,7 +47,7 @@ export function openForm(symbol        , session         , priceState           
 /** What starts anew with each order number. */
 function emptyOrder(orderId        ) {
   const fields = { quantity: emptyField, limitPrice: emptyField };
-  return { ...fields, orderId, isReviewing: false, mayBePlaced: false, notice: undefined };
+  return { ...fields, orderId, isReviewing: false, notice: undefined, doubt: undefined };
 }
 
 export function beginNewOrder(form      , orderId        )       {
@@ -84,9 +88,9 @@ export function orderOf(form      )                    {
   return "problem" in limitPrice ? "limitPrice" : { ...order, type, limitPrice: limitPrice.amount };
 }
 
-/** Nothing is sent, and each field says what is wrong with it. */
+/** Nothing is sent, and each field says what is wrong with it. How the last review ended is still true. */
 export function refuseReview(form      )       {
-  return { ...check(check(form, "quantity"), "limitPrice"), notice: undefined };
+  return check(check(form, "quantity"), "limitPrice");
 }
 
 export function startReview(form      )       {
@@ -95,13 +99,10 @@ export function startReview(form      )       {
 
 export function endReview(form      , order       , reply                       , nextOrderId        )       {
   const ended = { ...form, isReviewing: false };
-  if (!reply.ok) {
-    const mayBePlaced = form.mayBePlaced || reply.error === "no_answer";
-    return { ...ended, mayBePlaced, notice: { name: failure(reply.error, form.mayBePlaced) } };
-  }
+  if (!reply.ok) return { ...ended, ...failure(reply.error, form.doubt !== undefined) };
   const { body } = reply;
   // The app opens no sheet for an order that is placed already, so “Cancel” ends every doubt.
-  if (body.result === "cancelled") return { ...ended, mayBePlaced: false, notice: { name: body.result } };
+  if (body.result === "cancelled") return { ...ended, notice: { name: body.result }, doubt: undefined };
   const notice         = { name: body.result, order, total: body.total, closing: "no" };
   return { ...ended, ...emptyOrder(nextOrderId), notice };
 }
@@ -112,13 +113,17 @@ export function withClosing(form      , order       , closing         )       {
   return notice?.name === "confirmed" && notice.order === order ? { ...form, notice: { ...notice, closing } } : form;
 }
 
-function failure(error                                                        , mayBePlaced         ) {
+
+
+/** A refusal says nothing about an earlier order, so a doubt stays. */
+function failure(error         , isInDoubt         )                                 {
+  const doubt = isInDoubt ? "earlierOrder" : undefined;
   switch (error) {
-    case "no_answer": return "unanswered";
-    case "busy": return "busy";
-    case "not_available": return "notAvailable";
+    case "no_answer": return { notice: undefined, doubt: "unanswered" };
+    case "busy": return { notice: { name: "busy" }, doubt };
+    case "not_available": return { notice: { name: "notAvailable" }, doubt };
     // The app also refuses an order number that was confirmed with other contents.
-    default: return mayBePlaced ? "unsure" : "refused";
+    default: return isInDoubt ? { notice: undefined, doubt: "unsure" } : { notice: { name: "refused" }, doubt };
   }
 }
 
