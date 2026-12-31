@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
   <title data-text="formTitle"></title>
   <link rel="stylesheet" href="page.css">
   <script type="module" src="page/main.js"></script>
@@ -15,12 +14,12 @@
     <button id="start-again" type="button" data-text="tryAgain" hidden></button>
   </section>
 
-  <form id="form" autocomplete="off" novalidate hidden>
+  <form id="form" autocomplete="off" hidden>
     <section class="card">
       <h1 id="symbol"></h1>
       <p id="price" tabindex="-1"><span data-text="price"></span> <strong id="price-amount"></strong></p>
       <p id="price-note" class="note" role="status"></p>
-      <button id="price-again" type="button" data-text="tryAgain" hidden></button>
+      <button id="price-again" type="button" data-text="tryAgain"></button>
     </section>
 
     <!-- Switched off as a whole while the app shows the order. -->
@@ -55,9 +54,9 @@
       </div>
     </fieldset>
 
-    <div id="notice" class="card" tabindex="-1" hidden></div>
-    <button id="new-order" type="button" data-text="newOrder" hidden></button>
-    <div id="way-back" hidden>
+    <div id="notice" class="card" tabindex="-1"></div>
+    <button id="new-order" type="button" data-text="newOrder"></button>
+    <div id="way-back">
       <button id="close" type="button" data-text="backToPrices"></button>
       <p id="close-problem" class="note" role="status"></p>
     </div>

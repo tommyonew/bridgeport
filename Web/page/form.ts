@@ -11,7 +11,7 @@ type Field = { text: string; checked: boolean };
 type Entries = { side: Side; type: Order["type"] } & Record<FieldName, Field>;
 
 /** Whether the price on the page is the one of the app: yes, not while it is paused, or a newer one didn't come. */
-export type PriceState = "current" | "paused" | "failed";
+type PriceState = "current" | "paused" | "failed";
 
 /** Whether the app was asked to take the page away. */
 type Closing = "no" | "asked" | "failed";
@@ -21,7 +21,7 @@ type Notice =
   | { name: "confirmed"; order: Order; total: Amount; closing: Closing }
   | { name: "cancelled" | "refused" | "notAvailable" | "busy" };
 
-/** An earlier review of this order number got no answer, so the order may be placed. This is what the page says then. */
+/** What the page says while an earlier review of this order number is without an answer, so that it may be placed. */
 type Doubt = "unanswered" | "unsure" | "earlierOrder";
 
 /** The open form. Its functions give a new one and change nothing. */

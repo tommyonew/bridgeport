@@ -1,50 +1,7 @@
 
 
 /** Every text of the page. The app has its own, and the same things have the same names there. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-const en        = {
+const en = {
   formTitle: "New order",
   opening: "Opening the order form…",
   openingFailed: "The order form didn’t open.",
@@ -61,17 +18,17 @@ const en        = {
   limit: "Limit",
   quantity: "Quantity",
   limitPrice: "Limit price",
-  understood: (amount) => `Understood as ${amount}`,
+  understood: (amount        ) => `Understood as ${amount}`,
   quantityMissing: "Enter a quantity.",
   limitPriceMissing: "Enter a limit price.",
   noNumber: "This isn’t a valid number.",
   zero: "Enter more than zero.",
   tooLarge: "This number is too large.",
   noDecimals: "Write the price without decimals.",
-  tooManyDecimals: (most) => `Too many decimals. The most is ${most}.`,
+  tooManyDecimals: (most        ) => `Too many decimals. The most is ${most}.`,
   unclear: "This number isn’t clear.",
-  writeOne: (way) => `Write ${way}.`,
-  writeEither: (way, other) => `Write ${way} or ${other}.`,
+  writeOne: (way        ) => `Write ${way}.`,
+  writeEither: (way        , other        ) => `Write ${way} or ${other}.`,
   reviewOrder: "Review order",
   reviewing: "Waiting for your confirmation…",
   confirmed: "Order confirmed.",
@@ -88,6 +45,8 @@ const en        = {
   newOrder: "Start a new order",
   backToPrices: "Back to prices",
 };
+
+
 
 const id        = {
   formTitle: "Pesanan baru",

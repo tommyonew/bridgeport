@@ -7,7 +7,7 @@ import { texts, type Texts } from "./texts.ts";
 export type Screen = { language: Language; texts: Texts; opening?: OpeningScreen; form?: FormScreen };
 
 /** Stands there until the form is open. */
-export type OpeningScreen = { text: string; canTryAgain: boolean };
+type OpeningScreen = { text: string; canTryAgain: boolean };
 
 export type FormScreen = {
   symbol: string;

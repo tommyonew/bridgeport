@@ -67,8 +67,7 @@ function showField(name           , field                         )       {
   element(`${name}-row`).hidden = field === undefined;
   if (field === undefined) return;
   const box = input(name);
-  // The same text once more would move the cursor.
-  if (box.value !== field.text) box.value = field.text;
+  box.value = field.text;
   box.ariaInvalid = String(field.problem !== "");
   write(`${name}-understood`, field.understood);
   write(`${name}-problem`, field.problem);

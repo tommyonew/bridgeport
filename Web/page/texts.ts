@@ -1,50 +1,7 @@
 import type { Language } from "../bridge/index.ts";
 
 /** Every text of the page. The app has its own, and the same things have the same names there. */
-export type Texts = {
-  formTitle: string;
-  opening: string;
-  openingFailed: string;
-  appSilent: string;
-  tryAgain: string;
-  price: string;
-  pricePaused: string;
-  priceFailed: string;
-  side: string;
-  buy: string;
-  sell: string;
-  orderType: string;
-  market: string;
-  limit: string;
-  quantity: string;
-  limitPrice: string;
-  understood: (amount: string) => string;
-  quantityMissing: string;
-  limitPriceMissing: string;
-  noNumber: string;
-  zero: string;
-  tooLarge: string;
-  noDecimals: string;
-  tooManyDecimals: (most: string) => string;
-  unclear: string;
-  writeOne: (way: string) => string;
-  writeEither: (way: string, other: string) => string;
-  reviewOrder: string;
-  reviewing: string;
-  confirmed: string;
-  total: string;
-  cancelled: string;
-  refused: string;
-  notAvailable: string;
-  busy: string;
-  unanswered: string;
-  unsure: string;
-  earlierOrder: string;
-  newOrder: string;
-  backToPrices: string;
-};
-
-const en: Texts = {
+const en = {
   formTitle: "New order",
   opening: "Opening the order form…",
   openingFailed: "The order form didn’t open.",
@@ -61,17 +18,17 @@ const en: Texts = {
   limit: "Limit",
   quantity: "Quantity",
   limitPrice: "Limit price",
-  understood: (amount) => `Understood as ${amount}`,
+  understood: (amount: string) => `Understood as ${amount}`,
   quantityMissing: "Enter a quantity.",
   limitPriceMissing: "Enter a limit price.",
   noNumber: "This isn’t a valid number.",
   zero: "Enter more than zero.",
   tooLarge: "This number is too large.",
   noDecimals: "Write the price without decimals.",
-  tooManyDecimals: (most) => `Too many decimals. The most is ${most}.`,
+  tooManyDecimals: (most: string) => `Too many decimals. The most is ${most}.`,
   unclear: "This number isn’t clear.",
-  writeOne: (way) => `Write ${way}.`,
-  writeEither: (way, other) => `Write ${way} or ${other}.`,
+  writeOne: (way: string) => `Write ${way}.`,
+  writeEither: (way: string, other: string) => `Write ${way} or ${other}.`,
   reviewOrder: "Review order",
   reviewing: "Waiting for your confirmation…",
   confirmed: "Order confirmed.",
@@ -88,6 +45,8 @@ const en: Texts = {
   newOrder: "Start a new order",
   backToPrices: "Back to prices",
 };
+
+export type Texts = typeof en;
 
 const id: Texts = {
   formTitle: "Pesanan baru",

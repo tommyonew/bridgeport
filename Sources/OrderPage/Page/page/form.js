@@ -21,7 +21,7 @@ import { readField,              } from "./field.js";
 
 
 
-/** An earlier review of this order number got no answer, so the order may be placed. This is what the page says then. */
+/** What the page says while an earlier review of this order number is without an answer, so that it may be placed. */
 
 
 /** The open form. Its functions give a new one and change nothing. */

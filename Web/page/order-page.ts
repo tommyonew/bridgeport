@@ -10,7 +10,7 @@ import { firstLanguage } from "./texts.ts";
 export type Place = "opening" | "price" | "notice" | FieldName;
 
 /** What the page needs from the browser. */
-export type Surroundings = Pick<Connection, "send" | "wait"> & {
+type Surroundings = Pick<Connection, "send" | "wait"> & {
   symbol: string;
   /** The languages of the phone, best first. They count until the app has said the language. */
   languages: readonly string[];
