@@ -6,7 +6,6 @@ import type { Texts } from "./texts.ts";
 /** Copies the screen into the document, always as text and never as HTML. */
 export function show({ language, texts, opening, form }: Screen, focus?: Place): void {
   document.documentElement.lang = language;
-  document.title = texts.formTitle;
   showLabels(texts);
   element("start").hidden = opening === undefined;
   element("form").hidden = form === undefined;
