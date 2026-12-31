@@ -12,6 +12,8 @@ final class PageListener: NSObject {
     var address: URL? {
         didSet { mayLoad = true }
     }
+    /// A view without its web process stays white.
+    private(set) var hasProcess = true
     private var mayLoad = false
     private weak var page: BridgedPage?
     private var visit: Visit?
@@ -33,6 +35,7 @@ final class PageListener: NSObject {
             source: Self.tapReport, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .defaultClient))
     }
 
+    /// Before that, the view only waits for its first visit.
     func report(to page: BridgedPage, _ visit: Visit) {
         self.page = page
         self.visit = visit
@@ -61,6 +64,7 @@ extension PageListener: WKNavigationDelegate {
     ) {
         if action.isLoad(of: address) && mayLoad {
             mayLoad = false
+            preferences.allowsContentJavaScript = page != nil
             return decisionHandler(.allow, preferences)
         }
         decisionHandler(.cancel, preferences)
@@ -73,6 +77,7 @@ extension PageListener: WKNavigationDelegate {
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        hasProcess = false
         guard let page, let visit else { return }
         page.webProcessEnded(in: visit)
     }

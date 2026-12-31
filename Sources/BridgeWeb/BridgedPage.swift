@@ -82,6 +82,12 @@ extension BridgedPage {
         carryOut(bridge.host.startVisit())
     }
 
+    /// Another screen opens its page. The visit of this one is already over, and these actions come from its end.
+    func makeRoom(_ actions: [Action]) {
+        guard load != nil else { return }
+        carryOut(actions + [.endVisit(.closed)])
+    }
+
     func send(_ event: Event) {
         guard let load, load.hasSession else { return }
         load.view.webView.callAsyncJavaScript(
@@ -125,6 +131,7 @@ extension BridgedPage {
         guard case .session = answer, load?.hasSession == false else { return }
         load?.hasSession = true
         screen?.pageIsReady()
+        bridge.pageIsReady()
     }
 
     private func start(_ visit: Visit) {

@@ -13,9 +13,14 @@ public final class WebBridge {
     let market: @MainActor () -> MarketSnapshot
     let openOutside: @MainActor (URL) -> Void
     let clock: PageClock
+    /// The only one that may do something. A second one takes the place of the first.
     weak var openPage: BridgedPage?
     private let files: PageFiles
     private(set) var prepared: PageView?
+    private var keepsOnePrepared = false
+
+    /// Every bridge that is still there, by the folder of its page.
+    private static let bridges = NSMapTable<NSURL, WebBridge>.strongToWeakObjects()
 
     /// - Parameters:
     ///   - folder: Holds `index.html` and everything that the page loads.
@@ -29,10 +34,15 @@ public final class WebBridge {
         self.openOutside = openOutside
         self.clock = PageClock(clock)
         files = PageFiles(folder: folder)
+        let key = files.folder as NSURL
+        precondition(Self.bridges.object(forKey: key) == nil, "A second bridge wouldn't know the orders of the first.")
+        Self.bridges.setObject(self, forKey: key)
     }
 
-    /// Opens the page for this coin.
+    /// Opens the page for this coin. If another screen still has one open, that one is closed first.
     public func open(_ symbol: Symbol, on screen: any PageScreen) -> BridgedPage {
+        let leftover = host.endVisit()
+        openPage?.makeRoom(leftover)
         let page = BridgedPage(of: symbol, on: screen, bridge: self)
         openPage = page
         page.startVisit()
@@ -45,12 +55,25 @@ public final class WebBridge {
     }
 
     /// Makes the next opening faster. From now on, one web view waits for it, and is replaced when it has been used.
-    public func prepareView() {}
+    public func prepareView() {
+        keepsOnePrepared = true
+        if prepared?.listener.hasProcess != true { prepared = PageView(warmedUpWith: files) }
+    }
 
     /// For a warning about memory. No web view waits any more, until the next `prepareView`.
-    public func dropPreparedView() {}
+    public func dropPreparedView() {
+        keepsOnePrepared = false
+        prepared = nil
+    }
 
     func takeView() -> PageView {
-        PageView(files)
+        defer { prepared = nil }
+        if let prepared, prepared.listener.hasProcess { return prepared }
+        return PageView(files)
+    }
+
+    /// Not earlier, or the next page would slow this one down.
+    func pageIsReady() {
+        if keepsOnePrepared { prepareView() }
     }
 }
