@@ -48,5 +48,6 @@ import XCTest
         app.onPage("Pesanan dikonfirmasi.").expectToGo()
         try app.expectToSee("Beli: 123.456,8 KOI")
         try app.expectToSee("Total: Rp1.290.123.560")
+        keepPicture(of: app, "indonesia-7-page-has-ended-largest")
     }
 }

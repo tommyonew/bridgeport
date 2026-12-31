@@ -111,10 +111,7 @@ import XCTest
 
     private func keepPicture(of app: XCUIApplication, _ name: String, in look: XCUIDevice.Appearance) {
         show(look, in: app)
-        let picture = XCTAttachment(screenshot: app.screenshot())
-        picture.name = "\(name)-\(hasLargestText ? "largest" : look == .dark ? "dark" : "light")"
-        picture.lifetime = .keepAlways
-        add(picture)
+        keepPicture(of: app, "\(name)-\(hasLargestText ? "largest" : look == .dark ? "dark" : "light")")
     }
 
     /// The app follows a moment after the switch, and an audit before that would look at the wrong colours. So this

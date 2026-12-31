@@ -86,3 +86,12 @@ extension XCUIApplication {
         XCTFail("“\(text)” can’t be seen, but \(seen)", line: line)
     }
 }
+
+extension XCTestCase {
+    @MainActor func keepPicture(of app: XCUIApplication, _ name: String) {
+        let picture = XCTAttachment(screenshot: app.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
+}
