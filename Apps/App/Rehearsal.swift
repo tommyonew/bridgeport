@@ -27,6 +27,11 @@ final class RehearsalWindow: UIWindow {
         }
     }
 
+    func endThePage() {
+        guard let page = page(in: self) else { return }
+        page.navigationDelegate?.webViewWebContentProcessDidTerminate?(page)
+    }
+
     private func isOnTheBar(_ touch: UITouch) -> Bool {
         guard touch.phase == .began, let bar = (rootViewController as? UINavigationController)?.navigationBar
         else { return false }

@@ -6,11 +6,12 @@ import XCTest
         continueAfterFailure = false
     }
 
-    func test_buyInTheIndonesianVersion() {
+    func test_buyInTheIndonesianVersion() throws {
         let app = XCUIApplication.launch(.indonesia)
         app.staticTexts["Daftar harga"].expectToExist()
         let koi = app.cells["Koi, KOI"]
         XCTAssertEqual(koi.value as? String, "Harga Rp10.450, Perubahan 0,00%")
+        XCTAssertEqual(try app.textsSeen().count { $0 == "0,00%" }, 6, "each row shows its change")
         koi.tap()
         app.navigationBars["Pesanan baru"].expectToExist()
         app.type("1,5", into: "Jumlah")

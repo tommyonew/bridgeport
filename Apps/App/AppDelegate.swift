@@ -20,8 +20,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene, let trade else { return }
-        let isRehearsal = StartArguments.reviewAfterTouch != nil || StartArguments.escapesFromSheet
-        let window = isRehearsal ? RehearsalWindow(windowScene: scene) : UIWindow(windowScene: scene)
+        let window = StartArguments.isRehearsal ? RehearsalWindow(windowScene: scene) : UIWindow(windowScene: scene)
         let root = trade.makeRootController()
         window.rootViewController = root
         window.makeKeyAndVisible()
@@ -40,5 +39,6 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func sceneDidEnterBackground(_ scene: UIScene) {
         trade?.goesToBackground()
+        if StartArguments.pageEndsInBackground { (window as? RehearsalWindow)?.endThePage() }
     }
 }

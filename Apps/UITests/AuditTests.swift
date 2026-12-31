@@ -7,16 +7,18 @@ import XCTest
     private struct Way {
         let version: Version
         let entries: [(field: String, text: String)]
-        let review: String, cancel: String, failed: String, tryAgain: String
+        let review: String, cancel: String, failed: String, tryAgain: String, loading: String
     }
 
     private let ways = [
         Way(
             version: .indonesia, entries: [("Jumlah", "1,5")], review: "Periksa pesanan", cancel: "Batal",
-            failed: "Formulir pesanan gagal dibuka.", tryAgain: "Coba lagi"),
+            failed: "Formulir pesanan gagal dibuka.", tryAgain: "Coba lagi",
+            loading: "Membuka formulir pesanan…"),
         Way(
             version: .turkey, entries: [("Miktar", "10"), ("Limit fiyatı", "26,5")], review: "Emri kontrol et",
-            cancel: "Vazgeç", failed: "Emir formu açılamadı.", tryAgain: "Tekrar dene"),
+            cancel: "Vazgeç", failed: "Emir formu açılamadı.", tryAgain: "Tekrar dene",
+            loading: "Emir formu açılıyor…"),
     ]
     private var issues: [String] = []
     private var hasLargestText = false
@@ -63,6 +65,8 @@ import XCTest
         app.cells["Koi, KOI"].tap()
         app.staticTexts[way.failed].expectToExist(within: 10)
         try audit(app, "\(way.version)-5-failed", downTo: app.buttons[way.tryAgain])
+        app.buttons[way.tryAgain].tap()
+        app.staticTexts[way.loading].expectToExist()
     }
 
     private func launch(_ version: Version, _ arguments: String...) -> XCUIApplication {

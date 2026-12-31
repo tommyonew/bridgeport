@@ -7,6 +7,7 @@ import Foundation
 ///     -timeOpenings 40        opens the form so many times and writes down how long each one took
 ///     -reviewAfterTouch 300   sends the order so many milliseconds after a finger has touched the bar with “Back”
 ///     -escapeFromSheet YES    leaves the first sheet with the gesture of VoiceOver
+///     -pageEndsInBackground YES  as if iOS had ended the web process of the page to get its memory
 enum StartArguments {
     static var pricesStandStill: Bool { UserDefaults.standard.bool(forKey: "pricesStandStill") }
 
@@ -18,6 +19,9 @@ enum StartArguments {
     static var openingsToTime: Int? { number("timeOpenings") }
     static var reviewAfterTouch: Int? { number("reviewAfterTouch") }
     static var escapesFromSheet: Bool { UserDefaults.standard.bool(forKey: "escapeFromSheet") }
+    static var pageEndsInBackground: Bool { UserDefaults.standard.bool(forKey: "pageEndsInBackground") }
+    /// One of those that need the `RehearsalWindow`.
+    static var isRehearsal: Bool { reviewAfterTouch != nil || escapesFromSheet || pageEndsInBackground }
 
     private static func number(_ name: String) -> Int? {
         let number = UserDefaults.standard.integer(forKey: name)

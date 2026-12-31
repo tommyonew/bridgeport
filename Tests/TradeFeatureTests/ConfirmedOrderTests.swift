@@ -98,6 +98,25 @@ extension OrderPageScreenTests {
         form.screen.confirm(sheet)
         #expect(form.screen.state.outcome == "Pesanan ini tidak dibuat.")
         #expect(test.app.bridge.orders.isEmpty)
+        try form.endWebProcess()
+        #expect(form.screen.state.cover == failed)
+        #expect(form.screen.state.outcome == "Pesanan ini tidak dibuat.", "the end of the page changes nothing")
+    }
+
+    /// The first sheet is on its way out while the next one opens. A person could take the line for the next order.
+    @Test func aLateTapOnASheetSaysNothingWhenTheNextOneIsThere() async throws {
+        let test = try TestApp()
+        let form = try await test.openForm()
+        try await form.type("1,5", into: "quantity")
+        let first = try await form.review()
+        try form.endWebProcess()
+        try await wait(for: "the form") { form.screen.state.cover == nil }
+        try await form.type("1,5", into: "quantity")
+        let next = try await form.review()
+        form.screen.confirm(first)
+        #expect(form.screen.state.outcome == nil)
+        #expect(form.screen.state.sheet == next)
+        #expect(test.app.bridge.orders.isEmpty)
     }
 
     /// The person knows that there is no order.

@@ -1,3 +1,4 @@
+import Vision
 import XCTest
 
 /// The two apps, each on a phone in the language of its version.
@@ -62,5 +63,26 @@ extension XCUIElement {
 
     func expectToGo(file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(!exists || waitForNonExistence(timeout: 5), "\(self) is still there", file: file, line: line)
+    }
+}
+
+extension XCUIApplication {
+    /// Reads the picture of the screen, as a person does. The words of VoiceOver can be right although a text is
+    /// missing, cut off or broken into two lines.
+    @MainActor func textsSeen() throws -> [String] {
+        let request = VNRecognizeTextRequest()
+        request.usesLanguageCorrection = false
+        try VNImageRequestHandler(cgImage: XCTUnwrap(screenshot().image.cgImage)).perform([request])
+        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+    }
+
+    @MainActor func expectToSee(_ text: String, line: UInt = #line) throws {
+        var seen: [String] = []
+        for _ in 1...10 {
+            seen = try textsSeen()
+            if seen.contains(text) { return }
+            RunLoop.current.run(until: .now + 0.5)
+        }
+        XCTFail("“\(text)” can’t be seen, but \(seen)", line: line)
     }
 }
