@@ -41,20 +41,139 @@ export type Texts = {
   newOrder: string;
 };
 
-const none = "";
-const nothing: Texts = {
-  formTitle: none, opening: none, openingFailed: none, appSilent: none, tryAgain: none, price: none,
-  pricePaused: none, priceFailed: none, side: none, buy: none, sell: none, orderType: none, market: none,
-  limit: none, quantity: none, limitPrice: none, understood: (_) => none, quantityMissing: none,
-  limitPriceMissing: none, noNumber: none, zero: none, noDecimals: none, tooManyDecimals: (_) => none,
-  unclear: none, writeOne: (_) => none, writeEither: (_, __) => none, reviewOrder: none, reviewing: none,
-  confirmed: none, total: none, cancelled: none, refused: none, notAvailable: none, busy: none,
-  unanswered: none, unsure: none, newOrder: none,
+const en: Texts = {
+  formTitle: "New order",
+  opening: "Opening the order form…",
+  openingFailed: "The order form didn’t open.",
+  appSilent: "The app didn’t answer.",
+  tryAgain: "Try again",
+  price: "Price",
+  pricePaused: "The price is paused.",
+  priceFailed: "The price couldn’t be updated.",
+  side: "Side",
+  buy: "Buy",
+  sell: "Sell",
+  orderType: "Order type",
+  market: "Market",
+  limit: "Limit",
+  quantity: "Quantity",
+  limitPrice: "Limit price",
+  understood: (amount) => `Understood as ${amount}`,
+  quantityMissing: "Enter a quantity.",
+  limitPriceMissing: "Enter a limit price.",
+  noNumber: "This isn’t a valid number.",
+  zero: "Enter more than zero.",
+  noDecimals: "Write the price without decimals.",
+  tooManyDecimals: (most) => `Too many decimals. The most is ${most}.`,
+  unclear: "This number isn’t clear.",
+  writeOne: (way) => `Write ${way}.`,
+  writeEither: (way, other) => `Write ${way} or ${other}.`,
+  reviewOrder: "Review order",
+  reviewing: "Waiting for your confirmation…",
+  confirmed: "Order confirmed.",
+  total: "Total",
+  cancelled: "Cancelled. No order was placed.",
+  refused: "The app didn’t accept this order. Check what you entered.",
+  notAvailable: "This order type isn’t available.",
+  busy: "Another order is still open. Finish that one first.",
+  unanswered: "The app gave no clear answer, so your order may already be placed. Review it again without changing "
+    + "anything. It won’t be placed twice.",
+  unsure: "The app didn’t accept this order. An earlier one may already be placed. Start a new order only if you "
+    + "want another one.",
+  newOrder: "Start a new order",
 };
 
-export const texts: Record<Language, Texts> = { en: nothing, id: nothing, tr: nothing };
+const id: Texts = {
+  formTitle: "Pesanan baru",
+  opening: "Membuka formulir pesanan…",
+  openingFailed: "Formulir pesanan gagal dibuka.",
+  appSilent: "Aplikasi tidak merespons.",
+  tryAgain: "Coba lagi",
+  price: "Harga",
+  pricePaused: "Harga sedang dijeda.",
+  priceFailed: "Harga gagal diperbarui.",
+  side: "Transaksi",
+  buy: "Beli",
+  sell: "Jual",
+  orderType: "Jenis pesanan",
+  market: "Market",
+  limit: "Limit",
+  quantity: "Jumlah",
+  limitPrice: "Harga limit",
+  understood: (amount) => `Dibaca sebagai ${amount}`,
+  quantityMissing: "Masukkan jumlah.",
+  limitPriceMissing: "Masukkan harga limit.",
+  noNumber: "Angka ini tidak valid.",
+  zero: "Masukkan angka lebih dari nol.",
+  noDecimals: "Tulis harga tanpa desimal.",
+  tooManyDecimals: (most) => `Terlalu banyak desimal. Maksimal ${most}.`,
+  unclear: "Angka ini kurang jelas.",
+  writeOne: (way) => `Tulis ${way}.`,
+  writeEither: (way, other) => `Tulis ${way} atau ${other}.`,
+  reviewOrder: "Periksa pesanan",
+  reviewing: "Menunggu konfirmasi Anda…",
+  confirmed: "Pesanan dikonfirmasi.",
+  total: "Total",
+  cancelled: "Dibatalkan. Tidak ada pesanan yang dibuat.",
+  refused: "Aplikasi tidak menerima pesanan ini. Periksa isian Anda.",
+  notAvailable: "Jenis pesanan ini tidak tersedia.",
+  busy: "Masih ada pesanan lain yang terbuka. Selesaikan dulu.",
+  unanswered: "Tidak ada jawaban yang jelas dari aplikasi, jadi pesanan Anda mungkin sudah dibuat. Periksa lagi "
+    + "tanpa mengubah apa pun. Pesanan tidak akan dibuat dua kali.",
+  unsure: "Aplikasi tidak menerima pesanan ini. Pesanan sebelumnya mungkin sudah dibuat. Buat pesanan baru hanya "
+    + "jika Anda ingin memesan lagi.",
+  newOrder: "Buat pesanan baru",
+};
+
+const tr: Texts = {
+  formTitle: "Yeni emir",
+  opening: "Emir formu açılıyor…",
+  openingFailed: "Emir formu açılamadı.",
+  appSilent: "Uygulama yanıt vermedi.",
+  tryAgain: "Tekrar dene",
+  price: "Fiyat",
+  pricePaused: "Fiyat duraklatıldı.",
+  priceFailed: "Fiyat güncellenemedi.",
+  side: "İşlem",
+  buy: "Alış",
+  sell: "Satış",
+  orderType: "Emir türü",
+  market: "Piyasa",
+  limit: "Limit",
+  quantity: "Miktar",
+  limitPrice: "Limit fiyatı",
+  understood: (amount) => `${amount} olarak anlaşıldı`,
+  quantityMissing: "Miktar girin.",
+  limitPriceMissing: "Limit fiyatı girin.",
+  noNumber: "Bu geçerli bir sayı değil.",
+  zero: "Sıfırdan büyük bir sayı girin.",
+  noDecimals: "Fiyatı ondalık basamak olmadan yazın.",
+  tooManyDecimals: (most) => `Çok fazla ondalık basamak var. En fazla ${most} olabilir.`,
+  unclear: "Bu sayı net değil.",
+  writeOne: (way) => `${way} yazın.`,
+  writeEither: (way, other) => `${way} veya ${other} yazın.`,
+  reviewOrder: "Emri kontrol et",
+  reviewing: "Onayınız bekleniyor…",
+  confirmed: "Emir onaylandı.",
+  total: "Toplam",
+  cancelled: "Vazgeçildi. Emir verilmedi.",
+  refused: "Uygulama bu emri kabul etmedi. Girdiğiniz bilgileri kontrol edin.",
+  notAvailable: "Bu emir türü kullanılamıyor.",
+  busy: "Başka bir emir hâlâ açık. Önce onu tamamlayın.",
+  unanswered: "Uygulamadan net bir yanıt gelmedi. Emriniz verilmiş olabilir. Hiçbir şeyi değiştirmeden yeniden "
+    + "kontrol edin. Emir iki kez verilmez.",
+  unsure: "Uygulama bu emri kabul etmedi. Önceki emriniz verilmiş olabilir. Yalnızca bir emir daha istiyorsanız "
+    + "yeni emir verin.",
+  newOrder: "Yeni emir ver",
+};
+
+export const texts: Record<Language, Texts> = { en, id, tr };
 
 /** The language of the page until the app has said its own. */
-export function firstLanguage(_wanted: readonly string[]): Language {
-  return "en";
+export function firstLanguage(wanted: readonly string[]): Language {
+  return wanted.map((tag) => tag.toLowerCase().split("-")[0]).find(isLanguage) ?? "en";
+}
+
+function isLanguage(code: string | undefined): code is Language {
+  return code !== undefined && Object.hasOwn(texts, code);
 }
