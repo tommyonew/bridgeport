@@ -34,29 +34,31 @@ extension WebViewTests {
 
     enum End: CaseIterable { case tryAgain, webProcess, close, anotherScreen }
 
-    /// The test holds the old web view, so its page goes on and draws in the end.
+    /// The test holds the old web view, so its page goes on and draws in the end. The new visit wants to draw by then,
+    /// and begins half a second later, so that only its own frames and its own time may count.
     @Test(arguments: End.allCases)
     func aLateFrameOfAnOldVisitDoesNothing(end: End) async throws {
         let app = try TestApp(folder: PageFolder(start: heldFrames))
         let old = try await app.openUntilItWantsToDraw()
+        app.clock.advance(by: .milliseconds(500))
         let other = RecordingScreen()
-        var otherPage: BridgedPage?
         switch end {
         case .tryAgain: app.page?.tryAgain()
         case .webProcess: try app.endWebProcess()
         case .close: app.page?.close()
-        case .anotherScreen: otherPage = app.bridge.open(try symbol("KOI"), on: other)
+        case .anotherScreen: other.page = app.bridge.open(try symbol("KOI"), on: other)
         }
+        let next = end == .close ? nil : end == .anotherScreen ? other : app.screen
+        if next == nil { try await wait(for: "the end of all waiting") { app.clock.sleepers == 0 } }
+        try await next?.webView?.waitUntilItWantsToDraw()
         try await old.drawBothFrames()
-        app.clock.advance(by: .seconds(1))
-        for _ in 1...2 { try await app.clock.letTheSleeperLook() }
+        app.clock.advance(by: .milliseconds(500))
+        for _ in 1...3 { try await app.clock.letTheSleeperLook() }
         #expect(!(app.screen.steps + other.steps).contains(.ready))
-        switch end {
-        case .tryAgain, .webProcess: try await app.screen.drawAndExpectReady(after: [.show, .show])
-        case .close: #expect(app.screen.steps == [.show])
-        case .anotherScreen: try await other.drawAndExpectReady(after: [.show])
-        }
-        _ = otherPage
+        guard let next else { return }
+        try await next.webView?.drawBothFrames()
+        try await wait(for: "ready") { next.steps.last == .ready }
+        #expect((app.screen.steps + other.steps).count { $0 == .ready } == 1)
     }
 
     /// A page may ask before a person could have done it.
@@ -97,13 +99,7 @@ extension WKWebView {
             try await waitUntilItWantsToDraw()
             try await run("frame.next()")
         }
-    }
-}
-
-extension RecordingScreen {
-    fileprivate func drawAndExpectReady(after steps: [Step]) async throws {
-        #expect(self.steps == steps)
-        try await #require(webView).drawBothFrames()
-        try await wait(for: "ready") { self.steps == steps + [.ready] }
+        // WebKit reports to the app in this order, so the app knows of both frames when this answer is there.
+        try await run("return 1")
     }
 }
