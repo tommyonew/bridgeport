@@ -35,6 +35,7 @@ extension MarketSnapshot {
     func session(for symbol: Symbol) throws(BridgeError) -> Session {
         Session(language: language, format: format, orderTypes: orderTypes, price: try price(of: symbol))
     }
+
     /// A total that doesn't fit into a message is out of range, because its answer couldn't be written.
     func priceAndTotal(of order: Order) throws(BridgeError) -> (price: Amount, total: Amount) {
         let marketPrice = try price(of: order.symbol)

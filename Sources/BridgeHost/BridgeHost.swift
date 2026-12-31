@@ -3,33 +3,57 @@ import BridgeContract
 /// The rules of the bridge. It says what to do and does nothing itself, so each rule can be tested without a web view.
 public struct BridgeHost: Sendable {
     /// How long a page may take until it has its session. The timer itself belongs to the web view.
-    public static let timeToStart: Duration = .zero
+    public static let timeToStart: Duration = .seconds(5)
+    private static let timeBetweenCrashes: Duration = .seconds(30)
 
     /// The orders that a person has confirmed, as they stood on the sheet.
     public private(set) var orders: [OrderID: Review] = [:]
 
-    private var openReview: Review?
+    private var page: Page?
     private var visitsStarted = 0
     private var reviewsOpened = 0
+    private var lastCrash: Duration?
+
+    /// Everything that ends with its visit. It is replaced as a whole, so nothing in it can outlive the page.
+    private struct Page {
+        let visit: Visit
+        var hasSession = false
+        var openReview: Review?
+    }
 
     public init() {}
 
-    /// Each load of the page is a new visit.
+    /// The page is to be loaded: for the first time, once more after “Try again”, or because it loads itself again.
     public mutating func startVisit() -> [Action] {
+        let ending = endVisit()
         visitsStarted += 1
-        return [.startVisit(Visit(number: visitsStarted))]
+        let visit = Visit(number: visitsStarted)
+        page = Page(visit: visit)
+        return ending + [.startVisit(visit)]
     }
 
+    /// The person has left the page.
     public mutating func endVisit() -> [Action] {
-        []
+        let sheetIsOpen = page?.openReview != nil
+        page = nil
+        return sheetIsOpen ? [.closeSheet] : []
     }
 
+    /// To be called when `timeToStart` has passed since this visit started.
     public mutating func timeToStartIsOver(in visit: Visit) -> [Action] {
-        []
+        guard let page, page.visit == visit, !page.hasSession else { return [] }
+        return endVisit() + [.endVisit(.failed)]
     }
 
+    /// - Parameter time: From any fixed point, on a clock that nobody can set, such as `ContinuousClock`.
     public mutating func webProcessEnded(in visit: Visit, at time: Duration) -> [Action] {
-        []
+        guard page?.visit == visit else { return [] }
+        let previous = lastCrash
+        lastCrash = time
+        if let previous, time - previous <= BridgeHost.timeBetweenCrashes {
+            return endVisit() + [.endVisit(.failed)]
+        }
+        return startVisit()
     }
 
     /// The message comes unread, as WebKit hands it over. The message of a stranger stays unread.
@@ -37,6 +61,7 @@ public struct BridgeHost: Sendable {
         _ message: Any, from sender: Sender, in visit: Visit, market: MarketSnapshot
     ) -> [Action] {
         guard sender == .page else { return [.answer(.refused(.notAllowed))] }
+        guard page?.visit == visit else { return [] }
         do throws(BridgeError) {
             return try answer(Request(JSON(message)), market)
         } catch {
@@ -46,29 +71,31 @@ public struct BridgeHost: Sendable {
 
     /// The person tapped “Confirm” on this sheet. A tap on a sheet that isn't open any more changes nothing.
     public mutating func confirm(_ review: Review) -> [Action] {
-        guard openReview == review else { return [] }
-        openReview = nil
+        guard page?.openReview == review else { return [] }
+        page?.openReview = nil
         orders[review.order.id] = review
         return [.answer(.confirmed(total: review.total))]
     }
 
     /// The person tapped “Cancel” or swiped the sheet down.
     public mutating func cancel(_ review: Review) -> [Action] {
-        guard openReview == review else { return [] }
-        openReview = nil
+        guard page?.openReview == review else { return [] }
+        page?.openReview = nil
         return [.answer(.cancelled)]
     }
 
     private mutating func answer(_ request: Request, _ market: MarketSnapshot) throws(BridgeError) -> [Action] {
         switch request {
         case .sessionStart(let symbol):
-            [.answer(.session(try market.session(for: symbol)))]
+            let session = try market.session(for: symbol)
+            page?.hasSession = true
+            return [.answer(.session(session))]
         case .priceRead(let symbol):
-            [.answer(.price(symbol, try market.price(of: symbol)))]
+            return [.answer(.price(symbol, try market.price(of: symbol)))]
         case .orderReview(let order):
-            try review(order, market)
+            return try review(order, market)
         case .pageClose:
-            []
+            return [.answer(.closed)] + endVisit() + [.endVisit(.closed)]
         }
     }
 
@@ -76,10 +103,10 @@ public struct BridgeHost: Sendable {
         if let confirmed = orders[order.id] { return try answerAgain(order, confirmed) }
         let (price, total) = try market.priceAndTotal(of: order)
         guard market.orderTypes.contains(order.type) else { throw .notAvailable }
-        guard openReview == nil else { throw .busy }
+        guard page?.openReview == nil else { throw .busy }
         reviewsOpened += 1
         let review = Review(number: reviewsOpened, order: order, price: price, total: total)
-        openReview = review
+        page?.openReview = review
         return [.openSheet(review)]
     }
 
