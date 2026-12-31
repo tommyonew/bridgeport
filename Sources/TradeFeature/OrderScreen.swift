@@ -10,6 +10,8 @@ final class OrderScreen {
         var page: NativeView?
         /// Lies over the page until it can be used, or stands in its place.
         var cover: Cover?
+        /// An order that the page has forgotten, because it was loaded again or has ended.
+        var confirmedOrder: String?
         var sheet: OrderSheet?
         /// The person is to be back in the list.
         var isOver = false

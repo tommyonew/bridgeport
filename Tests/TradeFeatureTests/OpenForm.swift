@@ -56,6 +56,18 @@ struct OpenForm {
         try await wait(for: "the sheet", at: place) { screen.state.sheet != nil }
         return try #require(screen.state.sheet, sourceLocation: place)
     }
+
+    /// Types a quantity, reviews the order and confirms it.
+    func order(_ quantity: String) async throws {
+        try await type(quantity, into: "quantity")
+        screen.confirm(try await review())
+        try await waitUntilItShows("Pesanan dikonfirmasi.")
+    }
+
+    func endWebProcess() throws {
+        let webView = try webView()
+        webView.navigationDelegate?.webViewWebContentProcessDidTerminate?(webView)
+    }
 }
 
 extension WKWebView {
