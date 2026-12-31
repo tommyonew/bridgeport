@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { firstLanguage, texts, type Texts } from "../../page/texts.ts";
+
+/** A text as the person sees it, with marks where the page puts its values. */
+function written(text: Texts[keyof Texts]): string {
+  return typeof text === "string" ? text : text("<1>", "<2>");
+}
+
+test("every text exists in every language", () => {
+  assert.deepEqual(Object.keys(texts), ["en", "id", "tr"]);
+  const names = Object.keys(texts.en).sort();
+  for (const [language, all] of Object.entries(texts)) {
+    assert.deepEqual(Object.keys(all).sort(), names, language);
+    for (const [name, text] of Object.entries(all)) {
+      assert.equal(written(text).trim() === "", false, `${name} in ${language} is empty`);
+      assert.equal(written(text).trim(), written(text), `${name} in ${language} has a space at an end`);
+    }
+  }
+});
+
+test("every language names the same values", () => {
+  for (const [language, all] of Object.entries(texts)) {
+    for (const [name, text] of Object.entries(all)) {
+      const marks = written(text).match(/<\d>/g) ?? [];
+      const wanted = ["<1>", "<2>"].slice(0, typeof text === "string" ? 0 : text.length);
+      assert.deepEqual(marks.sort(), wanted, `${name} in ${language}`);
+    }
+  }
+});
+
+test("only words that are the same in both languages are the same", () => {
+  const same = (one: Texts, other: Texts) => Object.entries(one)
+    .filter(([name, text]) => written(text) === written(other[name as keyof Texts])).map(([name]) => name);
+  assert.deepEqual(same(texts.en, texts.id), ["market", "limit", "total"]);
+  assert.deepEqual(same(texts.en, texts.tr), ["limit"]);
+  assert.deepEqual(same(texts.id, texts.tr), ["limit"]);
+});
+
+test("the same things have the same names as in the app", () => {
+  const words = ["formTitle", "price", "tryAgain", "side", "buy", "sell", "quantity", "total"] as const;
+  assert.deepEqual(words.map((word) => texts.en[word]), [
+    "New order", "Price", "Try again", "Side", "Buy", "Sell", "Quantity", "Total",
+  ]);
+  assert.deepEqual(words.map((word) => texts.id[word]), [
+    "Pesanan baru", "Harga", "Coba lagi", "Transaksi", "Beli", "Jual", "Jumlah", "Total",
+  ]);
+  assert.deepEqual(words.map((word) => texts.tr[word]), [
+    "Yeni emir", "Fiyat", "Tekrar dene", "İşlem", "Alış", "Satış", "Miktar", "Toplam",
+  ]);
+});
+
+test("the advice reads as in the spec", () => {
+  assert.equal(texts.en.writeEither("1250", "1,25"), "Write 1250 or 1,25.");
+});
+
+test("before the app has said its language, the first one of the phone counts that the page has", () => {
+  assert.equal(firstLanguage(["tr"]), "tr");
+  assert.equal(firstLanguage(["fr-FR", "id-XX", "en"]), "id");
+  assert.equal(firstLanguage(["TR-xx"]), "tr");
+  assert.equal(firstLanguage(["fr", "de"]), "en");
+  assert.equal(firstLanguage(["idk"]), "en");
+  assert.equal(firstLanguage([]), "en");
+});
