@@ -1,0 +1,69 @@
+import BridgeContract
+import BridgeHost
+import BridgeWeb
+import Foundation
+import Markets
+import OrderPage
+
+/// Everything that lives as long as the app. It makes one of these when it starts, because the bridge in it remembers
+/// the confirmed orders.
+@MainActor
+public final class TradeApp {
+    /// Whether a web view waits for the next form. Only a measurement switches it off.
+    public var preparesViews = true
+
+    let wording: Wording
+    let bridge: WebBridge
+    var onListChange: () -> Void = {}
+    private(set) var list: PriceList {
+        didSet { onListChange() }
+    }
+    private let feed: PriceFeed
+    private let pricesMove: Bool
+
+    /// - Parameters:
+    ///   - word: The name of the settings that this target of the app holds.
+    ///   - page: The folder with the order page. Nil stands for the one in the app.
+    ///   - openOutside: Gets a link to the internet that a person has tapped on the page.
+    public init(
+        word: String, phone languages: [String] = Locale.preferredLanguages, seed: UInt64, pricesMove: Bool = true,
+        page: URL? = nil, clock: any Clock<Duration> = ContinuousClock(),
+        openOutside: @escaping @MainActor (URL) -> Void
+    ) {
+        guard let version = LocalVersion.named(word) else {
+            fatalError()
+        }
+        let wording = Wording(version, phone: languages)
+        let feed = PriceFeed(Prices(of: version, seed: seed), clock: clock)
+        self.wording = wording
+        self.feed = feed
+        self.pricesMove = pricesMove
+        list = PriceList(feed.prices.quotes, wording)
+        bridge = WebBridge(
+            folder: page ?? OrderPage.folder, market: { MarketSnapshot(feed.prices.quotes, wording) }, openOutside: openOutside,
+            clock: clock)
+    }
+
+    public func comesToFront() {
+    }
+
+    public func goesToBackground() {
+    }
+
+    public func memoryIsShort() {
+    }
+
+    func listIsShown() {
+    }
+}
+
+extension MarketSnapshot {
+    /// The bridge doesn't know the module with the local versions, so the two meet here.
+    init(_ quotes: [Quote], _ wording: Wording) {
+        let version = wording.version
+        self.init(
+            language: wording.language, format: version.format, orderTypes: version.orderTypes,
+            prices: Dictionary(uniqueKeysWithValues: quotes.map { ($0.coin.symbol, $0.price) }),
+            total: { quantity, price in version.total(price: price, quantity: quantity) })
+    }
+}

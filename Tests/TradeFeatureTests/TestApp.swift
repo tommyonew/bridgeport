@@ -1,0 +1,47 @@
+import Foundation
+import OrderPage
+import Testing
+
+@testable import TradeFeature
+
+/// The app without UIKit: the real bridge and the real order page, on a clock that stands still.
+@MainActor
+final class TestApp {
+    enum Page { case real, empty }
+
+    let clock = TestClock()
+    let app: TradeApp
+    /// Of its own, because no two bridges may serve the same one.
+    private let folder: URL
+
+    init(_ word: String = "indonesia", phone: [String] = ["id-ID"], pricesMove: Bool = true, page: Page = .real) throws {
+        folder = URL.temporaryDirectory.appending(path: "TradeFeatureTests-\(UUID().uuidString)")
+        switch page {
+        case .real: try FileManager.default.copyItem(at: OrderPage.folder, to: folder)
+        case .empty: try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        }
+        app = TradeApp(
+            word: word, phone: phone, seed: 7, pricesMove: pricesMove, page: folder, clock: clock, openOutside: { _ in })
+    }
+
+    deinit { try? FileManager.default.removeItem(at: folder) }
+
+    /// Moves the clock by a second and waits until the prices have moved once.
+    func movePrices() async throws {
+        let old = app.list
+        clock.advance(by: .seconds(1))
+        try await wait(for: "new prices") { app.list != old }
+    }
+}
+
+/// Looks again every few milliseconds, for at most 5 seconds.
+@MainActor
+func wait(
+    for what: String, at place: SourceLocation = #_sourceLocation, _ isThere: () async throws -> Bool
+) async throws {
+    let end = ContinuousClock.now + .seconds(5)
+    while try await !isThere() {
+        try #require(ContinuousClock.now < end, "“\(what)” didn't come in 5 seconds", sourceLocation: place)
+        try await Task.sleep(for: .milliseconds(2))
+    }
+}
