@@ -83,7 +83,7 @@ private func countryNames(in text: String) -> [String] {
         /(?:\\u\{?|#x)20ba/.ignoresCase(),
         /(?:\b|[a-z_])IDR(?![A-Z]{2}|[a-z])|(?:\b|_)idr(?![a-z])/,
         /["'`]TRY["'`]|\.TRY\b|\bcase TRY\b|[a-z]TRY\b|\bTRY(?=[A-Z][a-z])|\d\s?(?:TRY|TL)\b/,
-        /["'`](?:IDN|TUR|TL)["'`]|(?i:region|country)\w*\W{0,5}["'`](?:ID|TR)["'`]/,
+        /["'`](?:ID|TR|IDN|TUR|TL)["'`]/,
         /\b(?:en|id|tr)[-_](?:ID|TR)\b|["'`](?:en|id|tr)-(?:id|tr)["'`]/,
     ]
     // By default, a regex takes `format.lira` for one word.

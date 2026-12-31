@@ -5,14 +5,22 @@ extension AmountFormat {
     /// With other signs, a person or the page could read another amount. The page refuses more than 8 decimals.
     var isClear: Bool {
         [".", ","].contains(decimal) && [".", ",", " ", "\u{a0}", ""].contains(group) && group != decimal
-            && (0...8).contains(decimals) && !sign.unicodeScalars.contains(where: \.changesANumber)
+            && (0...8).contains(decimals) && isClearSign
+    }
+
+    /// Without any sign, or with a letter or the sign of a currency, and with nothing that belongs to a number.
+    private var isClearSign: Bool {
+        let scalars = sign.unicodeScalars
+        let isASign = scalars.contains { $0.properties.isAlphabetic || $0.properties.generalCategory == .currencySymbol }
+        return (sign.isEmpty || isASign) && !scalars.contains(where: \.changesANumber)
     }
 }
 
 extension Unicode.Scalar {
-    /// A digit, a plus, any kind of minus, or a line break.
+    /// A digit, any kind of plus or minus, a line break, or a hidden mark, which could turn the text around.
     fileprivate var changesANumber: Bool {
-        properties.numericType != nil || self == "+" || properties.isDash || CharacterSet.newlines.contains(self)
+        let kinds: [Unicode.GeneralCategory] = [.mathSymbol, .control, .format, .lineSeparator, .paragraphSeparator]
+        return properties.numericType != nil || properties.isDash || kinds.contains(properties.generalCategory)
     }
 }
 
