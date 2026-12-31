@@ -37,6 +37,7 @@ final class PageFolder {
         <a id="mail" href="mailto:nobody@example.invalid">Mail</a>
         <a id="file" href="index.html?symbol=KOI" download>The page as a file</a>
         <a id="last" href="https://example.invalid/last">Last</a>
+        <noscript><p></p></noscript>
         """
 
     private static let message = "export const message = (name, body) => ({ v: 1, name, body });"

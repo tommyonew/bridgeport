@@ -47,8 +47,7 @@ private final class Trial {
     init(_ cause: Cause, _ callback: RecordingScreen.Callback, _ call: Call) throws {
         (self.cause, self.callback, self.call) = (cause, callback, call)
         koi = try symbol("KOI")
-        let start = cause == .theTimeLimit ? "window.isLoaded = true;" : "await start();"
-        app = try TestApp(folder: PageFolder(start: start))
+        app = try TestApp(folder: PageFolder(start: cause == .theTimeLimit ? "" : "await start();"))
     }
 
     var first: RecordingScreen { app.screen }
@@ -72,8 +71,7 @@ private final class Trial {
         guard cause != .theFirstVisit else { return }
         open(on: first)
         if cause == .theTimeLimit {
-            let webView = try #require(first.webView)
-            try await wait(for: "the page") { try await webView.run("return window.isLoaded") as? Bool == true }
+            try await first.webView?.waitUntilItsScriptRan()
             return try app.folder.write(start: "await start();")
         }
         var webView = try await app.visit(1)

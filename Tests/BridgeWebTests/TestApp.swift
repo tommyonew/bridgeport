@@ -85,6 +85,19 @@ extension WKWebView {
         return try result.value?.get() ?? nil
     }
 
+    /// Asks WebKit and not the page. A script that meets the change to another page may never get an answer.
+    func waitUntilLoaded(at place: SourceLocation = #_sourceLocation) async throws {
+        try await wait(for: "the end of the load", at: place) { url != nil && !isLoading }
+    }
+
+    /// It runs a little later than that. Now the page stays, so it can be asked.
+    func waitUntilItsScriptRan(at place: SourceLocation = #_sourceLocation) async throws {
+        try await waitUntilLoaded(at: place)
+        try await wait(for: "the script", at: place) {
+            try await run("return typeof window.start") as? String == "function"
+        }
+    }
+
     /// The answer, or `letGo`.
     func ask(_ name: String, _ body: [String: String] = [:]) async throws -> JSON {
         JSON(try await run("return await endOf(name, body)", ["name": name, "body": body]) as Any)

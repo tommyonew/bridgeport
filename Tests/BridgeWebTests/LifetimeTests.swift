@@ -74,12 +74,12 @@ extension WebViewTests {
 
     /// Two pages that load at once would slow each other down, and the person waits for the first.
     @Test func theNextViewIsPreparedWhenThePageIsReady() async throws {
-        let app = try TestApp(folder: PageFolder(start: "window.isLoaded = true;"))
+        let app = try TestApp(folder: PageFolder(start: ""))
         app.bridge.prepareView()
         let page = app.bridge.open(try symbol("KOI"), on: app.screen)
         #expect(app.bridge.prepared == nil)
         let webView = try #require(app.screen.webView)
-        try await wait(for: "the page") { try await webView.run("return window.isLoaded") as? Bool == true }
+        try await webView.waitUntilItsScriptRan()
         #expect(app.bridge.prepared == nil)
         try await webView.run("await start()")
         #expect(app.bridge.prepared != nil)
@@ -91,10 +91,11 @@ extension WebViewTests {
         let app = try TestApp()
         app.bridge.prepareView()
         let webView = try #require(app.bridge.prepared)
-        try await wait(for: "the style of the page") {
-            let height = try await webView.run("return document.links[0]?.getBoundingClientRect().height")
-            return height as? Int == 40
-        }
+        try await webView.waitUntilLoaded()
+        // The style of the page.
+        #expect(try await webView.run("return document.links[0].getBoundingClientRect().height") as? Int == 40)
+        // What stands in `noscript` is only there for a page that may not run one. That is certain from the start.
+        #expect(try await webView.run("return document.querySelector('noscript').children.length") as? Int == 1)
         #expect(try await webView.run("return typeof window.start") as? String == "undefined")
         #expect(app.screen.steps == [])
         #expect(try await app.open() === webView)

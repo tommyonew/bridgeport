@@ -67,12 +67,12 @@ extension WebViewTests {
     }
 
     @Test func anEventOnlyReachesAPageThatHasItsSession() async throws {
-        let app = try TestApp(folder: PageFolder(start: "window.isLoaded = true;"))
+        let app = try TestApp(folder: PageFolder(start: ""))
         let koi = try symbol("KOI")
         app.bridge.send(.appActive(true))
         let page = app.bridge.open(koi, on: app.screen)
         let webView = try #require(app.screen.webView)
-        try await wait(for: "the page") { try await webView.run("return window.isLoaded") as? Bool == true }
+        try await webView.waitUntilItsScriptRan()
         app.bridge.send(.priceChanged(koi, try amount("1")))
         try await webView.run("await start()")
         app.bridge.send(.priceChanged(koi, try amount("10475")))
@@ -127,8 +127,8 @@ extension WebViewTests {
 extension WKWebView {
     fileprivate func show(_ text: String, from address: String) async throws {
         loadHTMLString("<p>\(text)", baseURL: URL(string: address))
-        // For some addresses WebKit starts another web process, and a script that meets this change fails.
-        try await wait(for: text) { (try? await run("return document.body?.innerText.trim()")) as? String == text }
+        try await waitUntilLoaded()
+        #expect(try await run("return document.body.innerText.trim()") as? String == text)
     }
 
     /// Without the script of our own page.

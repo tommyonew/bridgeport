@@ -3,10 +3,10 @@ import WebKit
 
 extension WebViewTests {
     @Test func aPageThatNeverStartsEndsAfterFiveSeconds() async throws {
-        let app = try TestApp(folder: PageFolder(start: "window.isLoaded = true;"))
+        let app = try TestApp(folder: PageFolder(start: ""))
         let page = app.bridge.open(try symbol("KOI"), on: app.screen)
         let webView = try #require(app.screen.webView)
-        try await wait(for: "the page") { try await webView.run("return window.isLoaded") as? Bool == true }
+        try await webView.waitUntilItsScriptRan()
         app.clock.advance(by: .milliseconds(4_999))
         try await app.clock.letTheSleeperLook()
         #expect(try await webView.ask("price.read", ["symbol": "KOI"]) == price("10450"))
@@ -19,7 +19,7 @@ extension WebViewTests {
         page.tryAgain()
         app.clock.advance(by: .milliseconds(4_999))
         let next = try #require(app.screen.webView)
-        try await wait(for: "the page") { try await next.run("return window.isLoaded") as? Bool == true }
+        try await next.waitUntilItsScriptRan()
         #expect(app.screen.steps == [.show, .ended(.failed), .show])
         app.clock.advance(by: .milliseconds(1))
         try await wait(for: "the end") { app.screen.steps == [.show, .ended(.failed), .show, .ended(.failed)] }
