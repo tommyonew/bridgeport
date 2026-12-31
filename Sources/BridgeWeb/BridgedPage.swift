@@ -177,17 +177,18 @@ extension BridgedPage {
     }
 
     /// The page writes its form only after this answer. The second frame begins when the first one, with the form, is
-    /// done.
+    /// done. Without a window, WebKit keeps the question for good. So it may know the visit, but not its view or reply.
     private func waitUntilItHasDrawn() {
         guard let load else { return }
+        let visit = load.visit
         self.load?.timeToDraw = bridge.clock.ring(after: BridgedPage.timeToDraw) { [weak self] in
-            self?.hasDrawn(in: load.visit)
+            self?.hasDrawn(in: visit)
         }
         load.view.callAsyncJavaScript(
             "await new Promise((go) => requestAnimationFrame(() => requestAnimationFrame(go)))", in: nil, in: .page
         ) { [weak self] result in
-            // An error means that the page is gone, and nothing is drawn.
-            if case .success = result { self?.hasDrawn(in: load.visit) }
+            // After an error, the page is gone or can’t ask for frames. Then the time above decides.
+            if case .success = result { self?.hasDrawn(in: visit) }
         }
     }
 
