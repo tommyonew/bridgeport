@@ -36,6 +36,10 @@ import Testing
     "lang=\"en-ID\"", "IDRFormat", "IDR_FORMAT", "FORMAT_IDR", "idr_format", "TRYFormat", "priceInTRY",
     "Currency.TRY", "100 TL", "100 TRY", "lang=\"tr-tr\"", "Asia/Jakarta", "Europe/Istanbul", "İstanbul",
     "50 kuruş", "🇮🇩", "🇹🇷", "'\\u20ba'", "'\\u{20BA}'", "&#x20ba;", "country: \"TR\"",
+    "Locale.current.region?.identifier == \"TR\"", "case \"ID\":", "[\"ID\", \"TR\"].contains(code)", "[\"ID\": 0]",
+    "code == \"TR\"", "market === \"TR\"", "region: .init(\"TR\")",
+    // Harmless, but better a false alarm that everybody sees than a country that nobody sees.
+    "label: \"ID\"", "tagName === \"TR\"",
 ])
 func everyWayToNameACountryIsFound(line: String) {
     #expect(countryNames(in: "import Foundation\n\(line)\nlet x = 1") != [])
@@ -44,7 +48,7 @@ func everyWayToNameACountryIsFound(line: String) {
 @Test(arguments: [
     "case en, id, tr", "Language.id", "order.id", "public let id: OrderID", "\"orderId\": id", "<tr><td>",
     "language === \"tr\" || language === \"id\"", "<html lang=\"tr\">", "try body.read()", "TRY_AGAIN", "retry",
-    "Try again", "Tekrar dene", "init(ID: UUID)", "RPC", "bilirabi", "label: \"ID\"", "tagName === \"TR\"",
+    "Try again", "Tekrar dene", "init(ID: UUID)", "RPC", "bilirabi",
     "// TRY AGAIN", "\"TRY AGAIN\"", "MAX_RETRY", "Türkçe", "TTL", "60 TTL", "type IDREF",
 ])
 func wordsThatOnlyLookLikeACountryAreFine(line: String) {

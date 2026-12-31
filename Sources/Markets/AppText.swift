@@ -2,7 +2,7 @@ import BridgeContract
 
 /// Every text of the native side. The order page has its own.
 /// A text or a language that is missing here doesn't compile.
-public enum AppText: String, CaseIterable, Sendable {
+public enum AppText: CaseIterable, Sendable {
     case prices, coin, price, change
     case formTitle, formLoading, formFailed, tryAgain
     case sheetTitle, side, buy, sell, quantity, total, confirm, cancel

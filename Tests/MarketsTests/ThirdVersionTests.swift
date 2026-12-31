@@ -2,7 +2,7 @@ import BridgeContract
 import Foundation
 import Testing
 
-@testable import Markets
+import Markets
 
 /// Everything that a third version needs. If it ever takes more than this, the difference is in the wrong place.
 let island = LocalVersion(
