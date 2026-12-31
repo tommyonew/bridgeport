@@ -8,7 +8,7 @@ public enum Action: Hashable, Sendable {
     case openSheet(Review)
     /// Closes the sheet, because its page is gone. Nobody has tapped on it, and nobody waits for its answer.
     case closeSheet
-    /// Loads the page. A message belongs to this visit as soon as it comes from this load.
+    /// Loads the page, if it isn't loading itself already. Only messages that come from this load belong to this visit.
     case startVisit(Visit)
     /// Takes the page away. From now on its messages are dropped.
     case endVisit(Ending)

@@ -1,6 +1,7 @@
 import BridgeContract
 
 /// The rules of the bridge. It says what to do and does nothing itself, so each rule can be tested without a web view.
+/// One value serves all visits, because a new one would forget which orders were confirmed.
 public struct BridgeHost: Sendable {
     /// How long a page may take until it has its session. The timer itself belongs to the web view.
     public static let timeToStart: Duration = .seconds(5)
