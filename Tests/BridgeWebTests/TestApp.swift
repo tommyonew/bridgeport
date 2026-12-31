@@ -37,8 +37,12 @@ final class TestApp {
     /// Opens the page and waits until it has its session.
     func open() async throws -> WKWebView {
         let visits = screen.steps.count { $0 == .ready }
-        page = bridge.open(try symbol("KOI"), on: screen)
+        try open(on: screen)
         return try await visit(visits + 1)
+    }
+
+    func open(on screen: RecordingScreen) throws {
+        page = bridge.open(try symbol("KOI"), on: screen)
     }
 
     /// Waits until the page is ready for the first, second or third time.

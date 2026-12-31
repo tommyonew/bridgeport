@@ -9,7 +9,11 @@ import Testing
 /// its end, because the files of the page go away with it.
 @MainActor
 final class TestApp {
-    enum Page { case real, empty }
+    enum Page { case real, untouched, empty }
+
+    /// WebKit gives no animation frames to a web view that is in no visible window: `document.visibilityState` is
+    /// “hidden” there. So the copy of the page brings its own, in these lines before its script.
+    static let frames = "window.requestAnimationFrame = (draw) => setTimeout(draw);\n"
 
     /// The links that the app was asked to open outside.
     @MainActor final class Outside {
@@ -20,12 +24,17 @@ final class TestApp {
     let outside = Outside()
     let app: TradeApp
     /// Of its own, because no two bridges may serve the same one.
-    private let folder: URL
+    let folder: URL
 
     init(_ word: String = "indonesia", phone: [String] = ["id-ID"], pricesMove: Bool = true, page: Page = .real) throws {
         folder = URL.temporaryDirectory.appending(path: "TradeFeatureTests-\(UUID().uuidString)")
         switch page {
-        case .real: try FileManager.default.copyItem(at: OrderPage.folder, to: folder)
+        case .real:
+            try FileManager.default.copyItem(at: OrderPage.folder, to: folder)
+            let script = folder.appending(path: "page/main.js")
+            try (TestApp.frames + String(contentsOf: script, encoding: .utf8))
+                .write(to: script, atomically: true, encoding: .utf8)
+        case .untouched: try FileManager.default.copyItem(at: OrderPage.folder, to: folder)
         case .empty: try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         }
         app = TradeApp(

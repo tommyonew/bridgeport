@@ -1,4 +1,6 @@
 import BridgeContract
+import Foundation
+import OrderPage
 import Testing
 
 @testable import TradeFeature
@@ -18,6 +20,30 @@ extension OrderPageScreenTests {
         #expect(screen.state.page != nil)
         try await wait(for: "the form") { screen.state.cover == nil }
         #expect(readyWith == [nil], "once, and with nothing over the page")
+    }
+
+    /// The one page here without frames. The form is there, but nobody has drawn it, so the limit lets it through.
+    @Test func theUntouchedPageOpensToo() async throws {
+        let test = try TestApp(page: .untouched)
+        let form = OpenForm(screen: test.app.open(try symbol("KOI")))
+        try await form.waitUntilItShows("Rp10.450")
+        #expect(form.screen.state.cover == loading)
+        test.clock.advance(by: .seconds(1))
+        try await wait(for: "the form") { form.screen.state.cover == nil }
+    }
+
+    /// Otherwise all the other tests could be about another page than the one in the app.
+    @Test func thePageOfTheTestsDiffersOnlyByItsFrames() throws {
+        let test = try TestApp()
+        let files = try FileManager.default.subpathsOfDirectory(atPath: OrderPage.folder.path)
+        #expect(try Set(FileManager.default.subpathsOfDirectory(atPath: test.folder.path)) == Set(files))
+        let scriptsAndStyles = files.filter { $0.contains(".") }
+        #expect(scriptsAndStyles.count > 10)
+        for file in scriptsAndStyles {
+            let real = try String(contentsOf: OrderPage.folder.appending(path: file), encoding: .utf8)
+            let expected = file == "page/main.js" ? TestApp.frames + real : real
+            #expect(try String(contentsOf: test.folder.appending(path: file), encoding: .utf8) == expected, "\(file)")
+        }
     }
 
     @Test func aPageThatDoesNotOpenSaysSoAndCanBeTriedAgain() async throws {
