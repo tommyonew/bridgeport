@@ -107,6 +107,7 @@ function problemText(form      , name           , reading         )         {
     case "empty": return name === "quantity" ? words.quantityMissing : words.limitPriceMissing;
     case "not_an_amount": return words.noNumber;
     case "zero": return words.zero;
+    case "too_large": return words.tooLarge;
     case "too_many_decimals": return most === 0 ? words.noDecimals : words.tooManyDecimals(String(most));
     case "unclear": return advice(words, reading.clearWays);
   }

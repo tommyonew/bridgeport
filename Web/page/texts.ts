@@ -23,6 +23,7 @@ export type Texts = {
   limitPriceMissing: string;
   noNumber: string;
   zero: string;
+  tooLarge: string;
   noDecimals: string;
   tooManyDecimals: (most: string) => string;
   unclear: string;
@@ -65,6 +66,7 @@ const en: Texts = {
   limitPriceMissing: "Enter a limit price.",
   noNumber: "This isn’t a valid number.",
   zero: "Enter more than zero.",
+  tooLarge: "This number is too large.",
   noDecimals: "Write the price without decimals.",
   tooManyDecimals: (most) => `Too many decimals. The most is ${most}.`,
   unclear: "This number isn’t clear.",
@@ -109,6 +111,7 @@ const id: Texts = {
   limitPriceMissing: "Masukkan harga limit.",
   noNumber: "Angka ini tidak valid.",
   zero: "Masukkan angka lebih dari nol.",
+  tooLarge: "Angka ini terlalu besar.",
   noDecimals: "Tulis harga tanpa desimal.",
   tooManyDecimals: (most) => `Terlalu banyak desimal. Maksimal ${most}.`,
   unclear: "Angka ini kurang jelas.",
@@ -139,7 +142,7 @@ const tr: Texts = {
   tryAgain: "Tekrar dene",
   price: "Fiyat",
   pricePaused: "Fiyat duraklatıldı.",
-  priceFailed: "Fiyat alınamadı.",
+  priceFailed: "Fiyat güncellenemedi.",
   side: "İşlem",
   buy: "Alış",
   sell: "Satış",
@@ -153,6 +156,7 @@ const tr: Texts = {
   limitPriceMissing: "Limit fiyatı girin.",
   noNumber: "Bu geçerli bir sayı değil.",
   zero: "Sıfırdan büyük bir sayı girin.",
+  tooLarge: "Bu sayı çok büyük.",
   noDecimals: "Fiyatı ondalık basamak olmadan yazın.",
   tooManyDecimals: (most) => `Çok fazla ondalık basamak var. En fazla ${most} olabilir.`,
   unclear: "Bu sayı net değil.",

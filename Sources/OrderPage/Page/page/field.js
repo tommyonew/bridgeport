@@ -15,8 +15,15 @@ import { readTypedAmount, showAmount,             } from "../bridge/index.js";
 export function readField(text        , rules            )          {
   const typed = readTypedAmount(text);
   if ("amount" in typed) return withinLimits(typed.amount, rules);
-  if (typed.problem !== "unclear") return { problem: typed.problem };
-  return { problem: "unclear", clearWays: meanings(text, rules.decimal).filter((way) => isAccepted(way, rules)) };
+  const { problem } = typed;
+  if (problem !== "unclear") return { problem: problem === "empty" ? problem : whyNoAmount(text) };
+  return { problem, clearWays: meanings(text, rules.decimal).filter((way) => isAccepted(way, rules)) };
+}
+
+/** A message holds 12 digits before the decimal sign and 8 behind it. What is longer is still a number to a person. */
+function whyNoAmount(text        )                                                      {
+  if (/^[1-9]\d{12,}(?:[.,]\d*)?$/.test(text)) return "too_large";
+  return /^(?:0|[1-9]\d*)[.,]\d{9,}$/.test(text) ? "too_many_decimals" : "not_an_amount";
 }
 
 function withinLimits(amount        , { mostDecimals }            )          {

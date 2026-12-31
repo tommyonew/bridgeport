@@ -3,7 +3,7 @@ import { readTypedAmount, showAmount, type Amount } from "../bridge/index.ts";
 /** The number in a field: an amount that the app can take, or why it is none. */
 export type Reading =
   | { amount: Amount }
-  | { problem: "empty" | "not_an_amount" | "zero" | "too_many_decimals" }
+  | { problem: "empty" | "not_an_amount" | "zero" | "too_many_decimals" | "too_large" }
   | { problem: "unclear"; clearWays: string[] };
 
 export type FieldRules = {
@@ -15,8 +15,15 @@ export type FieldRules = {
 export function readField(text: string, rules: FieldRules): Reading {
   const typed = readTypedAmount(text);
   if ("amount" in typed) return withinLimits(typed.amount, rules);
-  if (typed.problem !== "unclear") return { problem: typed.problem };
-  return { problem: "unclear", clearWays: meanings(text, rules.decimal).filter((way) => isAccepted(way, rules)) };
+  const { problem } = typed;
+  if (problem !== "unclear") return { problem: problem === "empty" ? problem : whyNoAmount(text) };
+  return { problem, clearWays: meanings(text, rules.decimal).filter((way) => isAccepted(way, rules)) };
+}
+
+/** A message holds 12 digits before the decimal sign and 8 behind it. What is longer is still a number to a person. */
+function whyNoAmount(text: string): "too_large" | "too_many_decimals" | "not_an_amount" {
+  if (/^[1-9]\d{12,}(?:[.,]\d*)?$/.test(text)) return "too_large";
+  return /^(?:0|[1-9]\d*)[.,]\d{9,}$/.test(text) ? "too_many_decimals" : "not_an_amount";
 }
 
 function withinLimits(amount: Amount, { mostDecimals }: FieldRules): Reading {
