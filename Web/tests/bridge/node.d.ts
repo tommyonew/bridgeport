@@ -18,3 +18,8 @@ declare module "node:fs" {
   export function readdirSync(folder: URL): string[];
   export function readFileSync(file: URL, encoding: "utf8"): string;
 }
+
+declare module "node:timers/promises" {
+  /** Comes back when every promise that is ready has been served. It waits for no time. */
+  export function setImmediate(): Promise<void>;
+}
