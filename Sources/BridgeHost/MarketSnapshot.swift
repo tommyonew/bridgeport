@@ -36,12 +36,13 @@ extension MarketSnapshot {
         Session(language: language, format: format, orderTypes: orderTypes, price: try price(of: symbol))
     }
 
-    /// A total that doesn't fit into a message is out of range, because its answer couldn't be written.
+    /// A total is out of range when it doesn't fit into a message, because its answer couldn't be written, and when it
+    /// is 0, because coins would change hands for nothing.
     func priceAndTotal(of order: Order) throws(BridgeError) -> (price: Amount, total: Amount) {
         let marketPrice = try price(of: order.symbol)
         if let limit = order.limitPrice, limit.decimals > format.decimals { throw .badBody }
         let price = order.limitPrice ?? marketPrice
-        guard let total = total(order.quantity, price) else { throw .badBody }
+        guard let total = total(order.quantity, price), total.value > 0 else { throw .badBody }
         return (price, total)
     }
 }
