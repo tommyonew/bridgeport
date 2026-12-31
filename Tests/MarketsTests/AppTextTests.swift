@@ -59,6 +59,7 @@ private let rightWords: [AppText: [String]] = [
     .noAdvice: [
         "This is not investment advice.", "Ini bukan saran investasi.", "Bu bir yatırım tavsiyesi değildir.",
     ],
+    .orderConfirmed: ["Order confirmed.", "Pesanan dikonfirmasi.", "Emir onaylandı."],
 ]
 
 @Test(arguments: AppText.allCases)
