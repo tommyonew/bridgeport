@@ -25,8 +25,7 @@ let island = LocalVersion(
     let price = try #require(island.coins.first).startPrice
     #expect(island.format.text(for: price) == "¤1 250.125")
     // 1250.125 times 0.5 is 625.0625.
-    let total = try #require(Amount("625.063"))
-    #expect(island.total(price: price, quantity: try #require(Amount("0.5"))) == .amount(total))
+    #expect(island.total(price: price, quantity: try #require(Amount("0.5"))) == Amount("625.063"))
     var prices = Prices(of: island, seed: 7)
     prices.move()
     #expect(prices.quotes.map(\.price.text) == ["1247.25", "7.507"])
