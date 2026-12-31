@@ -1,3 +1,6 @@
+import { BridgeError } from "./error.ts";
+import { readText } from "./fields.ts";
+
 declare const unit: unique symbol;
 
 /** An amount of money or of coins, never below zero, counted in parts of 0.00000001. Only this file makes one. */
@@ -12,10 +15,13 @@ export type AmountFormat = {
   decimals: number;
 };
 
-const mostDecimals = 8;
+export const mostDecimals = 8;
+const wellFormed = /^(0|[1-9][0-9]{0,11})(?:\.([0-9]{1,8}))?$/;
 
+/** Reads the text of a message. Never a number, because a number may have lost digits already. */
 export function readAmount(value: unknown): Amount {
-  const [whole = "", fraction = ""] = String(value).split(".");
+  const [, whole, fraction = ""] = wellFormed.exec(readText(value)) ?? [];
+  if (whole === undefined) throw new BridgeError("bad_body");
   return BigInt(whole + fraction.padEnd(mostDecimals, "0")) as Amount;
 }
 
