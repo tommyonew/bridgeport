@@ -5,7 +5,7 @@
 /CLAUDE.md
 /.claude/
 
-# Build output. The built order page in Sources/OrderPage/Resources is in git on purpose.
+# Build output. The built order page in Sources/OrderPage/Page is in git on purpose.
 .build/
 build/
 DerivedData/

@@ -12,7 +12,7 @@ let package = Package(
         .target(name: "BridgeHost", dependencies: ["BridgeContract"]),
         .target(name: "Markets", dependencies: ["BridgeContract"]),
         .target(name: "BridgeWeb", dependencies: ["BridgeContract", "BridgeHost"]),
-        .target(name: "OrderPage", resources: [.copy("Resources")]),
+        .target(name: "OrderPage", resources: [.copy("Page")]),
         .target(
             name: "TradeFeature",
             dependencies: ["BridgeContract", "BridgeHost", "BridgeWeb", "Markets", "OrderPage"]
