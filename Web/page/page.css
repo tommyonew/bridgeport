@@ -1,1 +1,168 @@
-/* Comes with the document. */
+/* Colours and text size come from the system, so the page looks like the native parts around it. */
+:root {
+  color-scheme: light dark;
+  font: -apple-system-body;
+  -webkit-text-size-adjust: 100%;
+  background: -apple-system-grouped-background;
+  color: -apple-system-label;
+  /* 16 pixels, and less with a very large text, so that a long word still fits into a line. */
+  --edge: clamp(8px, 22px - 0.3rem, 16px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  min-width: 0;
+  /* A long word breaks rather than leave the screen. */
+  overflow-wrap: anywhere;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* These take the focus only for VoiceOver. Nothing can be done with them. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+body {
+  padding: 16px max(var(--edge), env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
+    max(var(--edge), env(safe-area-inset-left));
+}
+
+form,
+#fields,
+#start {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px var(--edge);
+  border-radius: 12px;
+  background: -apple-system-secondary-grouped-background;
+}
+
+h1 {
+  font-size: 1.3rem;
+}
+
+#price-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+#notice {
+  white-space: pre-line;
+}
+
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+/* Two choices stand side by side while there is room, and below each other with a large text. */
+.choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: 8px;
+}
+
+.choice label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+}
+
+/* The control itself fills its label, so VoiceOver draws its frame around the whole choice. */
+.choice input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  border: 1px solid -apple-system-separator;
+  border-radius: 12px;
+  background: -apple-system-secondary-grouped-background;
+}
+
+.choice input:checked {
+  border: 2px solid -apple-system-blue;
+}
+
+.choice span {
+  position: relative;
+  pointer-events: none;
+}
+
+.choice input:checked + span {
+  font-weight: 600;
+}
+
+input[type="text"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid -apple-system-separator;
+  border-radius: 12px;
+  background: -apple-system-secondary-grouped-background;
+  color: inherit;
+  font: inherit;
+  /* iOS zooms into a field with a smaller text. */
+  font-size: max(16px, 1rem);
+  font-variant-numeric: tabular-nums;
+}
+
+input[aria-invalid="true"] {
+  border: 2px solid -apple-system-red;
+}
+
+.note:not(:empty),
+.problem:not(:empty) {
+  margin-top: 6px;
+}
+
+/* Red letters would be hard to read, so the red stands beside them. */
+.problem:not(:empty) {
+  padding-left: 8px;
+  border-left: 4px solid -apple-system-red;
+}
+
+button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid -apple-system-separator;
+  border-radius: 12px;
+  background: -apple-system-secondary-grouped-background;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+
+#review {
+  border: 0;
+  background: -apple-system-blue;
+  color: white;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+:disabled {
+  opacity: 0.6;
+}
+
+/* Otherwise a field that is switched off with all others would fade twice. */
+:disabled :disabled {
+  opacity: 1;
+}

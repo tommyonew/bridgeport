@@ -10,8 +10,8 @@
   <script type="module" src="page/main.js"></script>
 </head>
 <body>
-  <section id="opening">
-    <p id="opening-text" role="status" tabindex="-1"></p>
+  <section id="start">
+    <p id="opening" role="status" tabindex="-1"></p>
     <button id="start-again" type="button" data-text="tryAgain" hidden></button>
   </section>
 
@@ -25,25 +25,29 @@
 
     <!-- Switched off as a whole while the app shows the order. -->
     <fieldset id="fields" role="presentation">
-      <fieldset class="choice">
-        <legend data-text="side"></legend>
-        <label><input id="buy" type="radio" name="side"><span data-text="buy"></span></label>
-        <label><input id="sell" type="radio" name="side"><span data-text="sell"></span></label>
-      </fieldset>
-      <fieldset id="types" class="choice">
-        <legend data-text="orderType"></legend>
-        <label><input id="market" type="radio" name="type"><span data-text="market"></span></label>
-        <label><input id="limit" type="radio" name="type"><span data-text="limit"></span></label>
-      </fieldset>
-      <div id="quantity-row" class="field">
-        <label for="quantity" data-text="quantity"></label>
+      <div role="radiogroup" aria-labelledby="side">
+        <p id="side" class="label" data-text="side"></p>
+        <div class="choice">
+          <label><input id="buy" type="radio" name="side"><span data-text="buy"></span></label>
+          <label><input id="sell" type="radio" name="side"><span data-text="sell"></span></label>
+        </div>
+      </div>
+      <div id="types" role="radiogroup" aria-labelledby="type">
+        <p id="type" class="label" data-text="orderType"></p>
+        <div class="choice">
+          <label><input id="market" type="radio" name="type"><span data-text="market"></span></label>
+          <label><input id="limit" type="radio" name="type"><span data-text="limit"></span></label>
+        </div>
+      </div>
+      <div id="quantity-row">
+        <label for="quantity" class="label" data-text="quantity"></label>
         <input id="quantity" type="text" inputmode="decimal" autocorrect="off" spellcheck="false"
           aria-describedby="quantity-understood quantity-problem">
         <p id="quantity-understood" class="note"></p>
         <p id="quantity-problem" class="problem" role="alert"></p>
       </div>
-      <div id="limitPrice-row" class="field">
-        <label for="limitPrice" data-text="limitPrice"></label>
+      <div id="limitPrice-row">
+        <label for="limitPrice" class="label" data-text="limitPrice"></label>
         <input id="limitPrice" type="text" inputmode="decimal" autocorrect="off" spellcheck="false"
           aria-describedby="limitPrice-understood limitPrice-problem">
         <p id="limitPrice-understood" class="note"></p>
