@@ -6,7 +6,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     /// One for the whole life of the app, also when its window goes and comes back. It remembers the confirmed orders.
     let trade = TradeApp(
         word: Bundle.main.object(forInfoDictionaryKey: "LocalVersion") as? String ?? "",
-        seed: .random(in: .min ... .max), pricesMove: !StartArguments.pricesStandStill,
+        seed: .random(in: .min ... .max), pricesMove: !StartArguments.pricesStandStill, page: StartArguments.page,
         openOutside: { UIApplication.shared.open($0) })
 
     func applicationDidReceiveMemoryWarning(_ application: UIApplication) {
