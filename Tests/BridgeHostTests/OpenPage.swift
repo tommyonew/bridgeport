@@ -17,11 +17,20 @@ struct OpenPage {
     mutating func send(_ message: Any, from sender: Sender = .page) -> [Action] {
         host.receive(message, from: sender, in: visit, market: market)
     }
+
+    mutating func openSheet(_ message: Message = orderReview()) throws -> Review {
+        try #require(send(message).sheet)
+    }
 }
 
 extension [Action] {
     var visit: Visit? {
         for case .startVisit(let visit) in self { return visit }
+        return nil
+    }
+
+    var sheet: Review? {
+        for case .openSheet(let review) in self { return review }
         return nil
     }
 }
@@ -33,7 +42,8 @@ func madeUpMarket(
         language: .en,
         format: AmountFormat(sign: "$", group: ",", decimal: ".", decimals: decimals),
         orderTypes: orderTypes,
-        prices: [try symbol("KOI"): try amount(price)]
+        prices: [try symbol("KOI"): try amount(price)],
+        total: { quantity, price in Amount(quantity.value * price.value) }
     )
 }
 
@@ -48,5 +58,21 @@ func message(_ name: String, _ body: Message = [:], version: Int = 1) -> Message
 }
 
 let priceRead = message("price.read", ["symbol": "KOI"])
+
+let firstID = "3f2b8c1e-5d47-4a90-9b6e-0c7d1a2e4f58"
+let secondID = "9a1d6f20-73c4-4be8-8f05-52e0b7c3d914"
+
+func orderReview(
+    _ id: String = firstID, symbol: String = "KOI", quantity: String = "1.5", limitPrice: String? = nil
+) -> Message {
+    var body: Message = ["orderId": id, "symbol": symbol, "side": "buy", "type": "market", "quantity": quantity]
+    if let limitPrice {
+        body["type"] = "limit"
+        body["limitPrice"] = limitPrice
+    }
+    return message("order.review", body)
+}
+
+func confirmed(_ total: String) throws -> [Action] { [.answer(.confirmed(total: try amount(total)))] }
 
 func refused(_ error: BridgeError) -> [Action] { [.answer(.refused(error))] }

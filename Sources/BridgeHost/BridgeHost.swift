@@ -2,6 +2,9 @@ import BridgeContract
 
 /// The rules of the bridge. It says what to do and does nothing itself, so each rule can be tested without a web view.
 public struct BridgeHost: Sendable {
+    /// The orders that a person has confirmed, as they stood on the sheet.
+    public private(set) var orders: [OrderID: Review] = [:]
+
     private var visitsStarted = 0
 
     public init() {}
@@ -22,6 +25,14 @@ public struct BridgeHost: Sendable {
         } catch {
             return [.answer(.refused(error))]
         }
+    }
+
+    public mutating func confirm(_ review: Review) -> [Action] {
+        []
+    }
+
+    public mutating func cancel(_ review: Review) -> [Action] {
+        []
     }
 
     private mutating func answer(_ request: Request, _ market: MarketSnapshot) throws(BridgeError) -> [Action] {

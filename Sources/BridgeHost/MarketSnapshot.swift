@@ -6,13 +6,23 @@ public struct MarketSnapshot: Sendable {
     let format: AmountFormat
     let orderTypes: [OrderType]
     let prices: [Symbol: Amount]
+    let total: Total
 
-    /// A coin without a price doesn't exist.
-    public init(language: Language, format: AmountFormat, orderTypes: [OrderType], prices: [Symbol: Amount]) {
+    /// Works out the total from quantity and price. Nil when it doesn't fit into a message.
+    public typealias Total = @Sendable (_ quantity: Amount, _ price: Amount) -> Amount?
+
+    /// - Parameters:
+    ///   - format: Its number of decimals is also the most that a limit price may have.
+    ///   - prices: A coin without a price doesn't exist.
+    public init(
+        language: Language, format: AmountFormat, orderTypes: [OrderType], prices: [Symbol: Amount],
+        total: @escaping Total
+    ) {
         self.language = language
         self.format = format
         self.orderTypes = orderTypes
         self.prices = prices
+        self.total = total
     }
 }
 
