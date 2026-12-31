@@ -16,6 +16,8 @@ public final class BridgedPage {
         let visit: Visit
         let view: PageView
         var hasSession = false
+        /// Of the message that opened the sheet. When it is let go, WebKit tells the page that no answer will come.
+        var waitingReply: Reply?
     }
 
     init(of symbol: Symbol, on screen: any PageScreen, bridge: WebBridge) {
@@ -25,16 +27,28 @@ public final class BridgedPage {
     }
 
     /// The person tapped “Confirm” on this sheet.
-    public func confirm(_ review: Review) {}
+    public func confirm(_ review: Review) {
+        decide(bridge.host.confirm(review))
+    }
 
     /// The person tapped “Cancel” or swiped the sheet down.
-    public func cancel(_ review: Review) {}
+    public func cancel(_ review: Review) {
+        decide(bridge.host.cancel(review))
+    }
 
     /// Loads the page once more, in a new visit.
-    public func tryAgain() {}
+    public func tryAgain() {
+        guard bridge.openPage === self else { return }
+        startVisit()
+    }
 
     /// The person has left the screen. An open sheet closes without an order.
-    public func close() {}
+    public func close() {
+        guard bridge.openPage === self else { return }
+        bridge.openPage = nil
+        carryOut(bridge.host.endVisit())
+        takeAway()
+    }
 }
 
 // What WebKit reports. It belongs to a visit, and only the current one counts.
@@ -42,6 +56,11 @@ extension BridgedPage {
     func receive(_ message: Any, from sender: Sender, in visit: Visit, reply: @escaping Reply) {
         let market = bridge.market()
         carryOut(bridge.host.receive(message, from: sender, in: visit, market: market), answering: reply)
+    }
+
+    func loadsItselfAgain(in visit: Visit) {
+        guard load?.visit == visit else { return }
+        startVisit()
     }
 
     func openOutside(_ link: URL) {
@@ -65,15 +84,29 @@ extension BridgedPage {
         }
     }
 
+    /// A late tap on an old sheet leads to no action, and then the reply for the open one has to stay.
+    private func decide(_ actions: [Action]) {
+        guard !actions.isEmpty else { return }
+        let reply = load?.waitingReply
+        load?.waitingReply = nil
+        carryOut(actions, answering: reply)
+    }
+
     private func carryOut(_ actions: [Action], answering reply: Reply? = nil) {
         for action in actions {
             switch action {
             case .answer(let answer):
                 give(answer, to: reply)
+            case .openSheet(let review):
+                load?.waitingReply = reply
+                screen?.openSheet(review)
+            case .closeSheet:
+                screen?.closeSheet()
             case .startVisit(let visit):
                 start(visit)
-            case .openSheet, .closeSheet, .endVisit:
-                break
+            case .endVisit(let ending):
+                takeAway()
+                screen?.pageEnded(ending)
             }
         }
     }
@@ -86,9 +119,15 @@ extension BridgedPage {
     }
 
     private func start(_ visit: Visit) {
+        takeAway()
         let view = bridge.takeView()
         load = Load(visit: visit, view: view)
         view.load(symbol, for: self, in: visit)
         screen?.show(view.webView)
+    }
+
+    private func takeAway() {
+        load?.view.webView.removeFromSuperview()
+        load = nil
     }
 }

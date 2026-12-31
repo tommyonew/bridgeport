@@ -53,7 +53,8 @@ extension PageListener: WKScriptMessageHandlerWithReply, WKScriptMessageHandler 
 }
 
 extension PageListener: WKNavigationDelegate {
-    /// Every load of a document asks here first, whoever starts it.
+    /// Every load of a document asks here first, whoever starts it. The page may load itself again, but it gets a new
+    /// view for that, because this one belongs to its visit.
     func webView(
         _ webView: WKWebView, decidePolicyFor action: WKNavigationAction, preferences: WKWebpagePreferences,
         decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy, WKWebpagePreferences) -> Void
@@ -63,7 +64,12 @@ extension PageListener: WKNavigationDelegate {
             return decisionHandler(.allow, preferences)
         }
         decisionHandler(.cancel, preferences)
-        if let link = action.request.url, isTapped(link) { page?.openOutside(link) }
+        guard let page, let visit else { return }
+        if action.isLoad(of: address) || action.isReload {
+            page.loadsItselfAgain(in: visit)
+        } else if let link = action.request.url, isTapped(link) {
+            page.openOutside(link)
+        }
     }
 
     /// One tap opens one link.
@@ -86,6 +92,11 @@ extension PageListener: WKUIDelegate {
 extension WKNavigationAction {
     fileprivate func isLoad(of address: URL?) -> Bool {
         targetFrame?.isMainFrame == true && request.url == address && !shouldPerformDownload
+    }
+
+    /// The page can give itself another address without a load, and then load itself again.
+    fileprivate var isReload: Bool {
+        navigationType == .reload && targetFrame?.isMainFrame == true
     }
 }
 
