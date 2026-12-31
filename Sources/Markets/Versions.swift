@@ -14,6 +14,7 @@ extension LocalVersion {
         languages: [.id, .en],
         currency: "IDR",
         format: AmountFormat(sign: "Rp", group: ".", decimal: ",", decimals: 0),
+        percentSign: .afterTheNumber,
         orderTypes: [.market, .limit],
         notices: [.priceRisk],
         coins: [
@@ -30,6 +31,7 @@ extension LocalVersion {
         languages: [.tr, .en],
         currency: "TRY",
         format: AmountFormat(sign: "₺", group: ".", decimal: ",", decimals: 2),
+        percentSign: .afterTheNumber,
         orderTypes: [.limit],
         notices: [.priceRisk, .noAdvice],
         coins: [

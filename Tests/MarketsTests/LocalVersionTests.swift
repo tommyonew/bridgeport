@@ -88,6 +88,7 @@ func aCoinThatDoesNotFitIntoAMessageIsNoCoin(symbol: String, startPrice: String)
 private func version(decimals: Int, orderTypes: [OrderType] = [.market], coins: [Coin?]) -> LocalVersion? {
     let format = AmountFormat(sign: "", group: "", decimal: ".", decimals: decimals)
     return LocalVersion(
-        languages: [.en], currency: "XTS", format: format, orderTypes: orderTypes, notices: [], coins: coins
+        languages: [.en], currency: "XTS", format: format, percentSign: .afterTheNumber, orderTypes: orderTypes,
+        notices: [], coins: coins
     )
 }

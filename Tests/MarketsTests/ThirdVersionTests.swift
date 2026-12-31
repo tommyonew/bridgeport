@@ -1,13 +1,15 @@
 import BridgeContract
 import Foundation
-import Markets
 import Testing
+
+@testable import Markets
 
 /// Everything that a third version needs. If it ever takes more than this, the difference is in the wrong place.
 private let island = LocalVersion(
     languages: [.en],
     currency: "XTS",
     format: AmountFormat(sign: "¤", group: " ", decimal: ".", decimals: 3),
+    percentSign: .afterTheNumber,
     orderTypes: [.market],
     notices: [.noAdvice],
     coins: [
@@ -28,6 +30,7 @@ private let island = LocalVersion(
     var prices = Prices(of: island, seed: 7)
     prices.move()
     #expect(prices.quotes.map(\.price.text) == ["1247.25", "7.507"])
+    #expect(prices.quotes.map(island.changeText(for:)) == ["-0.23%", "+0.09%"])
 }
 
 /// The page would show a wrong amount with the first two, and refuse to start with the others.
@@ -57,7 +60,7 @@ private func copy(of version: LocalVersion, with fault: Fault?) -> LocalVersion?
     )
     // The price fits all these decimals, so it can't be the reason.
     return LocalVersion(
-        languages: version.languages, currency: version.currency, format: format, orderTypes: orderTypes,
-        notices: version.notices, coins: [Coin("KOI", name: "Koi", startPrice: "10")]
+        languages: version.languages, currency: version.currency, format: format, percentSign: version.percentSign,
+        orderTypes: orderTypes, notices: version.notices, coins: [Coin("KOI", name: "Koi", startPrice: "10")]
     )
 }

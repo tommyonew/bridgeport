@@ -80,7 +80,8 @@ private func oneCoin(decimals: Int, startPrice: String) -> LocalVersion? {
     LocalVersion(
         languages: [.en], currency: "XTS",
         format: AmountFormat(sign: "", group: "", decimal: ".", decimals: decimals),
-        orderTypes: [.market], notices: [], coins: [Coin("KOI", name: "Koi", startPrice: startPrice)]
+        percentSign: .afterTheNumber, orderTypes: [.market], notices: [],
+        coins: [Coin("KOI", name: "Koi", startPrice: startPrice)]
     )
 }
 

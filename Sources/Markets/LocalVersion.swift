@@ -5,6 +5,7 @@ public struct LocalVersion: Hashable, Sendable {
     public let languages: [Language]
     public let currency: String
     public let format: AmountFormat
+    public let percentSign: PercentSign
     public let orderTypes: [OrderType]
     /// What the sheet says before an order, from top to bottom.
     public let notices: [AppText]
@@ -16,8 +17,8 @@ public struct LocalVersion: Hashable, Sendable {
 
     /// Nil when the settings don't fit together, or when a coin is nil because it was written wrongly.
     public init?(
-        languages: [Language], currency: String, format: AmountFormat, orderTypes: [OrderType], notices: [AppText],
-        coins: [Coin?]
+        languages: [Language], currency: String, format: AmountFormat, percentSign: PercentSign,
+        orderTypes: [OrderType], notices: [AppText], coins: [Coin?]
     ) {
         let written = coins.compactMap { $0 }
         guard !coins.isEmpty, written.count == coins.count, Set(written.map(\.symbol)).count == coins.count,
@@ -27,6 +28,7 @@ public struct LocalVersion: Hashable, Sendable {
         self.languages = languages
         self.currency = currency
         self.format = format
+        self.percentSign = percentSign
         self.orderTypes = orderTypes
         self.notices = notices
         self.coins = written
