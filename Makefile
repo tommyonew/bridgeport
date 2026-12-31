@@ -45,6 +45,7 @@ endif
 
 # One lock for the whole run. The simulator is shut down at the end, also after a failure,
 # but not when it was running before: then somebody else is using it.
+# On a busy Mac, an app can fail to start while the simulator is still booting. So this waits, for at most 5 minutes.
 ifeq ($(wildcard Apps/project.yml),)
 app:
 	@echo "No apps yet. They come with slice S07."
@@ -54,6 +55,8 @@ app:
 	@rm -rf build/Apps.xcresult
 	@$(LOCK) bash -c 'xcrun simctl list devices booted | grep -qF "$(SIMULATOR) (" || \
 		trap "xcrun simctl shutdown \"$(SIMULATOR)\" 2>/dev/null" EXIT; \
+		perl -e "alarm shift; exec @ARGV" 300 xcrun simctl bootstatus "$(SIMULATOR)" -b >/dev/null || \
+		{ echo "The simulator $(SIMULATOR) did not boot."; exit 1; }; \
 		xcodebuild test -project Apps/Bridgeport.xcodeproj -scheme Bridgeport \
 		-destination "platform=iOS Simulator,name=$(SIMULATOR)" -parallel-testing-enabled NO \
 		-derivedDataPath build/DerivedData -resultBundlePath build/Apps.xcresult'
