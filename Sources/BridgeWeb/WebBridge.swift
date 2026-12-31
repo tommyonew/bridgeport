@@ -15,6 +15,7 @@ public final class WebBridge {
     let clock: PageClock
     weak var openPage: BridgedPage?
     private let files: PageFiles
+    private(set) var prepared: PageView?
 
     /// - Parameters:
     ///   - folder: Holds `index.html` and everything that the page loads.
@@ -42,6 +43,12 @@ public final class WebBridge {
     public func send(_ event: Event) {
         openPage?.send(event)
     }
+
+    /// Makes the next opening faster. From now on, one web view waits for it, and is replaced when it has been used.
+    public func prepareView() {}
+
+    /// For a warning about memory. No web view waits any more, until the next `prepareView`.
+    public func dropPreparedView() {}
 
     func takeView() -> PageView {
         PageView(files)

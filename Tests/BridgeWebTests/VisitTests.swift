@@ -153,6 +153,7 @@ extension WebViewTests {
 @MainActor
 enum LeavingThePage: CaseIterable {
     case thePageClosesItself, thePageLoadsItselfAgain, thePersonLeaves, thePersonTriesAgain, theWebProcessEnds
+    case anotherScreenOpens
 
     func leave(_ app: TestApp, _ webView: WKWebView) async throws {
         switch self {
@@ -161,6 +162,7 @@ enum LeavingThePage: CaseIterable {
         case .thePersonLeaves: app.page?.close()
         case .thePersonTriesAgain: app.page?.tryAgain()
         case .theWebProcessEnds: try app.endWebProcess()
+        case .anotherScreenOpens: _ = app.bridge.open(try symbol("KOI"), on: RecordingScreen())
         }
     }
 }
