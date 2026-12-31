@@ -44,9 +44,10 @@ final class OrderController: UIViewController {
         update()
     }
 
-    override func viewWillDisappear(_ animated: Bool) {
-        super.viewWillDisappear(animated)
-        if isMovingFromParent { screen.isLeaving() }
+    /// Comes at the start of the way back, when `viewWillDisappear` doesn’t know yet that it is one.
+    override func willMove(toParent parent: UIViewController?) {
+        super.willMove(toParent: parent)
+        if parent == nil { screen.isLeaving() }
     }
 
     /// Comes only when the way back was really taken, and not when a swipe from the edge was given up.
