@@ -63,6 +63,26 @@ test("a price with too many decimals says how many there may be", async () => {
   assert.equal(without.form.limitPrice?.problem, "Tulis harga tanpa desimal.");
 });
 
+test("a number that can only get worse says so while the person types", async () => {
+  const world = await World.open(withoutDecimals);
+  world.page.type("quantity", "1,12345678");
+  assert.equal(world.form.quantity?.problem, "");
+  world.page.type("quantity", "1,123456789");
+  assert.equal(world.form.quantity?.problem, "Terlalu banyak desimal. Maksimal 8.");
+  world.page.type("quantity", "123456789012");
+  assert.equal(world.form.quantity?.problem, "");
+  world.page.type("quantity", "1234567890123");
+  assert.equal(world.form.quantity?.problem, "Angka ini terlalu besar.");
+  void world.page.review();
+  assert.deepEqual(world.sent("order.review"), []);
+
+  const turkish = await World.open(limitOnly);
+  turkish.page.type("limitPrice", "1234567890123");
+  assert.equal(turkish.form.limitPrice?.problem, "Bu sayı çok büyük.");
+  turkish.page.type("limitPrice", "1,123456789");
+  assert.equal(turkish.form.limitPrice?.problem, "Çok fazla ondalık basamak var. En fazla 2 olabilir.");
+});
+
 test("a number that is not finished yet is not called wrong until the field is left", async () => {
   for (const [text, problem] of [
     ["1,", "Angka ini tidak valid."], ["0", "Masukkan angka lebih dari nol."],

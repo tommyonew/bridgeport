@@ -81,6 +81,21 @@ test("a price has no more decimals than the app allows", () => {
   assert.deepEqual(readField("10,0", priceWithoutDecimals), { amount: 10_00000000n });
 });
 
+test("a number that no message can hold says why", () => {
+  for (const text of ["1,123456789", "0.000000001", "999999999999,123456789", "1,500000000"]) {
+    assertProblem(text, "too_many_decimals");
+    assertProblem(text, "too_many_decimals", priceWithoutDecimals);
+  }
+  for (const text of ["1234567890123", "1234567890123,5", "1234567890123,", "1234567890123,123456789", "9".repeat(40)]) {
+    assertProblem(text, "too_large");
+    assertProblem(text, "too_large", priceWithoutDecimals);
+  }
+  assert.deepEqual(readField("999999999999,12345678", quantity), { amount: 999_999_999_999_12345678n });
+  for (const text of ["0123456789012345", "01,123456789", "1,12345678x", "1234567890123x", "-1234567890123"]) {
+    assertProblem(text, "not_an_amount");
+  }
+});
+
 test("zero, nothing and no number are problems of their own", () => {
   assertProblem("0", "zero");
   assertProblem("0,00", "zero");

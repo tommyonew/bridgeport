@@ -63,6 +63,12 @@ test("the order that is open may be this one, so it is not called another one", 
   ]);
 });
 
+test("the price that did not come says the same in each language", () => {
+  assert.deepEqual([texts.en.priceFailed, texts.id.priceFailed, texts.tr.priceFailed], [
+    "The price couldn’t be updated.", "Harga gagal diperbarui.", "Fiyat güncellenemedi.",
+  ]);
+});
+
 test("the way back names the prices", () => {
   assert.deepEqual([texts.en.backToPrices, texts.id.backToPrices, texts.tr.backToPrices], [
     "Back to prices", "Kembali ke daftar harga", "Fiyatlara dön",
