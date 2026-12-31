@@ -152,7 +152,7 @@ extension WebViewTests {
 /// All ways to end a visit while its sheet is open.
 @MainActor
 enum LeavingThePage: CaseIterable {
-    case thePageClosesItself, thePageLoadsItselfAgain, thePersonLeaves, thePersonTriesAgain
+    case thePageClosesItself, thePageLoadsItselfAgain, thePersonLeaves, thePersonTriesAgain, theWebProcessEnds
 
     func leave(_ app: TestApp, _ webView: WKWebView) async throws {
         switch self {
@@ -160,6 +160,7 @@ enum LeavingThePage: CaseIterable {
         case .thePageLoadsItselfAgain: try await webView.run("location.reload()")
         case .thePersonLeaves: app.page?.close()
         case .thePersonTriesAgain: app.page?.tryAgain()
+        case .theWebProcessEnds: try app.endWebProcess()
         }
     }
 }
