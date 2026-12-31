@@ -6,27 +6,36 @@ public struct LocalVersion: Hashable, Sendable {
     public let currency: String
     public let format: AmountFormat
     public let orderTypes: [OrderType]
+    /// What the sheet says before an order, from top to bottom.
     public let notices: [AppText]
+    /// In the order of the list.
     public let coins: [Coin]
 
-    public var priceDecimals: Int { -1 }
+    /// The page learns this number only from the format. A second one could differ from it.
+    public var priceDecimals: Int { format.decimals }
 
+    /// Nil when the settings don't fit together, or when a coin is nil because it was written wrongly.
     public init?(
         languages: [Language], currency: String, format: AmountFormat, orderTypes: [OrderType], notices: [AppText],
         coins: [Coin?]
     ) {
+        let written = coins.compactMap { $0 }
+        guard !coins.isEmpty, written.count == coins.count, Set(written.map(\.symbol)).count == coins.count,
+            !orderTypes.isEmpty, (0...8).contains(format.decimals),
+            written.map(\.startPrice.value).allSatisfy({ $0.rounded(to: format.decimals) == $0 })
+        else { return nil }
         self.languages = languages
         self.currency = currency
         self.format = format
         self.orderTypes = orderTypes
         self.notices = notices
-        self.coins = coins.compactMap { $0 }
+        self.coins = written
     }
 
-    public static func named(_ word: String) -> LocalVersion? {
-        let format = AmountFormat(sign: "", group: "", decimal: "", decimals: 0)
-        return LocalVersion(languages: [], currency: "", format: format, orderTypes: [], notices: [], coins: [])
+    /// `preferred` are the languages of the phone as in `Locale.preferredLanguages`, for example `id-ID`. The first
+    /// one that this version has is taken, because iOS chooses the language of its own texts in the same way.
+    public func language(for preferred: [String]) -> Language {
+        let codes = preferred.map { String($0.prefix { $0 != "-" }) }
+        return codes.compactMap(Language.init).first(where: languages.contains) ?? .en
     }
-
-    public func language(for preferred: [String]) -> Language { preferred.count == 1 ? .en : .id }
 }

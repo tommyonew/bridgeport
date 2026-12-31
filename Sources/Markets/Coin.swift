@@ -6,10 +6,12 @@ public struct Coin: Hashable, Sendable {
     public let name: String
     public let startPrice: Amount
 
+    /// Nil when the symbol or the price doesn't fit into a message, or when the price is zero.
     public init?(_ symbol: String, name: String, startPrice: String) {
-        guard let symbol = Symbol(rawValue: "XX"), let startPrice = Amount("0") else { return nil }
+        guard let symbol = Symbol(rawValue: symbol), let startPrice = Amount(startPrice), startPrice.value > 0
+        else { return nil }
         self.symbol = symbol
-        self.name = ""
+        self.name = name
         self.startPrice = startPrice
     }
 }
