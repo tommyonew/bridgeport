@@ -1,3 +1,4 @@
+import BridgeContract
 import Foundation
 import OrderPage
 import Testing
@@ -45,3 +46,5 @@ func wait(
         try await Task.sleep(for: .milliseconds(2))
     }
 }
+
+func symbol(_ text: String) throws -> Symbol { try #require(Symbol(rawValue: text)) }
