@@ -9,7 +9,7 @@ struct PageEdgeTests {
         let page = try OpenPage(session: .withBothTypes())
         page.app.refuseNext(.badBody)
         try await page.wait(for: "the button") {
-            try await page.run("return document.getElementById('start-again')?.checkVisibility() ?? false") as? Bool == true
+            try await page.shows("Try again")
         }
         #expect(try await page.attribute("hidden", of: "form") != nil)
         try await page.tap("start-again")
@@ -52,6 +52,8 @@ struct PageEdgeTests {
         try await page.reviewWithDoubt()
         try await page.send(.appActive(false))
         try await page.waitUntilItShows("Yeni emir ver")
+        let margin = textSize == 53 ? "8px" : "16px"
+        #expect(try await page.look("paddingLeft", of: "body") == [margin], "a large text needs the room")
         #expect(try await page.layoutFaults() == [])
     }
 

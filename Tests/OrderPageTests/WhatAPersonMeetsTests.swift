@@ -18,7 +18,8 @@ struct WhatAPersonMeetsTests {
     @Test func beforeTheScriptRunsNothingCanBeTapped() async throws {
         let page = try OpenPage(session: .withBothTypes(), runsScripts: false)
         try await page.wait(for: "the document") {
-            try await page.run("return document.readyState === 'complete' && document.forms.length === 1") as? Bool == true
+            let isThere = try await page.run("return document.readyState === 'complete' && document.forms.length === 1")
+            return isThere as? Bool == true
         }
         let controls = try await page.run(
             """
@@ -177,8 +178,10 @@ struct WhatAPersonMeetsTests {
             const changes = [];
             const watch = new MutationObserver((records) => changes.push(...records));
             watch.observe(document.documentElement, { subtree: true, childList: true, characterData: true });
-            const send = (price) => window.bridge.receive({ v: 1, name: "price.changed", body: { symbol: "KOI", price } });
-            const count = (price) => { send(price); return watch.takeRecords().map(({ target }) => target.id); };
+            const count = (price) => {
+              window.bridge.receive({ v: 1, name: "price.changed", body: { symbol: "KOI", price } });
+              return watch.takeRecords().map(({ target }) => target.id);
+            };
             return [count("10450"), count("10500")];
             """)
         #expect(changes as? [[String]] == [[], ["price-amount"]])
@@ -193,6 +196,19 @@ struct WhatAPersonMeetsTests {
                 field.form.autocomplete].join(" "));
             """)
         #expect(fields as? [String] == ["quantity text decimal off false off", "limitPrice text decimal off false off"])
+    }
+
+    /// Labels are bold, notes keep a distance, cards have an edge, and a red line stands beside what is wrong.
+    @Test func eachPartHasItsLook() async throws {
+        let page = try await openForm()
+        try await page.tap("limit")
+        for field in ["quantity", "limitPrice"] { try await page.type("15", into: field) }
+        try await page.send(.appActive(false))
+        #expect(try await page.look("fontWeight", of: "#side, #type, label[for]") == ["600", "600", "600", "600"])
+        #expect(try await page.look("marginTop", of: "#price-note, [id$=-understood]") == ["6px", "6px", "6px"])
+        #expect(try await page.look("borderRadius", of: "section:has(h1), #notice") == ["12px", "12px"])
+        for field in ["quantity", "limitPrice"] { try await page.type("abc", into: field) }
+        #expect(try await page.look("borderLeftWidth", of: "[id$=-problem][role=alert]") == ["4px", "4px"])
     }
 
     @Test func theTextIsAsLargeAsThePersonHasSetIt() async throws {

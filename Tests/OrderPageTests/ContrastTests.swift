@@ -13,7 +13,8 @@ struct ContrastTests {
         try await page.waitUntilItShows("Rp10.450")
         try await page.tap("limit")
         try await page.type("abc", into: "limitPrice")
-        let isDark = try await page.run("return matchMedia('(prefers-color-scheme: dark)').matches") as? Bool
+        let isDark = try await page.run(
+            "return getComputedStyle(document.documentElement).backgroundColor.match(/\\d+/)[0] < 128") as? Bool
         #expect(isDark == (look == .darkAqua))
 
         let contrasts = try #require(try await page.run(measuring) as? [String: Double])

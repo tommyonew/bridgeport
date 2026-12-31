@@ -97,6 +97,13 @@ struct OpenPage {
             """, ["id": id]) as? String
     }
 
+    /// One value of the style, for each element that the selector finds.
+    func look(_ property: String, of selector: String) async throws -> [String]? {
+        try await run(
+            "return [...document.querySelectorAll(selector)].map((element) => getComputedStyle(element)[property])",
+            ["selector": selector, "property": property]) as? [String]
+    }
+
     /// The choices that are marked, for the eye and for VoiceOver.
     func marked() async throws -> [String]? {
         try await run("return [...document.querySelectorAll(':checked')].map((choice) => choice.id)") as? [String]
@@ -131,7 +138,7 @@ struct OpenPage {
                 return left < -0.5 || right > innerWidth + 0.5;
               });
             };
-            const isTooLow = (element) => element.matches("button, label:has(input), input:not([type=radio])")
+            const isTooLow = (element) => element.matches("button, input")
               && element.getBoundingClientRect().height < 44;
             return [
               ...seen.filter(isTooWide).map((element) => `${element.id || element.tagName} is too wide`),

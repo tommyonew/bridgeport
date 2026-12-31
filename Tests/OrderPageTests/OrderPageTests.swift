@@ -83,6 +83,8 @@ struct OrderPageTests {
         page.app.loseNext()
         try await page.tap("close")
         try await page.waitUntilItShows("Aplikasi tidak merespons.")
+        #expect(try await page.look("marginTop", of: "#close-problem") == ["6px"])
+        #expect(try await !page.shows("Masukkan jumlah."), "closing reviews nothing")
         for _ in 1...2 { try await page.tap("close") }
         try await page.wait(for: "the next question") { page.app.requests.count == 4 }
         #expect(try await page.attribute("aria-disabled", of: "close") == "true")
