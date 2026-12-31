@@ -5,8 +5,8 @@ import Foundation
 /// The app's end of the bridge. The app makes one when it starts and keeps it, because it remembers the confirmed
 /// orders. All screens share it, one after the other.
 ///
-/// A screen may call the bridge and its page from inside every callback. Such a call waits until the callback is over and
-/// all that belongs to it is done, so its effect can't be seen before that.
+/// A screen may call the bridge and its page from inside every callback. Such a call waits until the callback is over
+/// and all that belongs to it is done, so its effect can't be seen before that.
 @MainActor
 public final class WebBridge {
     /// The orders that a person has confirmed, as they stood on the sheet.
