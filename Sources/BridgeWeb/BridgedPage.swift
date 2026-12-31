@@ -19,6 +19,11 @@ public final class BridgedPage {
         var hasSession = false
         /// Of the message that opened the sheet. When it is let go, WebKit tells the page that no answer will come.
         var waitingReply: Reply?
+
+        @MainActor func takeAway() {
+            timeToStart.cancel()
+            view.removeFromSuperview()
+        }
     }
 
     init(of symbol: Symbol, on screen: any PageScreen, bridge: WebBridge) {
@@ -27,41 +32,57 @@ public final class BridgedPage {
         self.bridge = bridge
     }
 
+    /// A screen may let go of the page without a word, and stay.
+    deinit {
+        guard let load else { return }
+        Task { @MainActor in load.takeAway() }
+    }
+
     /// The person tapped “Confirm” on this sheet.
     public func confirm(_ review: Review) {
-        decide(bridge.host.confirm(review))
+        ifStillOpen { [self] in decide(bridge.host.confirm(review)) }
     }
 
     /// The person tapped “Cancel” or swiped the sheet down.
     public func cancel(_ review: Review) {
-        decide(bridge.host.cancel(review))
+        ifStillOpen { [self] in decide(bridge.host.cancel(review)) }
     }
 
     /// Loads the page once more, in a new visit.
     public func tryAgain() {
-        guard bridge.openPage === self else { return }
-        startVisit()
+        ifStillOpen { [self] in startVisit() }
     }
 
     /// The person has left the screen. An open sheet closes without an order.
     public func close() {
-        guard bridge.openPage === self else { return }
-        bridge.openPage = nil
-        carryOut(bridge.host.endVisit())
-        takeAway()
+        ifStillOpen { [self] in
+            carryOut(bridge.host.endVisit())
+            takeAway()
+            bridge.openPage = nil
+        }
+    }
+
+    /// Another screen may have taken the place of this one, also while the call was waiting for its turn.
+    private func ifStillOpen(_ step: @escaping () -> Void) {
+        bridge.inTurn { [self] in
+            if bridge.openPage === self { step() }
+        }
     }
 }
 
 // What WebKit and the clock report. It belongs to a visit, and only the current one counts.
 extension BridgedPage {
     func receive(_ message: Any, from sender: Sender, in visit: Visit, reply: @escaping Reply) {
-        let market = bridge.market()
-        carryOut(bridge.host.receive(message, from: sender, in: visit, market: market), answering: reply)
+        bridge.inTurn { [self] in
+            let market = bridge.market()
+            carryOut(bridge.host.receive(message, from: sender, in: visit, market: market), answering: reply)
+        }
     }
 
     func loadsItselfAgain(in visit: Visit) {
-        guard load?.visit == visit else { return }
-        startVisit()
+        bridge.inTurn { [self] in
+            if load?.visit == visit { startVisit() }
+        }
     }
 
     func openOutside(_ link: URL) {
@@ -69,14 +90,15 @@ extension BridgedPage {
     }
 
     func webProcessEnded(in visit: Visit) {
-        carryOut(bridge.host.webProcessEnded(in: visit, at: bridge.clock.now()))
+        bridge.inTurn { [self] in carryOut(bridge.host.webProcessEnded(in: visit, at: bridge.clock.now())) }
     }
 
     private func timeToStartIsOver(in visit: Visit) {
-        carryOut(bridge.host.timeToStartIsOver(in: visit))
+        bridge.inTurn { [self] in carryOut(bridge.host.timeToStartIsOver(in: visit)) }
     }
 }
 
+// All of this happens in a turn of the bridge.
 extension BridgedPage {
     func startVisit() {
         carryOut(bridge.host.startVisit())
@@ -146,8 +168,7 @@ extension BridgedPage {
     }
 
     private func takeAway() {
-        load?.timeToStart.cancel()
-        load?.view.removeFromSuperview()
+        load?.takeAway()
         load = nil
     }
 }

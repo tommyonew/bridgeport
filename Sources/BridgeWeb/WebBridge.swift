@@ -4,6 +4,9 @@ import Foundation
 
 /// The app's end of the bridge. The app makes one when it starts and keeps it, because it remembers the confirmed
 /// orders. All screens share it, one after the other.
+///
+/// A screen may call the bridge and its page from inside every callback. Such a call waits until the callback is over and
+/// all that belongs to it is done, so its effect can't be seen before that.
 @MainActor
 public final class WebBridge {
     /// The orders that a person has confirmed, as they stood on the sheet.
@@ -18,6 +21,8 @@ public final class WebBridge {
     private let files: PageFiles
     private(set) var prepared: PageView?
     private var keepsOnePrepared = false
+    /// The first one is being carried out, the others wait.
+    private var turns: [() -> Void] = []
 
     /// Every bridge that is still there, by the folder of its page.
     private static let bridges = NSMapTable<NSURL, WebBridge>.strongToWeakObjects()
@@ -41,17 +46,19 @@ public final class WebBridge {
 
     /// Opens the page for this coin. If another screen still has one open, that one is closed first.
     public func open(_ symbol: Symbol, on screen: any PageScreen) -> BridgedPage {
-        let leftover = host.endVisit()
-        openPage?.makeRoom(leftover)
         let page = BridgedPage(of: symbol, on: screen, bridge: self)
-        openPage = page
-        page.startVisit()
+        inTurn { [self] in
+            let leftover = host.endVisit()
+            openPage?.makeRoom(leftover)
+            openPage = page
+            page.startVisit()
+        }
         return page
     }
 
     /// Tells the open page. Without a page that has its session, nobody hears it.
     public func send(_ event: Event) {
-        openPage?.send(event)
+        inTurn { [self] in openPage?.send(event) }
     }
 
     /// Makes the next opening faster. From now on, one web view waits for it, and is replaced when it has been used.
@@ -64,6 +71,17 @@ public final class WebBridge {
     public func dropPreparedView() {
         keepsOnePrepared = false
         prepared = nil
+    }
+
+    /// One thing is carried out to its end before the next. Otherwise a call from inside a callback would start a visit
+    /// in the middle of another one, and the rest of that one would take the new page away.
+    func inTurn(_ turn: @escaping () -> Void) {
+        turns.append(turn)
+        guard turns.count == 1 else { return }
+        while let next = turns.first {
+            next()
+            turns.removeFirst()
+        }
     }
 
     func takeView() -> PageView {
