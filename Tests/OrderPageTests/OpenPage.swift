@@ -5,8 +5,15 @@ import WebKit
 /// The built page in a real web view.
 @MainActor
 struct OpenPage {
+    enum Fault: Error, Equatable {
+        case noAnswer
+        case unreachable(String, because: String)
+    }
+
     let app: PretendApp
     let webView: WKWebView
+    /// How long the page may take for an answer, and a test for its patience.
+    var limit = Duration.seconds(5)
 
     init(session: Session, width: Double = 390) throws {
         app = PretendApp(session: session)
@@ -113,13 +120,13 @@ struct OpenPage {
         return shown?.contains(text) == true
     }
 
-    /// Looks again every few milliseconds, for at most 5 seconds.
+    /// Looks again every few milliseconds until the limit.
     func wait(
         for what: String, at place: SourceLocation = #_sourceLocation, _ isThere: () async throws -> Bool
     ) async throws {
-        let end = ContinuousClock.now + .seconds(5)
+        let end = ContinuousClock.now + limit
         while try await !isThere() {
-            try #require(ContinuousClock.now < end, "“\(what)” didn't come in 5 seconds", sourceLocation: place)
+            try #require(ContinuousClock.now < end, "“\(what)” didn't come in \(limit)", sourceLocation: place)
             try await Task.sleep(for: .milliseconds(5))
         }
     }

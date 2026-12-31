@@ -3,7 +3,7 @@ import Testing
 import WebKit
 
 /// What seldom happens, and how the page looks when it does.
-@MainActor @Suite(.serialized)
+@MainActor @Suite(.serialized, .timeLimit(.minutes(1)))
 struct PageEdgeTests {
     @Test func aSessionThatWasRefusedCanBeAskedForAgain() async throws {
         let page = try OpenPage(session: .withBothTypes())

@@ -3,7 +3,7 @@ import Testing
 import WebKit
 
 /// One after the other, because each test has a web process of its own.
-@MainActor @Suite(.serialized)
+@MainActor @Suite(.serialized, .timeLimit(.minutes(1)))
 struct OrderPageTests {
     @Test func theFormStartsAndAsksForAReview() async throws {
         let page = try OpenPage(session: .withBothTypes())
