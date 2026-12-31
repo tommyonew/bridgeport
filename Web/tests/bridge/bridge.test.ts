@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readAmount } from "../../bridge/amount.ts";
+import { BridgeError } from "../../bridge/error.ts";
 import { Bridge, type Connection } from "../../bridge/index.ts";
 import { examples } from "./examples.ts";
 import { watch, World } from "./world.ts";
@@ -116,4 +117,12 @@ test("an event that does not fit is an error for the app and never reaches the p
   const version2 = exampleMessage("event-price-changed-version-2");
   assert.throws(() => world.bridge.receive(version2), { name: "BridgeError", reason: "bad_version" });
   assert.deepEqual(world.events, []);
+});
+
+test("an error of the page itself is not hidden", async () => {
+  const onEvent = () => { throw new BridgeError("unknown_message"); };
+  const answer = { get v() { throw new RangeError("A fault of the page."); } };
+  const bridge = new Bridge({ send: async () => answer, wait: () => new Promise(() => {}), onEvent });
+  assert.throws(() => bridge.receive(exampleMessage("event-app-active")), { name: "BridgeError" });
+  await assert.rejects(bridge.ask("page.close", {}), { name: "RangeError" });
 });

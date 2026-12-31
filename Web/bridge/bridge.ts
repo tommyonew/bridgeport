@@ -53,7 +53,8 @@ export class Bridge {
     try {
       answer = await this.#connection.send(message);
     } catch {
-      // The message never arrived, so waiting for the limit would help nobody.
+      // No answer will come any more, so waiting for the limit would help nobody. The app may still have got the
+      // message: after an `order.review` the page keeps its order number, or it could order twice.
       return noAnswer;
     }
     return readReply(name, answer);
