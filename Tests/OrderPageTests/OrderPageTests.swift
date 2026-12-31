@@ -12,7 +12,7 @@ struct OrderPageTests {
         try await page.type("1,5", into: "quantity")
         try await page.waitUntilItShows("Dibaca sebagai 1,5 KOI")
         try await page.tap("review")
-        try await page.tap("review")
+        #expect(try await page.isSwitchedOff("review"))
         try await page.waitUntilItShows("Menunggu konfirmasi Anda…")
 
         let order = try #require(page.app.orders.first)

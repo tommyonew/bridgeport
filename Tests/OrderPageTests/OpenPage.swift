@@ -27,19 +27,45 @@ struct OpenPage {
     /// Values go to the page as arguments and never into the text of the script.
     @discardableResult
     func run(_ script: String, _ arguments: [String: Any] = [:]) async throws -> Any? {
-        try await webView.callAsyncJavaScript(script, arguments: arguments, in: nil, contentWorld: .page)
+        let call = Call()
+        webView.callAsyncJavaScript(script, arguments: arguments, in: nil, in: .page) { call.result = $0 }
+        let end = ContinuousClock.now + limit
+        while ContinuousClock.now < end {
+            if let result = call.result { return try result.get() }
+            try await Task.sleep(for: .milliseconds(1))
+        }
+        throw Fault.noAnswer
+    }
+
+    /// WebKit waits for a promise of the page without end. So a test looks for the result instead of awaiting it.
+    private final class Call {
+        var result: Result<Any, any Error>?
     }
 
     func send(_ event: Event) async throws {
         try await run("window.bridge.receive(message)", ["message": event.json.object])
     }
 
+    /// Taps in the middle of a control, and fails where a person couldn't.
     func tap(_ id: String) async throws {
-        try await run("document.getElementById(id).click()", ["id": id])
+        let obstacle = try await run(
+            """
+            const control = document.getElementById(id);
+            control.scrollIntoView({ block: "center" });
+            const { left, top, width, height } = control.getBoundingClientRect();
+            if (!control.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return "hidden";
+            if (width === 0 || height === 0) return "without a size";
+            if (control.matches(":disabled")) return "switched off";
+            const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+            if (!control.contains(hit)) return `covered by ${hit?.id || hit?.tagName}`;
+            hit.click();
+            """, ["id": id])
+        if let obstacle = obstacle as? String { throw Fault.unreachable(id, because: obstacle) }
     }
 
     /// Types as a keyboard does, and leaves the field.
     func type(_ text: String, into id: String) async throws {
+        try await tap(id)
         try await run(
             """
             const field = document.getElementById(id);
