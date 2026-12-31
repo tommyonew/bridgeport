@@ -2,8 +2,8 @@ import BridgeWeb
 import Testing
 import WebKit
 
-/// The page writes its form only after it has its session. So the screen waits until that is drawn, or a person would see
-/// neither the placeholder nor the form.
+/// The page writes its form only after it has its session. So the screen waits until that is drawn, or a person would
+/// see neither the placeholder nor the form.
 extension WebViewTests {
     @Test func theScreenHearsReadyOnlyAfterThePageHasDrawnTwoFrames() async throws {
         let app = try TestApp(folder: PageFolder(start: heldFrames))

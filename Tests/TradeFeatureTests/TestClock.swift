@@ -42,8 +42,8 @@ final class TestClock: Clock {
         }
     }
 
-    /// Comes back when everything that has just begun to wait has looked at the clock, and has rung if its time was over.
-    /// The main actor takes the tasks in their order, and this one is the last.
+    /// Comes back when everything that has just begun to wait has looked at the clock, and has rung if its time was
+    /// over. The main actor takes the tasks in their order, and this one is the last.
     @MainActor func letTheNewOnesLook() async throws {
         try await ring(after: .zero) {}.value
     }
@@ -52,6 +52,8 @@ final class TestClock: Clock {
     @MainActor func letTheSleeperLook() async throws {
         try await wait(for: "one that sleeps") { sleepers == 1 }
         let looks = state.withLock { $0.looks }
-        while state.withLock({ $0.sleepers > 0 && $0.looks < looks + 2 }) { try await Task.sleep(for: .milliseconds(2)) }
+        while state.withLock({ $0.sleepers > 0 && $0.looks < looks + 2 }) {
+            try await Task.sleep(for: .milliseconds(2))
+        }
     }
 }
