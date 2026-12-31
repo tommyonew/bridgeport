@@ -21,7 +21,8 @@ struct ScriptTests {
         #"view.callAsyncJavaScript(script, arguments: [:])"#,
         "view.callAsyncJavaScript(\n    \"\"\"\n    receive(\\(text))\n    \"\"\", arguments: [:])",
         ##"view.callAsyncJavaScript(#"receive(\#(text))"#, arguments: [:])"##,
-        #"view.evaluateJavaScript("receive()")"#, #"WKUserScript(source: "let a = \(text)", injectionTime: .atDocumentEnd)"#,
+        #"view.evaluateJavaScript("receive()")"#,
+        #"WKUserScript(source: "let a = \(text)", injectionTime: .atDocumentEnd)"#,
         "WKUserScript(source: script, injectionTime: .atDocumentEnd)",
     ])
     func aScriptThatIsPutTogetherIsFound(code: String) {

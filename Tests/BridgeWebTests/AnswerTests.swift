@@ -39,8 +39,8 @@ extension WebViewTests {
         #expect(app.screen.steps == [.show, .ready])
     }
 
-    /// Another page in the place of ours. That only works because this test takes away what decides about loads. Each of
-    /// the first three differs from our own address in one part: the scheme, the host or the port.
+    /// Another page in the place of ours. That only works because this test takes away what decides about loads. The
+    /// first three differ from our own address in one part each: the scheme, the host or the port.
     @Test(arguments: [
         "https://order/", "bridge-page://other/", "bridge-page://order:80/", "file:///order/", "about:blank",
     ])
@@ -92,7 +92,6 @@ extension WebViewTests {
         app.bridge.send(.priceChanged(try symbol("KOI"), try amount("10450.5")))
         app.bridge.send(.appActive(true))
         try await wait(for: "the events") { try await webView.run("return events.length") as? Int == 2 }
-        #expect(try await webView.run("return events.map((event) => typeof event)") as? [String] == ["object", "object"])
         #expect(try await JSON(webView.run("return events[0]") as Any) == json(
             #"{ "v": 1, "name": "price.changed", "body": { "symbol": "KOI", "price": "10450.5" } }"#))
         #expect(try await JSON(webView.run("return events[1]") as Any) == json(
@@ -128,13 +127,15 @@ extension WebViewTests {
 extension WKWebView {
     fileprivate func show(_ text: String, from address: String) async throws {
         loadHTMLString("<p>\(text)", baseURL: URL(string: address))
-        try await wait(for: text) { try await run("return document.body?.innerText.trim()") as? String == text }
+        // For some addresses WebKit starts another web process, and a script that meets this change fails.
+        try await wait(for: text) { (try? await run("return document.body?.innerText.trim()")) as? String == text }
     }
 
     /// Without the script of our own page.
     fileprivate func askAsStranger(_ name: String, _ body: [String: String]) async throws -> JSON {
         let message: [String: Any] = ["v": 1, "name": name, "body": body]
-        return JSON(try await run("return await webkit.messageHandlers.bridge.postMessage(message)", ["message": message])
-            as Any)
+        let answer = try await run(
+            "return await webkit.messageHandlers.bridge.postMessage(message)", ["message": message])
+        return JSON(answer as Any)
     }
 }

@@ -47,7 +47,8 @@ private final class Trial {
     init(_ cause: Cause, _ callback: RecordingScreen.Callback, _ call: Call) throws {
         (self.cause, self.callback, self.call) = (cause, callback, call)
         koi = try symbol("KOI")
-        app = try TestApp(folder: PageFolder(start: cause == .theTimeLimit ? "window.isLoaded = true;" : "await start();"))
+        let start = cause == .theTimeLimit ? "window.isLoaded = true;" : "await start();"
+        app = try TestApp(folder: PageFolder(start: start))
     }
 
     var first: RecordingScreen { app.screen }
