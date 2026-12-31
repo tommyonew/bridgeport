@@ -41,8 +41,12 @@ public final class WebBridge {
         files = PageFiles(folder: folder)
         // As a text, because an address with a slash at its end is another one.
         let key = files.folder.path as NSString
-        precondition(Self.bridges.object(forKey: key) == nil, "A second bridge wouldn't know the orders of the first.")
-        Self.bridges.setObject(self, forKey: key)
+        // Now and then, the table leaves its bridges in the current pool, and they would stay until that is emptied.
+        autoreleasepool {
+            let other = Self.bridges.object(forKey: key)
+            precondition(other == nil, "A second bridge wouldn't know the orders of the first.")
+            Self.bridges.setObject(self, forKey: key)
+        }
     }
 
     /// Opens the page for this coin. If another screen still has one open, that one is closed first.
