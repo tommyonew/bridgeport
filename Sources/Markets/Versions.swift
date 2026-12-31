@@ -31,7 +31,7 @@ extension LocalVersion {
         languages: [.tr, .en],
         currency: "TRY",
         format: AmountFormat(sign: "₺", group: ".", decimal: ",", decimals: 2),
-        percentSign: .afterTheNumber,
+        percentSign: .beforeTheNumber,
         orderTypes: [.limit],
         notices: [.priceRisk, .noAdvice],
         coins: [
