@@ -15,15 +15,21 @@ private let messages: [Message] = [
 ])
 func anotherAddressIsNotAllowed(address: [String]) throws {
     var page = try OpenPage()
-    let stranger = Sender(scheme: address[0], host: address[1], isMainFrame: true)
+    let stranger = Sender(scheme: address[0], host: address[1], port: 0, isMainFrame: true)
     #expect(page.send(priceRead, from: stranger) == refused(.notAllowed))
     #expect(page.send(message("page.close"), from: stranger) == refused(.notAllowed))
     #expect(page.send(priceRead) == [.answer(.price(try symbol("KOI"), try amount("10450")))])
 }
 
+@Test func anotherPortIsNotAllowed() throws {
+    var page = try OpenPage()
+    let stranger = Sender(scheme: "bridge-page", host: "order", port: 8080, isMainFrame: true)
+    #expect(page.send(priceRead, from: stranger) == refused(.notAllowed))
+}
+
 @Test func aFrameOfOurOwnPageIsNotAllowed() throws {
     var page = try OpenPage()
-    let frame = Sender(scheme: "bridge-page", host: "order", isMainFrame: false)
+    let frame = Sender(scheme: "bridge-page", host: "order", port: 0, isMainFrame: false)
     #expect(page.send(priceRead, from: frame) == refused(.notAllowed))
     #expect(page.send(message("page.close"), from: frame) == refused(.notAllowed))
     #expect(page.send(priceRead) == [.answer(.price(try symbol("KOI"), try amount("10450")))])
@@ -34,7 +40,7 @@ func anotherAddressIsNotAllowed(address: [String]) throws {
     var page = try OpenPage()
     for message in messages {
         for isMainFrame in [true, false] {
-            let stranger = Sender(scheme: "https", host: "example.com", isMainFrame: isMainFrame)
+            let stranger = Sender(scheme: "https", host: "example.com", port: 0, isMainFrame: isMainFrame)
             #expect(page.send(message, from: stranger) == refused(.notAllowed), "\(message)")
         }
     }
@@ -43,7 +49,7 @@ func anotherAddressIsNotAllowed(address: [String]) throws {
 @Test func theMessageOfAStrangerIsNotRead() throws {
     var page = try OpenPage()
     let watched = WatchedMessage()
-    let frame = Sender(scheme: "bridge-page", host: "order", isMainFrame: false)
+    let frame = Sender(scheme: "bridge-page", host: "order", port: 0, isMainFrame: false)
     #expect(page.send(watched, from: frame) == refused(.notAllowed))
     #expect(watched.reads == 0)
     #expect(page.send(watched) == refused(.badVersion))

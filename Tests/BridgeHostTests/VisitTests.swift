@@ -69,7 +69,7 @@ private let sessionStart = message("session.start", ["symbol": "KOI"])
 @Test func aStrangerOfAnOldVisitGetsTheSameAnswerAsEveryStranger() throws {
     var page = try OpenPage()
     #expect(page.host.startVisit().visit != nil)
-    let stranger = Sender(scheme: "https", host: "example.com", isMainFrame: true)
+    let stranger = Sender(scheme: "https", host: "example.com", port: 0, isMainFrame: true)
     #expect(page.send(priceRead, from: stranger) == refused(.notAllowed))
 }
 
@@ -101,7 +101,7 @@ private let sessionStart = message("session.start", ["symbol": "KOI"])
 @Test func aRefusedSessionIsNoStart() throws {
     var page = try OpenPage()
     #expect(page.send(message("session.start", ["symbol": "NONE"])) == refused(.badBody))
-    let frame = Sender(scheme: "bridge-page", host: "order", isMainFrame: false)
+    let frame = Sender(scheme: "bridge-page", host: "order", port: 0, isMainFrame: false)
     #expect(page.send(sessionStart, from: frame) == refused(.notAllowed))
     #expect(page.host.timeToStartIsOver(in: page.visit) == [.endVisit(.failed)])
 }
@@ -144,6 +144,20 @@ func theSecondCrashWithinThirtySecondsEndsTheVisit(later: Duration) throws {
     page.visit = try #require(page.host.webProcessEnded(in: page.visit, at: .seconds(100)).visit)
     page.visit = try #require(page.host.webProcessEnded(in: page.visit, at: .milliseconds(130_001)).visit)
     #expect(page.host.webProcessEnded(in: page.visit, at: .seconds(140)) == [.endVisit(.failed)])
+}
+
+/// The cause is probably the same, whatever the person has done in between. They may always try again.
+@Test(arguments: [true, false])
+func aCrashCountsForTheNextFormToo(afterAFailure: Bool) throws {
+    var page = try OpenPage()
+    page.visit = try #require(page.host.webProcessEnded(in: page.visit, at: .seconds(100)).visit)
+    if afterAFailure {
+        #expect(page.host.webProcessEnded(in: page.visit, at: .seconds(110)) == [.endVisit(.failed)])
+    } else {
+        #expect(page.host.endVisit() == [])
+    }
+    page.visit = try #require(page.host.startVisit().visit)
+    #expect(page.host.webProcessEnded(in: page.visit, at: .seconds(125)) == [.endVisit(.failed)])
 }
 
 @Test func aCrashOfAnOldVisitDoesNotCount() throws {

@@ -149,8 +149,8 @@ extension RandomWalk {
 extension RandomWalk {
     private mutating func sendMessage() -> String? {
         let message = randomMessage()
-        let frame = Sender(scheme: "bridge-page", host: "order", isMainFrame: false)
-        let stranger = Sender(scheme: "https", host: "example.com", isMainFrame: true)
+        let frame = Sender(scheme: "bridge-page", host: "order", port: 0, isMainFrame: false)
+        let stranger = Sender(scheme: "https", host: "example.com", port: 0, isMainFrame: true)
         let sender = pick(mostly: .page, [frame, stranger], oneIn: 10)
         let visit = anyVisit()
         let actions = page.host.receive(message, from: sender, in: visit, market: page.market)
