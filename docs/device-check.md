@@ -2,8 +2,9 @@
 
 The interface tests run in the simulator. This is the part that a person did by hand, with both apps in their Release build.
 
-- **Phone:** not checked yet
-- **Date:** not checked yet
+- **Phone:** iPhone 11, iOS 27.3.1
+- **Date:** 2027-01-01
+- **Commit:** 3a9fd92, Release build
 
 ## Before
 
@@ -41,7 +42,7 @@ Each row says what has to happen. The last column says what did happen.
 | 8 | Type `1,25`, then `1.250` | `1,25` is understood. `1.250` is refused, with the two ways to write it | |
 | 9 | Turn on VoiceOver. Go from the list to a confirmed order, without looking | Everything that is needed is read aloud and can be reached | |
 | 10 | Set the largest text size, light and then dark. Look at the list, the form and the sheet | Nothing is cut off or unreadable, and every button can be reached | |
-| 11 | The 40 timed openings | The times are saved in `docs/results/` | |
+| 11 | The 40 timed openings | The times are saved in `docs/results/` | passed: [all 40 times](results/opening-times-iphone-11.txt) |
 
 Three more looks, because the simulator left a question there:
 
