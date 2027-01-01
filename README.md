@@ -22,7 +22,7 @@ It is a personal project, built with Claude Code. **Nothing is traded:** the coi
 | --- | --- |
 | Rules, contract and web view | [259 tests in Swift](docs/results/tests.md) on the Mac, those of the web view with a real `WKWebView`, and 181 tests in TypeScript |
 | Both apps | [17 interface tests](docs/results/tests.md) in the iOS Simulator, with Apple’s accessibility audit in light and dark, at normal and at the largest text size |
-| On a real iPhone | [Mostly checked by hand](docs/device-check.md) on an iPhone 11, the Indonesian version only. Two checks were left to the simulator. That found a fault the simulator had not shown: after a swipe back at the wrong moment, the page waited for an answer for good. It is repaired, and the swipe was tried again on the iPhone. The other checks were not repeated after that |
+| On a real iPhone | [Mostly checked by hand](docs/device-check.md) on an iPhone 11, the Indonesian version only. Two checks were left to the simulator. The check on the iPhone found a fault the simulator had not shown: after a swipe back at the wrong moment, the page waited for an answer for good. It is repaired, and the swipe was tried again on the iPhone. The other checks were not repeated after that |
 | Time to open the form | On the iPhone 11, [20 openings each](docs/results/opening-times-iphone-11.txt): median 111 ms with a web view prepared in advance (slowest 162 ms), 188 ms without (slowest 591 ms, the first form after the start) |
 
 What it doesn’t do, and what nobody has checked:
@@ -45,7 +45,7 @@ make app              # both apps and their interface tests in the simulator
 make verify           # both of the above
 ```
 
-Only to see the apps: `(cd Apps && xcodegen generate)`, open `Apps/Bridgeport.xcodeproj`, choose `BridgeportID` or `BridgeportTR` and run it on iOS 18 or later. The built page is in the repository. After a change in `Web/`, run `make page` first. For a real iPhone, [the check by hand](docs/device-check.md) begins with the steps. A free Apple account is enough.
+Only to see the apps: `(cd Apps && xcodegen generate)`, open `Apps/Bridgeport.xcodeproj`, choose `BridgeportID` or `BridgeportTR` and run it on iOS 18 or later (tried only on iOS 27.3). The built page is in the repository. After a change in `Web/`, run `make page` first. For a real iPhone, [the check by hand](docs/device-check.md) begins with the steps. A free Apple account is enough.
 
 ## How it works
 
@@ -95,7 +95,7 @@ Each message is checked in this order: address, main frame, contract, allowed he
 | `not_allowed` | Another address, or not the main frame |
 | `bad_version` | The version of the message isn’t 1 |
 | `unknown_message` | There is no such message |
-| `bad_body` | A field is missing, unknown, of the wrong type or out of range |
+| `bad_body` | A field is missing, unknown, of the wrong type or out of range, there is no such coin, or a confirmed order number comes with another order |
 | `not_available` | The message is right, but this version of the app doesn’t offer it, such as a market order in Turkey |
 | `busy` | A sheet is already open |
 
