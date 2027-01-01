@@ -114,3 +114,7 @@ The 95 files in [`Contract/examples`](Contract/examples) are the contract. The t
 With Claude Code, in nine slices. The rule for each slice with code: first a failing test, then the code, and then a review by another agent that had built none of it and tried to break it. The history mostly shows both steps as separate commits, `test(S03)` and then `feat(S03)`. One exception: the first steps of S07 were put into this order after the code existed, each with a real failing run.
 
 Nine reviews failed. Their findings were repaired, or accepted as small, before the merge.
+
+## Licence
+
+[MIT](LICENSE). You may use, change and share the code, as long as the copyright notice stays with it.
