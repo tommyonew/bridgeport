@@ -78,7 +78,7 @@ import XCTest
     /// Scrolls until the last element is on the screen as a whole, because an audit sees only what a person sees. The
     /// audits come on the way back: they change the text size for a moment, and after that nothing can be measured.
     private func audit(_ app: XCUIApplication, _ screen: String, downTo last: XCUIElement) throws {
-        let looks = hasLargestText ? [XCUIDevice.Appearance.light] : [.light, .dark]
+        let looks = [XCUIDevice.Appearance.light, .dark]
         var parts = 1
         for look in looks { keepPicture(of: app, screen, in: look) }
         while !last.isHittable || !app.frame.contains(last.frame) {
@@ -111,7 +111,7 @@ import XCTest
 
     private func keepPicture(of app: XCUIApplication, _ name: String, in look: XCUIDevice.Appearance) {
         show(look, in: app)
-        keepPicture(of: app, "\(name)-\(hasLargestText ? "largest" : look == .dark ? "dark" : "light")")
+        keepPicture(of: app, "\(name)-\(hasLargestText ? "largest-" : "")\(look == .dark ? "dark" : "light")")
     }
 
     /// The app follows a moment after the switch, and an audit before that would look at the wrong colours. So this

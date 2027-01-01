@@ -41,16 +41,16 @@ Each row says what has to happen. The last column says what did happen.
 | 7 | With the sheet open, go to the Home Screen, wait 10 seconds and come back | The sheet still shows the same order, and it can be confirmed or cancelled | passed |
 | 8 | Type `1,25`, then `1.250` | `1,25` is understood. `1.250` is refused, with the two ways to write it | `1,25` is understood, `1,250` and `1.350` are refused. The number keypad of this iPhone has only a comma |
 | 9 | Turn on VoiceOver. Go from the list to a confirmed order, without looking | Everything that is needed is read aloud and can be reached | |
-| 10 | Set the largest text size, light and then dark. Look at the list, the form and the sheet | Nothing is cut off or unreadable, and every button can be reached | |
+| 10 | Set the largest text size, light and then dark. Look at the list, the form and the sheet | Nothing is cut off or unreadable, and every button can be reached | **Not done on the iPhone.** In the simulator, `test_everyScreenPassesTheAccessibilityAuditWithTheLargestText` passes for both apps, and nothing is cut off on its pictures |
 | 11 | The 40 timed openings | The times are saved in `docs/results/` | passed: [all 40 times](results/opening-times-iphone-11.txt) |
 
 Three more looks, because the simulator left a question there:
 
 | | Do this | The question | Result |
 | --- | --- | --- | --- |
-| A | Tap a coin, go to the Home Screen at once, and come back after 10 seconds | Does the form open, or is there “The order form didn’t open.” with “Try again”? | |
+| A | Tap a coin, go to the Home Screen at once, and come back after 10 seconds | Does the form open, or is there “The order form didn’t open.” with “Try again”? | The form opens |
 | B | Tap into a field that is already filled | Where does the cursor stand? In the simulator, it stands at the start | At the start here too |
-| C | Tap “Review order” and swipe back from the left edge at the same moment, ten times | Is there ever an order, or a sheet that can’t be left? | |
+| C | Tap “Review order” and swipe back from the left edge at the same moment, ten times | Is there ever an order, or a sheet that can’t be left? | **Failed in 3a9fd92:** the sheet goes away, but the page keeps waiting for the answer |
 
 ## How the times are measured
 
