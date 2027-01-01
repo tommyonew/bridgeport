@@ -36,7 +36,7 @@ import XCTest
         field.expect("value == '1,53'")
         app.closeKeyboard()
 
-        app.onPage("Limit").tap()
+        app.webViews.otherElements["Limit"].firstMatch.tap()
         app.type("104", into: "Harga limit")
         app.closeKeyboard()
         let limit = app.webViews.textFields["Harga limit"]
