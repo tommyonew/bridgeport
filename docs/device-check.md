@@ -49,8 +49,8 @@ Three more looks, because the simulator left a question there:
 | | Do this | The question | Result |
 | --- | --- | --- | --- |
 | A | Tap a coin, go to the Home Screen at once, and come back after 10 seconds | Does the form open, or is there “The order form didn’t open.” with “Try again”? | The form opens |
-| B | Tap into a field that is already filled | Where does the cursor stand? In the simulator, it stands at the start | At the start here too |
-| C | Tap “Review order” and swipe back from the left edge at the same moment, ten times | Is there ever an order, or a sheet that can’t be left? | **Failed in 3a9fd92:** the sheet goes away, but the page keeps waiting for the answer |
+| B | Tap into a field that is already filled | Where does the cursor stand? In the simulator, it stands at the start | At the start here too in 3a9fd92. **Changed in 53e95e3:** it stands at the end |
+| C | Tap “Review order” and swipe back from the left edge at the same moment, ten times | Is there ever an order, or a sheet that can’t be left? | Failed in 3a9fd92: the sheet went away, but the page kept waiting for the answer. **Repaired, and passed in 53e95e3** |
 
 ## How the times are measured
 
