@@ -25,4 +25,19 @@ import XCTest
             XCTAssertEqual(grays.count, 1, "\(look == .dark ? "dark" : "light"): \(grays.sorted())")
         }
     }
+
+    /// On an iPhone, a swipe from the edge can take the sheet away without a report. The page must not wait for good.
+    func test_aSheetThatTheSystemTakesAwayCancelsItsOrder() {
+        continueAfterFailure = false
+        let app = XCUIApplication.launch(.indonesia, "-sheetVanishes", "YES")
+        app.cells["Koi, KOI"].tap()
+        app.type("1,5", into: "Jumlah")
+        app.closeKeyboard()
+        let review = app.buttons["Periksa pesanan"], title = app.staticTexts["Periksa pesanan Anda"]
+        review.tap()
+        app.onPage("Dibatalkan. Pesanan ini tidak dibuat.").expectToExist(within: 8)
+        title.expectToGo()
+        review.tap()
+        title.expectToExist()
+    }
 }

@@ -26,6 +26,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.makeKeyAndVisible()
         self.window = window
         if StartArguments.escapesFromSheet { (window as? RehearsalWindow)?.escapeFromTheFirstSheet() }
+        if StartArguments.sheetVanishes { (window as? RehearsalWindow)?.takeTheFirstSheetAway() }
         if let count = StartArguments.openingsToTime {
             Task { await TimedOpenings(trade, root).run(count) }
         }

@@ -30,6 +30,21 @@ import XCTest
         app.staticTexts["Periksa pesanan Anda"].expectToExist()
     }
 
+    /// A short swipe is given up, and a long one goes back. In both, the order arrives on the way. What is seen in the
+    /// end is one whole screen, and not the form below the title of the list, without “Back”.
+    func test_aSwipeBackLeavesOneWholeScreen() {
+        for (milliseconds, width) in [(50, 0.12), (200, 0.3)] {
+            let app = startWithAnOrder(afterTouch: milliseconds)
+            let height = app.navigationBars.firstMatch.frame.midY / app.frame.height
+            let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.002, dy: height))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: width, dy: height))
+            edge.press(forDuration: 0.02, thenDragTo: end, withVelocity: 120, thenHoldForDuration: 0.3)
+            RunLoop.current.run(until: .now + 2)
+            let isForm = app.webViews.firstMatch.exists, title = isForm ? "Pesanan baru" : "Daftar harga"
+            XCTAssertTrue(app.navigationBars[title].exists, "\(milliseconds) ms: not below “\(title)”")
+        }
+    }
+
     private func startWithAnOrder(afterTouch milliseconds: Int) -> XCUIApplication {
         let app = XCUIApplication.launch(.indonesia, "-reviewAfterTouch", "\(milliseconds)")
         app.cells["Koi, KOI"].tap()

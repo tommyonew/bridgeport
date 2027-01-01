@@ -55,13 +55,21 @@ final class RehearsalWindow: UIWindow {
 
     /// Two fingers that draw a Z, once and on the first sheet. VoiceOver can’t be told to do that.
     func escapeFromTheFirstSheet() {
+        onTheFirstSheet { _ = $0.accessibilityPerformEscape() }
+    }
+
+    /// The one that closes it has no part in the order, and nobody hears of it.
+    func takeTheFirstSheetAway() {
+        onTheFirstSheet { $0.presentingViewController?.dismiss(animated: true) }
+    }
+
+    private func onTheFirstSheet(_ act: @escaping (UIViewController) -> Void) {
         rehearse {
             while true {
                 try await Task.sleep(for: .milliseconds(500))
                 guard let sheet = self.rootViewController?.presentedViewController, !sheet.isBeingPresented
                 else { continue }
-                _ = sheet.accessibilityPerformEscape()
-                return
+                return act(sheet)
             }
         }
     }
