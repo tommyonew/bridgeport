@@ -10,6 +10,9 @@ final class OrderController: UIViewController {
     private let place = UIView()
     private lazy var cover = CoverView { [weak self] in self?.screen.tryAgain() }
     private weak var sheet: SheetController?
+    /// Of the navigation controller, switched off while a sheet is there. They work below it too, and a way back that
+    /// begins there leaves the form under the title of the list.
+    private var swipesBack: [UIGestureRecognizer] = []
 
     init(_ screen: OrderScreen) {
         self.screen = screen
@@ -97,25 +100,45 @@ extension OrderController: UIAdaptivePresentationControllerDelegate {
     }
 
     /// While something else lies over the screen, such as the menu of “Back”, UIKit opens nothing and doesn’t say so.
+    /// On the way back it would open the sheet, and take it away again without a word when the way is given up.
     private func open(_ order: OrderSheet) {
-        guard navigationController?.topViewController === self else { return screen.sheetIsGone(order) }
+        guard let screens = navigationController, screens.topViewController === self,
+            screens.transitionCoordinator?.viewController(forKey: .from) !== self
+        else { return screen.sheetIsGone(order) }
         let sheet = SheetController(
-            order, confirm: { [screen] in screen.confirm(order) }, cancel: { [screen] in screen.cancel(order) })
+            order, confirm: { [screen] in screen.confirm(order) }, cancel: { [screen] in screen.cancel(order) },
+            isGone: { self.sheetIsGone(order) })
         sheet.presentationController?.delegate = self
         self.sheet = sheet
+        switchOffSwipesBack(of: screens)
         present(sheet, animated: true) { self.screen.sheetIsOpen(order) }
-        if sheet.presentingViewController == nil { screen.sheetIsGone(order) }
+        if sheet.presentingViewController == nil { sheetIsGone(order) }
+    }
+
+    private func switchOffSwipesBack(of screens: UINavigationController) {
+        swipesBack = [screens.interactivePopGestureRecognizer].compactMap { $0 }
+        if #available(iOS 26, *) { swipesBack += [screens.interactiveContentPopGestureRecognizer].compactMap { $0 } }
+        for swipe in swipesBack { swipe.isEnabled = false }
+    }
+
+    /// More than one may report the same sheet. Only the first counts, also when the next sheet is there already.
+    private func sheetIsGone(_ order: OrderSheet) {
+        if sheet == nil || sheet?.order == order {
+            for swipe in swipesBack { swipe.isEnabled = true }
+            swipesBack = []
+        }
+        screen.sheetIsGone(order)
     }
 
     /// Asks the one below the sheet. The menu of “Back” can lie over the sheet, which would close only that.
     private func close(_ order: OrderSheet) {
-        guard let below = sheet?.presentingViewController else { return screen.sheetIsGone(order) }
-        below.dismiss(animated: true) { self.screen.sheetIsGone(order) }
+        guard let below = sheet?.presentingViewController else { return sheetIsGone(order) }
+        below.dismiss(animated: true) { self.sheetIsGone(order) }
     }
 
     /// Only after a swipe, and not when the app has closed the sheet.
     func presentationControllerDidDismiss(_ controller: UIPresentationController) {
-        if let sheet = controller.presentedViewController as? SheetController { screen.sheetIsGone(sheet.order) }
+        if let sheet = controller.presentedViewController as? SheetController { sheetIsGone(sheet.order) }
     }
 }
 #endif
