@@ -13,7 +13,8 @@ struct OrderSheet: Equatable {
     static func == (left: OrderSheet, right: OrderSheet) -> Bool { left.review == right.review }
 }
 
-/// What the person confirms, from top to bottom. All of it comes from the app, and nothing from the page.
+/// What the person confirms, from top to bottom: the order as the app has read and checked it, with a total that the
+/// app worked out. No text of the page gets here.
 struct SheetContent: Hashable {
     struct Line: Hashable {
         let label: String

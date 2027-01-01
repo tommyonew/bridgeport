@@ -5,7 +5,7 @@ The interface tests run in the simulator. This is the part that a person did by 
 - **Phone:** iPhone 11, iOS 27.3.1
 - **Date:** 2027-01-01
 - **Language of the iPhone:** English, so the texts below are the English ones
-- **Commit:** 3a9fd92, Release build. C and B were done again with 53e95e3, after a repair. The other checks were not repeated
+- **Commit:** 3a9fd92, Release build. C and B were done again with 53e95e3, after a repair. The other checks were not repeated. After that, one check that never applied was taken out of the code, and that version was tested only in the simulator
 
 ## Before
 
