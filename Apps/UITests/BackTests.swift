@@ -45,6 +45,22 @@ import XCTest
         }
     }
 
+    /// The swipe is switched off while a sheet is there, and nobody would find out why it stays so.
+    func test_theSwipeBackWorksAgainAfterASheet() {
+        let app = XCUIApplication.launch(.indonesia)
+        app.cells["Koi, KOI"].tap()
+        app.type("1,5", into: "Jumlah")
+        app.closeKeyboard()
+        app.buttons["Periksa pesanan"].tap()
+        app.buttons["Batal"].expectToExist()
+        app.buttons["Batal"].tap()
+        app.staticTexts["Periksa pesanan Anda"].expectToGo()
+        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.002, dy: 0.5))
+        edge.press(forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+        app.navigationBars["Daftar harga"].expectToExist()
+        app.webViews.firstMatch.expectToGo()
+    }
+
     private func startWithAnOrder(afterTouch milliseconds: Int) -> XCUIApplication {
         let app = XCUIApplication.launch(.indonesia, "-reviewAfterTouch", "\(milliseconds)")
         app.cells["Koi, KOI"].tap()
