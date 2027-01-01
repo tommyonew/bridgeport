@@ -25,9 +25,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.rootViewController = root
         window.makeKeyAndVisible()
         self.window = window
-        if StartArguments.escapesFromSheet, let window = window as? RehearsalWindow {
-            Task { try await window.escapeFromTheFirstSheet() }
-        }
+        if StartArguments.escapesFromSheet { (window as? RehearsalWindow)?.escapeFromTheFirstSheet() }
         if let count = StartArguments.openingsToTime {
             Task { await TimedOpenings(trade, root).run(count) }
         }
