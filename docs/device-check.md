@@ -35,10 +35,10 @@ Each row says what has to happen. The last column says what did happen.
 | 1 | Open Bridgeport ID and wait. Tap a coin | Prices change about once a second. The order form opens with that coin | passed |
 | 2 | Leave the form open and watch its price. Go back and compare it with the list | The price on the page moves too, and it fits the list | passed |
 | 3 | Bridgeport ID: a market order. Type a quantity, tap “Review order”, then “Confirm” | The sheet shows side, coin, quantity, price, total and the notice. Then the page says “Order confirmed.” | passed. 1,5 at Rp2.164 gave a total of Rp3.246 |
-| 4 | Bridgeport TR: open a coin. Then a limit order, confirmed | No market order is offered. The limit order is confirmed | |
+| 4 | Bridgeport TR: open a coin. Then a limit order, confirmed | No market order is offered. The limit order is confirmed | **Not done on the iPhone.** In the simulator, `test_limitOrderInTheTurkishVersion` does exactly this and passes |
 | 5 | Open the sheet and tap “Cancel”. Open it again and swipe it down | The page says “Cancelled. This order was not placed.” both times | passed |
 | 6 | Tap “Review order” twice, as fast as possible | One sheet opens. After it is closed, no second one comes | passed |
-| 7 | With the sheet open, go to the Home Screen, wait 10 seconds and come back | The sheet still shows the same order, and it can be confirmed or cancelled | |
+| 7 | With the sheet open, go to the Home Screen, wait 10 seconds and come back | The sheet still shows the same order, and it can be confirmed or cancelled | passed |
 | 8 | Type `1,25`, then `1.250` | `1,25` is understood. `1.250` is refused, with the two ways to write it | `1,25` is understood, `1,250` and `1.350` are refused. The number keypad of this iPhone has only a comma |
 | 9 | Turn on VoiceOver. Go from the list to a confirmed order, without looking | Everything that is needed is read aloud and can be reached | |
 | 10 | Set the largest text size, light and then dark. Look at the list, the form and the sheet | Nothing is cut off or unreadable, and every button can be reached | |
