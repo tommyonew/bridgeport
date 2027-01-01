@@ -40,7 +40,7 @@ Each row says what has to happen. The last column says what did happen.
 | 6 | Tap “Review order” twice, as fast as possible | One sheet opens. After it is closed, no second one comes | passed |
 | 7 | With the sheet open, go to the Home Screen, wait 10 seconds and come back | The sheet still shows the same order, and it can be confirmed or cancelled | passed |
 | 8 | Type `1,25`, then `1.250` | `1,25` is understood. `1.250` is refused, with the two ways to write it | `1,25` is understood, `1,250` and `1.350` are refused. The number keypad of this iPhone has only a comma |
-| 9 | Turn on VoiceOver. Go from the list to a confirmed order, without looking | Everything that is needed is read aloud and can be reached | |
+| 9 | Turn on VoiceOver. Go from the list to a confirmed order, without looking | Everything that is needed is read aloud and can be reached | **Not done.** The simulator shows only that each element has a label and a value, with Apple’s accessibility audit. Nobody has listened to it |
 | 10 | Set the largest text size, light and then dark. Look at the list, the form and the sheet | Nothing is cut off or unreadable, and every button can be reached | **Not done on the iPhone.** In the simulator, `test_everyScreenPassesTheAccessibilityAuditWithTheLargestText` passes for both apps, and nothing is cut off on its pictures |
 | 11 | The 40 timed openings | The times are saved in `docs/results/` | passed: [all 40 times](results/opening-times-iphone-11.txt) |
 
