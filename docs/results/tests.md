@@ -9,7 +9,7 @@
 | `Markets` | 40 passed | Mac |
 | `BridgeWeb` | 55 passed | Mac, with a real `WKWebView` |
 | `OrderPage` | 30 passed | Mac, with a real `WKWebView` |
-| `TradeFeature` | 54 passed | Mac |
+| `TradeFeature` | 54 passed | Mac, some with a real `WKWebView` |
 | The page and its side of the bridge | 181 passed | Node |
 | Both apps | 17 interface tests passed | iOS Simulator, iPhone 17, iOS 27.3 |
 

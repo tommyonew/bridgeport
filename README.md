@@ -7,7 +7,7 @@ An iPhone app in UIKit whose order form is a web page, and the bridge between th
 The Indonesian version in English, in the iOS Simulator.
 
 - A native list shows six coins with moving prices. A tap opens the order form, a web page inside the app.
-- “Review order” on the page opens a native sheet. It shows only values that the app worked out itself, and only there can the order be confirmed.
+- “Review order” on the page opens a native sheet. It shows the order as the app read and checked it, with the app’s own price (or your limit price) and a total that the app worked out. Only there can the order be confirmed.
 - One codebase gives two versions of the app, Indonesia and Turkey. They differ only in settings: language, currency, number format, order types and the notice before an order.
 
 | Indonesia | Turkey |
@@ -22,7 +22,7 @@ It is a personal project, built with Claude Code. **Nothing is traded:** the coi
 | --- | --- |
 | Rules, contract and web view | [259 tests in Swift](docs/results/tests.md) on the Mac, those of the web view with a real `WKWebView`, and 181 tests in TypeScript |
 | Both apps | [17 interface tests](docs/results/tests.md) in the iOS Simulator, with Apple’s accessibility audit in light and dark, at normal and at the largest text size |
-| On a real iPhone | [Checked by hand](docs/device-check.md) on an iPhone 11, the Indonesian version only. That found a fault the simulator had not shown: after a swipe back at the wrong moment, the page waited for an answer for good. It is repaired |
+| On a real iPhone | [Mostly checked by hand](docs/device-check.md) on an iPhone 11, the Indonesian version only. Two checks were left to the simulator. That found a fault the simulator had not shown: after a swipe back at the wrong moment, the page waited for an answer for good. It is repaired, and the swipe was tried again on the iPhone. The other checks were not repeated after that |
 | Time to open the form | On the iPhone 11, [20 openings each](docs/results/opening-times-iphone-11.txt): median 111 ms with a web view prepared in advance (slowest 162 ms), 188 ms without (slowest 591 ms, the first form after the start) |
 
 What it doesn’t do, and what nobody has checked:
@@ -30,13 +30,13 @@ What it doesn’t do, and what nobody has checked:
 - There is no server, no account and no real price. The page comes with the app, so the traps of a page from the internet, such as an old page in a new app, aren’t solved here.
 - **Nobody who speaks Turkish has checked the Turkish texts.** The Indonesian ones were read by a person who speaks the language.
 - The differences between the two versions are made up to show the principle. They are not legal advice.
-- The security policy keeps the page from loading anything from the internet. WebKit ignores the part of it about WebRTC (tried on macOS), so a script in the page could still send such packets. Only the app’s own scripts run there.
-- Nobody has listened to VoiceOver on a real iPhone. Every screen passes Apple’s accessibility audit in the simulator, which checks labels and contrast, but not how it feels to use.
+- The security policy keeps the page from loading anything from the internet, but it doesn’t stop WebRTC. WebKit ignores the setting for that (tried on macOS), so it was left out. Only the app’s own scripts run there.
+- Nobody has listened to VoiceOver on a real iPhone. Apple’s accessibility audit runs in the simulator on the list, the form, the sheet and the message when the form doesn’t open. It checks labels and contrast, but not how it feels to use.
 - Orders live in memory. They are gone when the app is closed.
 
 ## Run it
 
-You need a Mac with Xcode 27 (built with 27.3, older ones were not tried), a simulator named “iPhone 17”, Node 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install node xcodegen`).
+You need a Mac with Xcode 27 (built with 27.3, older ones were not tried), a simulator named “iPhone 17” for the interface tests, Node 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install node xcodegen`).
 
 ```bash
 npm ci --prefix Web   # only the TypeScript compiler, to check the types
@@ -45,7 +45,7 @@ make app              # both apps and their interface tests in the simulator
 make verify           # both of the above
 ```
 
-After `make app`, open `Apps/Bridgeport.xcodeproj`, choose `BridgeportID` or `BridgeportTR` and run it. For a real iPhone, [the check by hand](docs/device-check.md) begins with the steps. A free Apple account is enough.
+Only to see the apps: `(cd Apps && xcodegen generate)`, open `Apps/Bridgeport.xcodeproj`, choose `BridgeportID` or `BridgeportTR` and run it on iOS 18 or later. The built page is in the repository. After a change in `Web/`, run `make page` first. For a real iPhone, [the check by hand](docs/device-check.md) begins with the steps. A free Apple account is enough.
 
 ## How it works
 
@@ -70,7 +70,7 @@ graph TD
 | --- | --- |
 | `BridgeContract` | Reads and writes the messages. What doesn’t fit is refused, never guessed |
 | `BridgeHost` | The rules, as plain values without a clock or a web view: visits, one sheet at a time, each order at most once |
-| `BridgeWeb` | The only module with WebKit: serves the page, passes messages on, ends and restarts a page |
+| `BridgeWeb` | The only module that imports WebKit: serves the page, passes messages on, ends and restarts a page |
 | `Markets` | The only module that knows a country |
 | `OrderPage` | The built page |
 | `TradeFeature` | List, form and sheet in UIKit |
@@ -88,18 +88,29 @@ The page sends `{ "v": 1, "name": "price.read", "body": { "symbol": "KOI" } }` a
 
 The app sends two events: `price.changed` and `app.active`.
 
-Each message is checked in this order: address, main frame, contract, allowed here. The first that fails gives the answer, so a stranger learns nothing about the rest: `not_allowed`, `bad_version`, `unknown_message`, `bad_body`, `not_available` or `busy`.
+Each message is checked in this order: address, main frame, contract, allowed here. The first that fails gives the answer, so a stranger learns nothing about the rest.
+
+| Error | When |
+| --- | --- |
+| `not_allowed` | Another address, or not the main frame |
+| `bad_version` | The version of the message isn’t 1 |
+| `unknown_message` | There is no such message |
+| `bad_body` | A field is missing, unknown, of the wrong type or out of range |
+| `not_available` | The message is right, but this version of the app doesn’t offer it, such as a market order in Turkey |
+| `busy` | A sheet is already open |
 
 The 95 files in [`Contract/examples`](Contract/examples) are the contract. The tests in Swift and in TypeScript read the same files, so the two sides can’t drift apart without a red test.
 
 ### What was hard
 
-- **A page can die.** Each load is a new visit. Answers, events and an open sheet of an older visit are dropped, so a page that reloads at the wrong moment leaves no order behind.
-- **Did my order go through?** If the page gets no clear answer, it keeps the order number. Reviewing again with the same number gives the same answer and never a second order.
+- **A page can die.** Each load is a new visit. Answers, events and an open sheet of an older visit are dropped, so a page that reloads at the wrong moment leaves no unconfirmed order behind.
+- **Did my order go through?** If the page gets no clear answer, it keeps the order number. If the order was confirmed, reviewing the same order again gives the same answer, and never a second order. If not, the sheet opens again.
 - **Money is never a floating-point number.** It is text in a message, `Decimal` in Swift and `BigInt` in TypeScript.
 - **`1.250` is 1250 in Jakarta and 1.25 in London.** The form refuses it and shows both ways to write it.
 - **“Back” while the sheet opens.** A finger on “Back” at that moment could leave a sheet over the list. Now the way back cancels the order.
 
 ## How it was built
 
-With Claude Code, in nine slices. For each one, an agent wrote the failing tests first and then the code, and another agent that had built none of it tried to break it. The history shows both steps as separate commits, `test(S03)` and then `feat(S03)`. In the nine reviews that failed, the findings were repaired before the merge.
+With Claude Code, in nine slices. The rule for each slice with code: first a failing test, then the code, and then a review by another agent that had built none of it and tried to break it. The history mostly shows both steps as separate commits, `test(S03)` and then `feat(S03)`. One exception: the first steps of S07 were put into this order after the code existed, each with a real failing run.
+
+Nine reviews failed. Their findings were repaired, or accepted as small, before the merge.
