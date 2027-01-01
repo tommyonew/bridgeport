@@ -1,10 +1,11 @@
 # The check on a real iPhone
 
-The interface tests run in the simulator. This is the part that a person did by hand, with both apps in their Release build.
+The interface tests run in the simulator. This is the part that a person did by hand, with Bridgeport ID. Two checks were left to the simulator, and VoiceOver was not tried.
 
 - **Phone:** iPhone 11, iOS 27.3.1
 - **Date:** 2027-01-01
-- **Commit:** 3a9fd92, Release build
+- **Language of the iPhone:** English, so the texts below are the English ones
+- **Commit:** 3a9fd92, Release build. C and B were done again with 53e95e3, after a repair. The other checks were not repeated
 
 ## Before
 

@@ -30,8 +30,8 @@ import XCTest
         app.staticTexts["Periksa pesanan Anda"].expectToExist()
     }
 
-    /// A short swipe is given up, and a long one goes back. In both, the order arrives on the way. What is seen in the
-    /// end is one whole screen, and not the form below the title of the list, without “Back”.
+    /// The sheet opens while a finger is moving in from the edge. A way back that began below it would leave the form
+    /// under the title of the list, without “Back”.
     func test_aSwipeBackLeavesOneWholeScreen() {
         for (milliseconds, width) in [(50, 0.12), (200, 0.3)] {
             let app = startWithAnOrder(afterTouch: milliseconds)

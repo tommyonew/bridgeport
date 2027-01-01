@@ -100,10 +100,9 @@ extension OrderController: UIAdaptivePresentationControllerDelegate {
     }
 
     /// While something else lies over the screen, such as the menu of “Back”, UIKit opens nothing and doesn’t say so.
-    /// On the way back it would open the sheet, and take it away again without a word when the way is given up.
+    /// On the way back, the list is the top one already.
     private func open(_ order: OrderSheet) {
-        guard let screens = navigationController, screens.topViewController === self,
-            screens.transitionCoordinator?.viewController(forKey: .from) !== self
+        guard let screens = navigationController, screens.topViewController === self
         else { return screen.sheetIsGone(order) }
         let sheet = SheetController(
             order, confirm: { [screen] in screen.confirm(order) }, cancel: { [screen] in screen.cancel(order) },

@@ -34,5 +34,15 @@ import XCTest
         field.expect("hasKeyboardFocus == true")
         app.typeText("3")
         field.expect("value == '1,53'")
+        app.closeKeyboard()
+
+        app.onPage("Limit").tap()
+        app.type("104", into: "Harga limit")
+        app.closeKeyboard()
+        let limit = app.webViews.textFields["Harga limit"]
+        limit.tap()
+        limit.expect("hasKeyboardFocus == true")
+        app.typeText("5")
+        limit.expect("value == '1045'")
     }
 }
