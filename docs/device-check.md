@@ -32,14 +32,14 @@ Each row says what has to happen. The last column says what did happen.
 
 | | Do this | This has to happen | Result |
 | --- | --- | --- | --- |
-| 1 | Open Bridgeport ID and wait. Tap a coin | Prices change about once a second. The order form opens with that coin | |
-| 2 | Leave the form open and watch its price. Go back and compare it with the list | The price on the page moves too, and it fits the list | |
-| 3 | Bridgeport ID: a market order. Type a quantity, tap “Review order”, then “Confirm” | The sheet shows side, coin, quantity, price, total and the notice. Then the page says “Order confirmed.” | |
+| 1 | Open Bridgeport ID and wait. Tap a coin | Prices change about once a second. The order form opens with that coin | passed |
+| 2 | Leave the form open and watch its price. Go back and compare it with the list | The price on the page moves too, and it fits the list | passed |
+| 3 | Bridgeport ID: a market order. Type a quantity, tap “Review order”, then “Confirm” | The sheet shows side, coin, quantity, price, total and the notice. Then the page says “Order confirmed.” | passed. 1,5 at Rp2.164 gave a total of Rp3.246 |
 | 4 | Bridgeport TR: open a coin. Then a limit order, confirmed | No market order is offered. The limit order is confirmed | |
-| 5 | Open the sheet and tap “Cancel”. Open it again and swipe it down | The page says “Cancelled. This order was not placed.” both times | |
-| 6 | Tap “Review order” twice, as fast as possible | One sheet opens. After it is closed, no second one comes | |
+| 5 | Open the sheet and tap “Cancel”. Open it again and swipe it down | The page says “Cancelled. This order was not placed.” both times | passed |
+| 6 | Tap “Review order” twice, as fast as possible | One sheet opens. After it is closed, no second one comes | passed |
 | 7 | With the sheet open, go to the Home Screen, wait 10 seconds and come back | The sheet still shows the same order, and it can be confirmed or cancelled | |
-| 8 | Type `1,25`, then `1.250` | `1,25` is understood. `1.250` is refused, with the two ways to write it | |
+| 8 | Type `1,25`, then `1.250` | `1,25` is understood. `1.250` is refused, with the two ways to write it | `1,25` is understood, `1,250` and `1.350` are refused. The number keypad of this iPhone has only a comma |
 | 9 | Turn on VoiceOver. Go from the list to a confirmed order, without looking | Everything that is needed is read aloud and can be reached | |
 | 10 | Set the largest text size, light and then dark. Look at the list, the form and the sheet | Nothing is cut off or unreadable, and every button can be reached | |
 | 11 | The 40 timed openings | The times are saved in `docs/results/` | passed: [all 40 times](results/opening-times-iphone-11.txt) |
@@ -49,7 +49,7 @@ Three more looks, because the simulator left a question there:
 | | Do this | The question | Result |
 | --- | --- | --- | --- |
 | A | Tap a coin, go to the Home Screen at once, and come back after 10 seconds | Does the form open, or is there “The order form didn’t open.” with “Try again”? | |
-| B | Tap into a field that is already filled | Where does the cursor stand? In the simulator, it stands at the start | |
+| B | Tap into a field that is already filled | Where does the cursor stand? In the simulator, it stands at the start | At the start here too |
 | C | Tap “Review order” and swipe back from the left edge at the same moment, ten times | Is there ever an order, or a sheet that can’t be left? | |
 
 ## How the times are measured
