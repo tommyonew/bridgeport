@@ -9,15 +9,22 @@ final class RehearsalWindow: UIWindow {
     override func sendEvent(_ event: UIEvent) {
         if let wait = StartArguments.reviewAfterTouch, !isDone, event.allTouches?.contains(where: isOnTheBar) == true {
             isDone = true
-            Task {
+            rehearse {
                 try await Task.sleep(for: .milliseconds(wait))
-                _ = try await page(in: self)?.evaluateJavaScript("document.getElementById('review').click()")
-                try await watchTheWayBack()
+                _ = try await self.page(in: self)?.evaluateJavaScript("document.getElementById('review').click()")
+                try await self.watchTheWayBack()
             }
         }
         super.sendEvent(event)
         if StartArguments.choosesRowTwice, let touch = event.allTouches?.first, touch.phase == .ended {
             chooseTwice(under: touch)
+        }
+    }
+
+    /// A rehearsal that fails ends the app, so that its test fails too, and doesn’t pass without having shown anything.
+    private func rehearse(_ act: @escaping () async throws -> Void) {
+        Task {
+            do { try await act() } catch { preconditionFailure("The rehearsal failed: \(error)") }
         }
     }
 
@@ -47,12 +54,23 @@ final class RehearsalWindow: UIWindow {
     }
 
     /// Two fingers that draw a Z, once and on the first sheet. VoiceOver can’t be told to do that.
-    func escapeFromTheFirstSheet() async throws {
-        while true {
-            try await Task.sleep(for: .milliseconds(500))
-            guard let sheet = rootViewController?.presentedViewController, !sheet.isBeingPresented else { continue }
-            _ = sheet.accessibilityPerformEscape()
-            return
+    func escapeFromTheFirstSheet() {
+        onTheFirstSheet { _ = $0.accessibilityPerformEscape() }
+    }
+
+    /// The one that closes it has no part in the order, and nobody hears of it.
+    func takeTheFirstSheetAway() {
+        onTheFirstSheet { $0.presentingViewController?.dismiss(animated: true) }
+    }
+
+    private func onTheFirstSheet(_ act: @escaping (UIViewController) -> Void) {
+        rehearse {
+            while true {
+                try await Task.sleep(for: .milliseconds(500))
+                guard let sheet = self.rootViewController?.presentedViewController, !sheet.isBeingPresented
+                else { continue }
+                return act(sheet)
+            }
         }
     }
 

@@ -24,6 +24,8 @@ export function listen(page: OrderPage): void {
   for (const name of ["quantity", "limitPrice"] as const) {
     on("input", name, () => page.type(name, input(name).value));
     on("change", name, () => page.leave(name));
+    // A moment later, because WebKit places the cursor only after this event.
+    on("focus", name, () => void setTimeout(() => putCursorBehind(input(name))));
   }
   on("click", "start-again", () => void page.start("price"));
   on("click", "price-again", () => void page.readPrice("price"));
@@ -71,6 +73,11 @@ function showField(name: FieldName, field: FieldScreen | undefined): void {
   box.ariaInvalid = String(field.problem !== "");
   write(`${name}-understood`, field.understood);
   write(`${name}-problem`, field.problem);
+}
+
+/** WebKit puts it before the number, where the next digit would make another one. A cursor inside stays. */
+function putCursorBehind(box: HTMLInputElement): void {
+  if (box.selectionStart === 0 && box.selectionEnd === 0) box.setSelectionRange(box.value.length, box.value.length);
 }
 
 function write(id: string, text: string): void {

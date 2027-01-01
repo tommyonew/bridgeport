@@ -30,6 +30,37 @@ import XCTest
         app.staticTexts["Periksa pesanan Anda"].expectToExist()
     }
 
+    /// The sheet opens while a finger is moving in from the edge. A way back that began below it would leave the form
+    /// under the title of the list, without “Back”.
+    func test_aSwipeBackLeavesOneWholeScreen() {
+        for (milliseconds, width) in [(50, 0.12), (200, 0.3)] {
+            let app = startWithAnOrder(afterTouch: milliseconds)
+            let height = app.navigationBars.firstMatch.frame.midY / app.frame.height
+            let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.002, dy: height))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: width, dy: height))
+            edge.press(forDuration: 0.02, thenDragTo: end, withVelocity: 120, thenHoldForDuration: 0.3)
+            RunLoop.current.run(until: .now + 2)
+            let isForm = app.webViews.firstMatch.exists, title = isForm ? "Pesanan baru" : "Daftar harga"
+            XCTAssertTrue(app.navigationBars[title].exists, "\(milliseconds) ms: not below “\(title)”")
+        }
+    }
+
+    /// The swipe is switched off while a sheet is there, and nobody would find out why it stays so.
+    func test_theSwipeBackWorksAgainAfterASheet() {
+        let app = XCUIApplication.launch(.indonesia)
+        app.cells["Koi, KOI"].tap()
+        app.type("1,5", into: "Jumlah")
+        app.closeKeyboard()
+        app.buttons["Periksa pesanan"].tap()
+        app.buttons["Batal"].expectToExist()
+        app.buttons["Batal"].tap()
+        app.staticTexts["Periksa pesanan Anda"].expectToGo()
+        let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.002, dy: 0.5))
+        edge.press(forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+        app.navigationBars["Daftar harga"].expectToExist()
+        app.webViews.firstMatch.expectToGo()
+    }
+
     private func startWithAnOrder(afterTouch milliseconds: Int) -> XCUIApplication {
         let app = XCUIApplication.launch(.indonesia, "-reviewAfterTouch", "\(milliseconds)")
         app.cells["Koi, KOI"].tap()

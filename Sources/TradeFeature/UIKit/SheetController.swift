@@ -6,12 +6,17 @@ final class SheetController: UIViewController {
     let order: OrderSheet
     private let confirm: () -> Void
     private let cancel: () -> Void
+    private let isGone: () -> Void
     private lazy var content = UIStackView(.vertical, spacing: 16, makeContent())
 
-    init(_ order: OrderSheet, confirm: @escaping () -> Void, cancel: @escaping () -> Void) {
+    init(
+        _ order: OrderSheet, confirm: @escaping () -> Void, cancel: @escaping () -> Void,
+        isGone: @escaping () -> Void
+    ) {
         self.order = order
         self.confirm = confirm
         self.cancel = cancel
+        self.isGone = isGone
         super.init(nibName: nil, bundle: nil)
         sheetPresentationController?.prefersGrabberVisible = true
         sheetPresentationController?.detents = [
@@ -36,6 +41,14 @@ final class SheetController: UIViewController {
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (sheet: SheetController, _) in
             sheet.sheetPresentationController?.invalidateDetents()
         }
+    }
+
+    /// UIKit tells nobody else when it takes the sheet away by itself. The report waits for the end of this step,
+    /// because the next sheet can’t open before.
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        guard isBeingDismissed || presentingViewController == nil else { return }
+        Task { [isGone] in isGone() }
     }
 
     /// Two fingers that draw a Z are the way out for VoiceOver.

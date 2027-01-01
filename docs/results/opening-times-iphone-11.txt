@@ -1,0 +1,12 @@
+The time from the tap on a coin until the order form is drawn and can be used.
+iPhone 11, Bridgeport ID, Release build of commit 3a9fd92, one run, all 40 times in the order they were measured.
+The openings took turns, beginning without a prepared web view. So the first time without one is also the first
+form after the start of the app.
+
+iPhone, iOS 27.3.1, 2027-01-01T07:35:44Z
+20 times with a prepared web view, in milliseconds:
+median 111, slowest 162
+107 154 114 101 141 108 105 154 111 111 162 116 107 162 98 105 143 103 94 139
+20 times without one, in milliseconds:
+median 188, slowest 591
+591 169 192 210 166 202 213 168 166 199 211 183 210 166 183 211 175 166 215 182
