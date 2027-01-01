@@ -21,4 +21,18 @@ import XCTest
         review.tap()
         app.staticTexts["Periksa pesanan Anda"].expectToExist()
     }
+
+    /// Otherwise a 3 typed after “1,5” would stand before it, and the order would be twenty times as large.
+    func test_aTapIntoAFilledFieldPutsTheCursorBehindTheNumber() {
+        continueAfterFailure = false
+        let app = XCUIApplication.launch(.indonesia)
+        app.cells["Koi, KOI"].tap()
+        app.type("1,5", into: "Jumlah")
+        app.closeKeyboard()
+        let field = app.webViews.textFields["Jumlah"]
+        field.tap()
+        field.expect("hasKeyboardFocus == true")
+        app.typeText("3")
+        field.expect("value == '1,53'")
+    }
 }
